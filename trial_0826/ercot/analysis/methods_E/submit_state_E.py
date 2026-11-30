@@ -152,8 +152,17 @@ def run(root, execute=False, hold=True, out=print):
                               os.path.join(HERE, "acquire_E_job.sh")], execute, out)
 
             def array(wave, hold_on=None):
-                cmd = ["qsub", "-terse", "-w", "n", "-wd", waves_dir, "-v", f"WAVE={wave}", "-t", f"1-{q}", "-r", "n",
-                       "-N", f"{wave}_array"]
+                # 72 phase 2a.1 (BLOCKER): the job logs must land in waves/<wave>/ — the collector globs
+                # "$WAVE_DIR"/"$WAVE"_array.o*."$i" for identity.txt / wallclock / --joblog; with -wd waves/ and no -o,
+                # SGE wrote them into waves/ and every row would have been refused (not_v3). -j y: *.e* is not gitignored
+                # (run_round does `git add -- waves/<wave>`; *.o* and **/runs/ are ignored). n0_E used #$ -cwd inside its dir.
+                wdir = os.path.join(waves_dir, wave)
+                dm = os.path.join(wdir, "design_matrix.csv")
+                if os.path.isfile(dm):                                   # hold mode: the held acquisition writes it later
+                    n_rows = sum(1 for _ in open(dm)) - 1
+                    assert n_rows == q, f"{wave}: design_matrix.csv has {n_rows} rows, arms_E.json q = {q} (-t 1-{q})"
+                cmd = ["qsub", "-terse", "-w", "n", "-wd", waves_dir, "-o", wdir, "-j", "y", "-v", f"WAVE={wave}",
+                       "-t", f"1-{q}", "-r", "n", "-N", f"{wave}_array"]
                 if hold_on:
                     cmd += ["-hold_jid", str(hold_on)]
                 return _qsub(cmd + [os.path.join(HERE, "methods_E_array.sh")], execute, out)

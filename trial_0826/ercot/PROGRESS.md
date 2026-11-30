@@ -65,6 +65,15 @@ amendment (all phase 2: q from prompt 70, the track-B files from 69/71, D1, D2, 
   PASS; τ_joint = τ_marginal = 0 (cap-only), τ_res 4.474e11, R unchanged, HV_0 1.00918e14; r1 `waves/methods_E_qnehvi_s0_r1`
   = 12 designs, 7 vertices, min pairwise 0.070 u (no D4 re-optimisation), 0.39–0.82 u from the starts, 0 in the hull,
   predicted HV gain 4.41e13 = 98.7 τ_res. `r1_table_E.py` prints the review table. Scratch tests pin Part A / q 8 / 5 seeds.
+- [x] PHASE 2a.1 (machinery-review BLOCKER): the array was submitted with `-wd waves/` and no `-o`, so SGE would have
+  written `<wave>_array.o<jid>.<i>` into `waves/` while the collector globs `waves/<wave>/` → no identity.txt → every row
+  not_v3 → C1 "0 of 12" → FAILED_r1 (n0_E used `#$ -cwd` inside its own dir; the scratch tests masked it because
+  `fake_collect` writes identity.txt directly). Fix: `submit_state_E` array qsub carries `-o waves/<wave> -j y` (`*.e*` is not
+  gitignored and `run_round` adds the wave dir) and asserts the design_matrix row count == q before `-t 1-q`; test writes a
+  fake `.o` file under the `-o` dir and evaluates the collector's own JOBLOG line (found there, not found in `waves/`).
+  `emulator_E.emu_cfg` pins q = 8 / hold None / seeds 0–4 (emulator reruns unaffected by the live config). Manifest
+  `git_head` now marks `+dirty` and names the build commit; the r1 manifest corrected (built on e92b131+dirty, committed
+  as 9b636b4), `prompt` "55 + 72". Tests 66 green.
 - [ ] PHASE 2b (after the track-B rebase): `arms.qnehvi_B` (objectives =
   vector B, `analysis/rts_rule_E/committed_configs_trackB.json`, `design_space_E_trackB.json`, dir / lane / wave
   patterns, env), `part = "B"`, seed_ids [0] per arm, D1 (E-D7 = 48 in both config files, PROVISIONAL), the plan

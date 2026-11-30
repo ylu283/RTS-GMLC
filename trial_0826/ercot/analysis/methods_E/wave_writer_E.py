@@ -91,9 +91,14 @@ def retrofit_dict(ds: DesignSpace, row: dict) -> dict:
 
 
 def _git_head(root):
+    """Short HEAD, suffixed "+dirty" when the tree has uncommitted changes (the wave itself is committed later, so
+    HEAD is the commit the proposal was built ON, never the one that contains it — 72 phase 2a.1)."""
     try:
-        return subprocess.run(["git", "-C", repo_root(root), "rev-parse", "--short", "HEAD"],
+        head = subprocess.run(["git", "-C", repo_root(root), "rev-parse", "--short", "HEAD"],
                               capture_output=True, text=True, check=True).stdout.strip()
+        dirty = subprocess.run(["git", "-C", repo_root(root), "status", "--porcelain", "--untracked-files=no"],
+                               capture_output=True, text=True, check=True).stdout.strip()
+        return head + ("+dirty" if dirty else "")
     except Exception:  # noqa: BLE001
         return "unknown"
 
@@ -148,7 +153,8 @@ def build_round_wave(root: str, ds: DesignSpace, wave: str, U, manifest_extra: d
             pr[f"{o}_pred_sd"] = ps[:, j]
             pr[f"{o}_transform"] = [transforms[j]] * q
         pd.DataFrame(pr).to_csv(os.path.join(wdir, "predictions.csv"), index=False)
-    man = {"wave": wave, "campaign": "methods_E", "prompt": "55", "q": q, "tier": "bo",
+    man = {"wave": wave, "campaign": "methods_E", "prompt": "55 + 72", "q": q, "tier": "bo",
+           "git_head_note": "the commit the proposal was built ON (+dirty = uncommitted edits); the wave is committed after",
            "design_space": os.path.relpath(ds.path, root),
            "design_space_md5": hashlib.md5(open(ds.path, "rb").read()).hexdigest(),
            "contract_version": ds.raw.get("contract_version"), "identity": "v3 from waves/GAP_DECISION.json at run time",
@@ -251,8 +257,9 @@ def array_template(mv) -> str:
 #$ -r n
 # Generic methods_E array task (prompt 55; 72 D10 hold marker). Submitted ONLY by
 # analysis/methods_E/submit_ready_E.sh from the CRC login node:
-#   qsub -w n -wd <ercot>/waves -v WAVE=<wave> -t 1-<q> -N <wave>_array methods_E_array.sh
-# (q = arms_E.json["q"]; the collector counts the design_matrix rows.)
+#   qsub -w n -wd <ercot>/waves -o <ercot>/waves/<wave> -j y -v WAVE=<wave> -t 1-<q> -N <wave>_array methods_E_array.sh
+# (q = arms_E.json["q"], asserted == the design_matrix row count; -o/-j y put the task logs
+# <wave>_array.o<jid>.<i> into waves/<wave>/ where the collector globs them for identity.txt.)
 # NO email flags (one email per task otherwise), no -tc. Reads the design at
 # task START (hold mode: a held acquisition wrote it) and fails loudly if absent.
 # A waves/<wave>/HOLD_FOR_KAY marker (written by the acquisition after round

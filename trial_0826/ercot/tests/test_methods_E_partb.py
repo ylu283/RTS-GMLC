@@ -522,3 +522,60 @@ def test_reoptimize_slot_real_botorch_path():
     assert res["_acq"].X_pending is None                                  # X_pending restored after the call
     r2 = qe.reoptimize_slot(res, 1, seed=1007, log=lambda *_: None)
     assert np.allclose(r2["u"], r["u"]) and r2["acq_after"] == pytest.approx(r["acq_after"], rel=1e-6)   # seeded, repeatable
+
+
+# --------------------------------------------------------------------------- #
+# 72 phase 2a.1 (BLOCKER): the array's job logs must land where the collector globs them
+# --------------------------------------------------------------------------- #
+
+def test_array_qsub_o_dir_matches_collector_glob_and_row_count(scratch):
+    root, ae, cfg = scratch()
+    lane = _lane(ae, root, cfg)
+    ae.cmd_init(lane)
+    ae.propose_round(lane, 1)
+    wave = lane.wave(1)
+    waves_dir = os.path.join(root, "waves")
+    wdir = os.path.join(waves_dir, wave)
+    import submit_state_E as ss
+    lines = []
+    ss.run(root, execute=False, hold=False, out=lines.append)
+    arr = [ln for ln in lines if f"{wave}_array" in ln and ln.strip().startswith("qsub")]
+    assert len(arr) == 1
+    argv = arr[0].split()
+    i_o = argv.index("-o")
+    assert argv[i_o + 1] == wdir and argv[argv.index("-j") + 1] == "y" and argv[argv.index("-wd") + 1] == waves_dir
+    assert argv[argv.index("-t") + 1] == f"1-{cfg['q']}"
+    # the collector's JOBLOG line (generated template) resolves against the directory -o points to
+    import wave_writer_E as ww
+    paths = ww.write_templates(root, out_dir=os.path.join(root, "analysis", "methods_E"))
+    col = open(paths["methods_E_collect.sh"]).read()
+    joblog_line = next(ln for ln in col.splitlines() if ln.strip().startswith("JOBLOG="))
+    assert '"$WAVE_DIR"/"$WAVE"_array.o*."$i"' in joblog_line
+    fake = os.path.join(argv[i_o + 1], f"{wave}_array.o123456.3")           # what SGE writes under -o <dir> for task 3
+    open(fake, "w").write("IDENTITY from GAP_DECISION.json: ruc_mipgap=0.001 ruc_time_limit=1200.0 (x)\nMETHODS_E_START x epoch=1\nMETHODS_E_END x epoch=5\n")
+    script = f'WAVES_DIR={waves_dir!r}; WAVE={wave!r}; WAVE_DIR="$WAVES_DIR/$WAVE"; i=3\n{joblog_line}\necho "JOBLOG=$JOBLOG"'
+    r = subprocess.run(["bash", "-c", script], capture_output=True, text=True)
+    assert r.returncode == 0 and r.stdout.strip() == f"JOBLOG={fake}", (r.stdout, r.stderr)
+    script2 = script.replace("i=3", "i=4")
+    assert subprocess.run(["bash", "-c", script2], capture_output=True, text=True).stdout.strip() == "JOBLOG="
+    # a log written where the pre-2a.1 submission put it (waves/, no -o) is NOT found: the bug the -o fixes
+    stray = os.path.join(waves_dir, f"{wave}_array.o123456.4")
+    open(stray, "w").write("x\n")
+    assert subprocess.run(["bash", "-c", script2], capture_output=True, text=True).stdout.strip() == "JOBLOG="
+    # row-count assert before -t 1-q
+    dm = os.path.join(wdir, "design_matrix.csv")
+    rows = open(dm).read().splitlines()
+    open(dm, "w").write("\n".join(rows[:-1]) + "\n")
+    with pytest.raises(AssertionError, match="design_matrix.csv has 7 rows"):
+        ss.run(root, execute=False, hold=False, out=lambda *_: None)
+    open(dm, "w").write("\n".join(rows) + "\n")
+    ss.run(root, execute=False, hold=False, out=lambda *_: None)
+    assert not os.path.exists(os.environ["SHIM_LOG"])
+
+
+def test_emu_cfg_pins_its_own_settings():
+    sys.path.insert(0, str(ERCOT / "analysis" / "emulator_E"))
+    import emulator_E as em
+    cfg = em.emu_cfg(next(iter(em.VARIANTS)), next(iter(em.SCEN)))
+    assert cfg["q"] == 8 and cfg["hold_after_round"] is None and cfg["arms"]["qnehvi"]["seed_ids"] == [0, 1, 2, 3, 4]
+    assert cfg["part"] == "EMULATOR"

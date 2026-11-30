@@ -4,8 +4,9 @@
 #$ -r n
 # Generic methods_E array task (prompt 55; 72 D10 hold marker). Submitted ONLY by
 # analysis/methods_E/submit_ready_E.sh from the CRC login node:
-#   qsub -w n -wd <ercot>/waves -v WAVE=<wave> -t 1-<q> -N <wave>_array methods_E_array.sh
-# (q = arms_E.json["q"]; the collector counts the design_matrix rows.)
+#   qsub -w n -wd <ercot>/waves -o <ercot>/waves/<wave> -j y -v WAVE=<wave> -t 1-<q> -N <wave>_array methods_E_array.sh
+# (q = arms_E.json["q"], asserted == the design_matrix row count; -o/-j y put the task logs
+# <wave>_array.o<jid>.<i> into waves/<wave>/ where the collector globs them for identity.txt.)
 # NO email flags (one email per task otherwise), no -tc. Reads the design at
 # task START (hold mode: a held acquisition wrote it) and fails loudly if absent.
 # A waves/<wave>/HOLD_FOR_KAY marker (written by the acquisition after round

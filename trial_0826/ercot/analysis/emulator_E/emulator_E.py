@@ -654,9 +654,13 @@ def emu_cfg(variant, scenario):
     cfg["part"] = "EMULATOR"
     cfg["n0_tier_provisional"] = N_STAR
     cfg["repo_branch"] = "NONE (emulator: never committed or pushed by the machinery)"
+    # 72 phase 2a.1: the LIVE arms_E.json is now the real campaign's (q = 12, hold_after_round 1, one seed lane);
+    # the emulator keeps its own 66 settings so a rerun reproduces EMULATOR_BO.md
+    cfg["q"] = 8
+    cfg["hold_after_round"] = None
     a = dict(cfg["arms"]["qnehvi"])
     a.update({"dir": f"lanes/{variant}/{scenario}", "lane_dir_pattern": f"lanes/{variant}/{scenario}/s{{seed}}",
-              "round_wave_pattern": f"methods_E_EMU_{variant}_{scenario}_s{{seed}}_r{{k}}"})
+              "round_wave_pattern": f"methods_E_EMU_{variant}_{scenario}_s{{seed}}_r{{k}}", "seed_ids": [0, 1, 2, 3, 4]})
     cfg["arms"] = {"qnehvi": a}
     return cfg
 
