@@ -24,7 +24,7 @@ BRANCH="$(git -C "$REPO_DIR" branch --show-current)"
 [[ -f "$ERCOT/waves/GAP_DECISION.json" ]] || { echo "ABORT: waves/GAP_DECISION.json absent"; exit 1; }
 [[ -f "$ERCOT/waves/smoke_v2/SMOKE_PASS" ]] || { echo "ABORT: waves/smoke_v2/SMOKE_PASS absent"; exit 1; }
 grep -q 'extracts/methods_E_\*/\*\*/\*.csv.gz' "$ERCOT/.gitignore" || { echo "ABORT: .gitignore gz line for methods_E_* missing"; exit 1; }
-exec 9>"$REPO_DIR/.git/methods_E.flock"
+exec 9>"$(git -C "$REPO_DIR" rev-parse --git-dir)/methods_E.flock"   # .git may be a worktree pointer file (CRC clone)
 flock 9
 git -C "$REPO_DIR" pull --ff-only origin ercot/tx123
 flock -u 9
