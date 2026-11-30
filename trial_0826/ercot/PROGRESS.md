@@ -58,7 +58,14 @@ amendment (all phase 2: q from prompt 70, the track-B files from 69/71, D1, D2, 
   `analysis/emulator_E/test_{emulator,knee}_E.py`): 10 new in `test_methods_E_partb.py` (incl. the real-botorch
   `reoptimize_slot` path); `test_methods_E_wave.py` duplicate-assert test rewritten to the replicate_of fill + HOLD
   exit of the array template.
-- [ ] PHASE 2 (after the strategy session's q + track-B SHA): rebase onto tx123, `q`, `arms.qnehvi_B` (objectives =
+- [x] PHASE 2a (2026-12-01, arm A only): q = 12 (prompt 70, two acceptance reviews), `part = "B"`, seed_ids [0],
+  `hold_after_round` 1, `tonight_note`, `arms_note` placeholder for `qnehvi_B`; D1 `committed_configs.json["E-D7_decided"] = 48`
+  (PROVISIONAL, Kay 11-30); plan AMENDMENT 2026-12-01 (D1–D11, C2/C3-by-q table, radius 0.05 u, E-D5 line, 252 / 535 core-h per
+  track per round, arm A's τ / τ_res / R / r1 summary); `init-all --arm qnehvi` locally: every Part B assert + the pre-flight
+  PASS; τ_joint = τ_marginal = 0 (cap-only), τ_res 4.474e11, R unchanged, HV_0 1.00918e14; r1 `waves/methods_E_qnehvi_s0_r1`
+  = 12 designs, 7 vertices, min pairwise 0.070 u (no D4 re-optimisation), 0.39–0.82 u from the starts, 0 in the hull,
+  predicted HV gain 4.41e13 = 98.7 τ_res. `r1_table_E.py` prints the review table. Scratch tests pin Part A / q 8 / 5 seeds.
+- [ ] PHASE 2b (after the track-B rebase): `arms.qnehvi_B` (objectives =
   vector B, `analysis/rts_rule_E/committed_configs_trackB.json`, `design_space_E_trackB.json`, dir / lane / wave
   patterns, env), `part = "B"`, seed_ids [0] per arm, D1 (E-D7 = 48 in both config files, PROVISIONAL), the plan
   AMENDMENT 2026-11-30 (D1–D11, tau / R / tau_res per arm, core-h at q, D3 no-op note if q = 8, E-D5 line),

@@ -19,7 +19,8 @@
   "lengthscale_median_not_max": 48,
   "cov_only": 12
  },
- "E-D7_decided": null,
+ "E-D7_decided": 48,
+ "E-D7_decided_by": "Kay 2026-11-30 overnight instruction, PROVISIONAL (PI to ratify)",
  "holdout_tiers": [
   32,
   48
@@ -28,7 +29,7 @@
   43,
   48
  ],
- "committed_cfg_is": "the arm selected (plan \u00a75 rule) at n* on the nested Sobol prefix",
+ "committed_cfg_is": "the arm selected (plan §5 rule) at n* on the nested Sobol prefix",
  "objectives_seated": [
   "V1",
   "E1"

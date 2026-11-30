@@ -140,6 +140,11 @@ def build_scratch(tmp, cfg_overrides=None, n0_seed=53, with_git=True, qsub_shim=
     fake_collect(root, "random_E")
     cfg = json.load(open(os.path.join(HERE, "arms_E.json")))
     cfg.setdefault("part_a", {})["sigma_placeholder"] = {"mode": "frac_sd", "frac": 0.02}
+    # Part A scratch defaults (72 phase 2: the LIVE config is Part B, q = 12, one seed lane; the stub loader, the
+    # 8-row expectations of the tests and the 5-lane dry round need the Part A values; overrides below still win)
+    cfg["part"] = "A"
+    cfg["q"] = 8
+    cfg["arms"] = {"qnehvi": dict(cfg["arms"]["qnehvi"], seed_ids=[0, 1, 2, 3, 4])}
     for k, v in (cfg_overrides or {}).items():
         if isinstance(v, dict) and isinstance(cfg.get(k), dict):
             cfg[k].update(v)

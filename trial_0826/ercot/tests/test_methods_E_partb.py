@@ -400,10 +400,10 @@ import common_E as ce, acquire_E as ae, wave_writer_E as ww
 cfg = ce.load_config(root)
 lane = ae.Lane(root, cfg, "qnehvi", 0)
 out = {"loader": lane.loader_source, "configs": lane.configs_source, "n0_tier": lane.n0_tier}
-try:
-    ae.Lane(root, dict(cfg, part="B"), "qnehvi", 0); out["partB_refusal"] = "NOT REFUSED"
-except RuntimeError as ex:
-    out["partB_refusal"] = str(ex)
+try:                                                 # live E-D7 decided (72 D1) -> every Part B assert passes
+    lb = ae.Lane(root, dict(cfg, part="B"), "qnehvi", 0); out["partB"] = "PASS" if lb.preflight else "no preflight"
+except (RuntimeError, AssertionError) as ex:
+    out["partB"] = str(ex)
 pf = ae.part_b_preflight(lane)                      # the live V1 / E1 memberships (72 item 13)
 out["preflight"] = {o: all(v for k, v in m.items() if k != "design_space_status") for o, m in pf["objectives"].items()}
 X0, U0, Y0, m0, _ = lane.start_set()
@@ -457,6 +457,8 @@ def _mirror_live_root(tmp):
         for name in os.listdir(ERCOT / sub):
             if sub == "analysis" and name == "methods_E":
                 continue
+            if name.startswith("methods_E_"):                # the REAL lanes' waves / extracts stay out of the mirror
+                continue
             os.symlink(os.path.join(ERCOT, sub, name), os.path.join(root, sub, name))
     me = os.path.join(root, "analysis", "methods_E")
     os.makedirs(me)
@@ -465,7 +467,8 @@ def _mirror_live_root(tmp):
             continue
         os.symlink(os.path.join(ME, name), os.path.join(me, name))
     cfg = json.load(open(ME / "arms_E.json"))
-    cfg["n0_tier_provisional"] = 48
+    cfg["part"] = "A"                                        # the lane is built in Part A; Part B is tried explicitly
+    cfg["n0_tier_provisional"] = 48                          # unused once E-D7 is decided (72 D1); kept for a null file
     json.dump(cfg, open(os.path.join(me, "arms_E.json"), "w"), indent=1)
     return root
 
@@ -480,7 +483,7 @@ def test_real_loader_ingest_fake_all_wave_from_one_n0_run(tmp_path):
     out = json.loads([ln for ln in r.stdout.splitlines() if ln.startswith("RESULT ")][-1][7:])
     q = json.load(open(ME / "arms_E.json"))["q"]
     assert out["loader"] == "real" and out["configs"] == "real" and out["n0_tier"] == 48
-    assert "provisional n0 tier is REFUSED" in out["partB_refusal"]                 # E-D7 null in the live configs
+    assert out["partB"] == "PASS", out["partB"]                                     # 72 D1: E-D7 = 48 -> Part B asserts pass
     assert out["preflight"] == {"V1": True, "E1": True}                             # 72 item 13 on the live files
     assert out["replicate_of"] == ["n0_E:1"] + [f"{'methods_E_qnehvi_s0_r1'}:1"] * (q - 1)
     assert out["ingest"][0], out["ingest"]
