@@ -1,0 +1,79 @@
+{
+ "label": "EMULATOR",
+ "variant": "committed",
+ "R": [
+  3977491.3852933007,
+  8163727647.918913
+ ],
+ "B": {
+  "V1": 18739.0,
+  "E1": 1862000.0
+ },
+ "pmax": [
+  338.599998942999,
+  250.5999989428539,
+  267.9999991911224,
+  185.3999876467921,
+  578.9999877407346,
+  746.3999877635443
+ ],
+ "sites": [
+  "110",
+  "140",
+  "146",
+  "163",
+  "270",
+  "274"
+ ],
+ "fronts": {
+  "best_known": {
+   "n_raw": 233,
+   "n_dominated": 0,
+   "n_clipped": 28,
+   "n_front": 205
+  },
+  "lane0": {
+   "n_raw": 32,
+   "n_dominated": 7,
+   "n_clipped": 0,
+   "n_front": 25
+  },
+  "lane1": {
+   "n_raw": 32,
+   "n_dominated": 7,
+   "n_clipped": 0,
+   "n_front": 25
+  },
+  "lane2": {
+   "n_raw": 32,
+   "n_dominated": 5,
+   "n_clipped": 0,
+   "n_front": 27
+  },
+  "lane3": {
+   "n_raw": 32,
+   "n_dominated": 7,
+   "n_clipped": 0,
+   "n_front": 25
+  },
+  "lane4": {
+   "n_raw": 32,
+   "n_dominated": 4,
+   "n_clipped": 0,
+   "n_front": 28
+  },
+  "plugin": {
+   "n_raw": 61,
+   "n_dominated": 4,
+   "n_clipped": 14,
+   "n_front": 43
+  }
+ },
+ "knee_rule": {
+  "K1": "max signed perpendicular distance to the chord between the normalized extremes (0,1)-(1,0)",
+  "K2": "min Euclidean distance to the normalized utopia point (0,0)",
+  "normalization": "per objective on the clipped front: (f - min) / (max - min)",
+  "clip": "f_V1 < R_V1 and f_E1 < R_E1 (landing_R.json)"
+ },
+ "generated_utc": "2026-11-30T07:49:24+00:00"
+}

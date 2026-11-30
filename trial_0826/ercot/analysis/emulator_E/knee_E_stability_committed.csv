@@ -1,0 +1,18 @@
+item,value,note
+K1 across lanes 0-4: max pairwise |du|,0,lanes 0 vs 0
+K1 across lanes 0-4: all exact vertices,1,"V+V+V+V+V (V = vertex, f = fractional)"
+K1 across lanes 0-4: the same vertex,1,
+K1 across lanes 0-4: max |df_V1| / B_V1,0,
+K1 across lanes 0-4: max |df_E1| / B_E1,0,
+K2 across lanes 0-4: max pairwise |du|,0.2435596,lanes 0 vs 4
+lane0: |u(K1) - u(K2)|,0.7564404,"df (K1 - K2) in B: V1 -11.52, E1 +2.78"
+lane1: |u(K1) - u(K2)|,0.9211515353,"df (K1 - K2) in B: V1 -15.46, E1 +4.04"
+lane2: |u(K1) - u(K2)|,0.9018454773,"df (K1 - K2) in B: V1 -14.98, E1 +3.88"
+lane3: |u(K1) - u(K2)|,0.9307815397,"df (K1 - K2) in B: V1 -15.70, E1 +4.12"
+lane4: |u(K1) - u(K2)|,1,"df (K1 - K2) in B: V1 -17.46, E1 +4.72"
+plug-in K1 vs lane K1: min |du|,0,lane 0
+plug-in K1 vs lane K1: max |du|,0,lane 0
+plug-in K1 vs lane K1: max |df_V1| / B_V1,1.739489306e-13,
+plug-in K1 vs lane K1: max |df_E1| / B_E1,5.121773987e-13,
+best-known K1 vs lane K1: max |df_V1| / B_V1,1.739489306e-13,
+best-known K1 vs lane K1: max |df_E1| / B_E1,5.121773987e-13,

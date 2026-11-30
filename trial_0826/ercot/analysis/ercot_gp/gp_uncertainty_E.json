@@ -1,0 +1,131 @@
+{
+ "label": "EMULATOR",
+ "truth": "committed",
+ "gps": {
+  "V1": {
+   "fit_definition": "house",
+   "arm": "rbf+std",
+   "cfg": [
+    "rbf",
+    "std",
+    "inferred",
+    "none"
+   ],
+   "hyperparameters": {
+    "ls_u": [
+     1.8501069820141696,
+     1.9054436469912364,
+     1.8490800937095822,
+     1.9501821219636464,
+     1.4780263955480062,
+     1.2010373860337884
+    ],
+    "outputscale_std": 1.6348021030426025,
+    "outputscale_sd_t": 759010.863120013,
+    "noise_var_std": 0.0008560385904274881,
+    "noise_sd_t": 17368.490258352143,
+    "noise_sd_raw": 17368.490258352143,
+    "noise_at_floor": false,
+    "mean_const_std": 1.5649802684783936
+   },
+   "rel_diff": {
+    "ls_u_vs_params": 0.0,
+    "outputscale_vs_params": 0.0,
+    "noise_vs_params": 0.0,
+    "ls_u_vs_committed": 2.1483029574165258e-06,
+    "outputscale_vs_committed": 2.8438564225741203e-06,
+    "noise_vs_committed": 3.0598582736462987e-06
+   },
+   "loo_cov95": 47,
+   "loo_rmse": 30633.581037662774,
+   "posterior_mean_vs_true_f_max_abs_on_vertices": 14.38190720952116,
+   "sigma_c": 4376.236113242927,
+   "converged": true,
+   "mode_gap_nats": NaN
+  },
+  "E1": {
+   "fit_definition": "v2",
+   "arm": "m52+std",
+   "cfg": [
+    "m52",
+    "std",
+    "inferred",
+    "none"
+   ],
+   "hyperparameters": {
+    "ls_u": [
+     2.751145393902674,
+     3.588001315862327,
+     4.304996415859536,
+     4.331085640674348,
+     2.093816056439203,
+     1.413792598344649
+    ],
+    "outputscale_std": 9.908074928971649,
+    "outputscale_sd_t": 41168103.73986554,
+    "noise_var_std": 0.0002128792768759193,
+    "noise_sd_t": 190823.9648978193,
+    "noise_sd_raw": 190823.9648978193,
+    "noise_at_floor": false,
+    "mean_const_std": -6.616228985396056
+   },
+   "rel_diff": {
+    "ls_u_vs_params": 0.0,
+    "outputscale_vs_params": 0.0,
+    "noise_vs_params": 0.0,
+    "ls_u_vs_committed": 7.423501808756505e-05,
+    "outputscale_vs_committed": 3.6953253839122624e-06,
+    "noise_vs_committed": 2.2859648226569718e-05
+   },
+   "loo_cov95": 45,
+   "loo_rmse": 1956414.4867007253,
+   "posterior_mean_vs_true_f_max_abs_on_vertices": 4.76837158203125e-06,
+   "sigma_c": 312422.73941039236,
+   "converged": true,
+   "mode_gap_nats": 52.85442052191372
+  }
+ },
+ "B": {
+  "V1": 18739.0,
+  "E1": 1862000.0
+ },
+ "sites": {
+  "sobol": {
+   "n": 4096,
+   "seed": 6868,
+   "scramble": true
+  },
+  "vertices": 64,
+  "train": 48,
+  "lane_front": 130,
+  "knee_K1": [
+   "lane0",
+   "lane1",
+   "lane2",
+   "lane3",
+   "lane4",
+   "plugin"
+  ]
+ },
+ "slice": {
+  "axes": [
+   "270",
+   "274"
+  ],
+  "n": 41,
+  "fixed": {
+   "110": 0.0,
+   "140": 1.0,
+   "146": 0.0,
+   "163": 1.0
+  },
+  "fixed_at": "lane 0 K1 knee"
+ },
+ "hull": "in_hull = convex combination of the 48 training designs (LP feasibility, emulator_E.in_hull)",
+ "sd_definitions": {
+  "latent": "ercot_gp_status.latent_sd_t: sd of f(u), no noise term, original units",
+  "observation": "gp.predict_t: sd of y = f + eps (noise included), original units",
+  "loo": "gp.loo_t: closed-form LOO predictive sd (noise-inclusive), 54's loo_nlpd definition"
+ },
+ "generated_utc": "2026-11-30T07:49:34+00:00"
+}

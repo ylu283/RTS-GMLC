@@ -1,5 +1,27 @@
 # ERCOT PROGRESS (prompts 26 → 36, 52, 53–55, 57, 58)
 
+## Prompt 68 — EMULATOR knee point + GP uncertainty figures for the overnight report (v1, 2026-11-30; executor; no PCM, no CRC)
+
+EMULATOR — figures only; nothing enters a ledger, the plan or a decision row. Branch `ercot/68-knee-uncertainty`
+(worktree `RTS-GMLC-e68`) on tx123 3daa372. Report `analysis/emulator_E/KNEE_UNCERTAINTY_E.md`; figures
+`analysis/emulator_E/figs/fig_knee_committed.png`, `analysis/ercot_gp/figs/fig_gp_uncertainty_committed.png`;
+regenerate with `make -f analysis/emulator_E/Makefile all` (knee -> uncertainty -> tests).
+
+- [x] Knee (K1 = max distance to the extremes chord, K2 = closest to utopia; fronts clipped to R first: best-known 28/233,
+  plug-in 14/57, lanes 0): K1 is the SAME vertex on all seven fronts (five s0 lanes, r0 plug-in, best-known): u = (0,1,0,1,1,1)
+  = sites 140+163+270+274 at pmax (1,761 MW), 1.7111 TWh / $8,125.5M, agreement 1e-13 B. K2 2-3 chain steps further
+  (140 fractional 0-0.24; 1.93-2.04 TWh), 11.5-17.5 B (V1) / 2.8-4.7 B (E1) from K1. Slope at K1 -16 to -28 $M/TWh (lanes).
+- [x] GP uncertainty (both GPs refit by 66's code path; hyperparameters == emulator params exactly, == committed record to
+  7e-5; LOO cov95 47/45 of 48 reproduced): latent sd / B at the K1 knee 4.6 (V1) / 3.0 (E1); lane-front designs median
+  4.7 / 2.7; inside the start hull 0.7 / 0.5 (296 of 4,096 Sobol points inside); vertices median 5.1 / 3.1; u = 0 E1 3.7 B
+  (= $6.9M; the "20.5 B below the data" E1 optimum is a 5.5-sd claim). V1 house noise 0.93 B (4.0 sigma_c) -> obs sd > 1 B
+  everywhere; E1 v2 noise 0.10 B (0.61 sigma_c); 80 % (V1) / 31 % (E1) of the box has latent sd > 1 B.
+- [x] Flags (KNEE_UNCERTAINTY_E.md §3): prompt 68 §0 "E1 $8,166.9M at the V1 corner" is the house-block value (EMULATOR_BO.md
+  §B.0); committed truth $8,171.5M. "u = 1" is shorthand: the V1 optimum is a box face (163 at 0.76, 274 at 0.97); f(all ones)
+  is 1.04 B above f*. Section A of EMULATOR_BO.md is consistent with every recomputed number.
+- [x] Tests: `test_knee_E.py` 7/7 (toy convex arc K1/K2, scale invariance, asymmetric front, clipping, sorting, slope, labels).
+  Assert-before-draw on both figures (the uncertainty script refits the GPs and re-derives every csv before drawing).
+
 ## Prompt 66 — EMULATOR BO dry run on the committed GPs (v1 + review round, 2026-11-24; executor; no PCM, no CRC)
 
 EMULATOR — machinery check only; nothing enters a ledger, the plan or a decision row. Branch
