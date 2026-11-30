@@ -1,0 +1,281 @@
+{
+  "campaign": "methods_E",
+  "prompt": "55 + 72",
+  "part": "B",
+  "arm": "qnehvi_B",
+  "seed_id": 0,
+  "acq": "qnehvi",
+  "objectives": [
+    "E1",
+    "R4",
+    "N4"
+  ],
+  "objective_status": {
+    "E1": "PROVISIONAL (prompt 69, RTS criteria)",
+    "R4": "PROVISIONAL (prompt 69, RTS criteria)",
+    "N4": "PROVISIONAL (prompt 69, RTS criteria)"
+  },
+  "design_space": "analysis/rts_rule_E/design_space_E_trackB.json",
+  "committed_configs": "analysis/rts_rule_E/committed_configs_trackB.json",
+  "arm_override_source": {
+    "objectives": "arms.qnehvi_B",
+    "committed_configs": "arms.qnehvi_B",
+    "design_space": "arms.qnehvi_B"
+  },
+  "preflight": {
+    "design_space": "analysis/rts_rule_E/design_space_E_trackB.json",
+    "committed_configs": "analysis/rts_rule_E/committed_configs_trackB.json",
+    "arm_override_source": {
+      "objectives": "arms.qnehvi_B",
+      "committed_configs": "arms.qnehvi_B",
+      "design_space": "arms.qnehvi_B"
+    },
+    "objectives": {
+      "E1": {
+        "design_space_objectives": true,
+        "design_space_status": "PROVISIONAL (prompt 69, RTS criteria)",
+        "landing_R": true,
+        "exact_cov": true,
+        "pool_row_column": true
+      },
+      "R4": {
+        "design_space_objectives": true,
+        "design_space_status": "PROVISIONAL (prompt 69, RTS criteria)",
+        "landing_R": true,
+        "exact_cov": true,
+        "pool_row_column": true
+      },
+      "N4": {
+        "design_space_objectives": true,
+        "design_space_status": "PROVISIONAL (prompt 69, RTS criteria)",
+        "landing_R": true,
+        "exact_cov": true,
+        "pool_row_column": true
+      }
+    }
+  },
+  "ref_point": [
+    8163727647.918913,
+    15279.1,
+    5051.9
+  ],
+  "R_source": "waves/n0_E/landing_R.json",
+  "R_rule": "R = nadir + 0.1 (nadir - ideal) per objective over the 48 grading rows (plan \u00a76.3)",
+  "R_n_rows": 48,
+  "tau": {
+    "tau_joint": 0.0,
+    "tau_marginal": 0.0,
+    "sensitivity_joint_over_marginal": null,
+    "budget_cap_only": true,
+    "form": "homoscedastic (Sigma_exact for every start)",
+    "sigma_source": "analysis/noise_v3/ercot_noise_exact_cov.csv"
+  },
+  "tau_headline": "tau_joint",
+  "tau_recipe": "std (ddof 0) of the exact HV over N draws, default_rng(seed); every start perturbed jointly by multivariate_normal(0, Sigma, method='svd') (joint) or by independent normals with the marginal sds (marginal); Sigma = 0 -> tau = 0 without drawing",
+  "tau_res": {
+    "tau_res": 932686549224.9583,
+    "tau_exact": 0.0,
+    "label": "REPORT-ONLY resolution ruler tau_res: the plan-6.2 recipe (tau_joint code path) with the chatter covariance Sigma_c in place of Sigma_exact; printed beside tau_exact, never replaces it",
+    "report_only": true,
+    "n_draws": 1000,
+    "seed": 20261006,
+    "hv_mean": 20463983443322.11,
+    "sd_marginal": [
+      398135.0884646604,
+      63.05007930209129,
+      10.945889639494817
+    ],
+    "sigma_c": [
+      [
+        158511548666.76294,
+        8287172.218888562,
+        414311.9295194565
+      ],
+      [
+        8287172.218888562,
+        3975.312500000001,
+        -10.236142543075054
+      ],
+      [
+        414311.9295194565,
+        -10.236142543075054,
+        119.8125
+      ]
+    ],
+    "source": "analysis/noise_v3/ercot_noise_seed_sigma_c.csv"
+  },
+  "tau_res_source": "analysis/noise_v3/ercot_noise_seed_sigma_c.csv",
+  "rider_levels": {
+    "E1": {
+      "level": 585748.918240619,
+      "label": "sensitivity-level rider (52 perturbed-population sd; NOT a noise level)"
+    },
+    "R4": {
+      "level": 37.88579329159326,
+      "label": "sensitivity-level rider (52 perturbed-population sd; NOT a noise level)"
+    },
+    "N4": {
+      "level": 11.015141094572204,
+      "label": "sensitivity-level rider (52 perturbed-population sd; NOT a noise level)"
+    }
+  },
+  "n0_tier": 48,
+  "n0_source": "committed_configs (real: analysis/rts_rule_E/committed_configs_trackB.json) E-D7_decided",
+  "base_waves": [
+    "n0_E"
+  ],
+  "loader": "real",
+  "configs_source": "real",
+  "gp": {
+    "E1": {
+      "cfg": [
+        "m52",
+        "std",
+        "inferred",
+        "none"
+      ],
+      "floor": 1e-09,
+      "fit": {
+        "def": "v2",
+        "sigma_c": 312422.73941039236,
+        "source": "v2 (AMENDMENT 2026-11-24b)"
+      }
+    },
+    "R4": {
+      "cfg": [
+        "m52",
+        "std",
+        "inferred",
+        "none"
+      ],
+      "floor": 1e-09,
+      "fit": {
+        "def": "house",
+        "source": "house (prompt 71 \u00a79.3 fallback; D-1025 FlexGP, bogp.train_gp Adam 700 lr 0.01, float32, torch.manual_seed(0))"
+      }
+    },
+    "N4": {
+      "cfg": [
+        "m52",
+        "std",
+        "inferred",
+        "none"
+      ],
+      "floor": 1e-09,
+      "fit": {
+        "def": "v2",
+        "sigma_c": 10.491663357161247,
+        "source": "v2 (AMENDMENT 2026-11-24b fit; prompt 71 \u00a79.3 commit rule, LOO + repeated 6-fold CV)"
+      }
+    }
+  },
+  "qnehvi": {
+    "acq": "qNoisyExpectedHypervolumeImprovement",
+    "alpha": 0.0,
+    "prune_baseline": true,
+    "cache_root": true,
+    "sampler": "SobolQMCNormalSampler",
+    "mc_samples": 128,
+    "optimizer": "optimize_acqf",
+    "bounds": "[0, 1]^d (u units)",
+    "num_restarts": 20,
+    "raw_samples": 512,
+    "sequential": true,
+    "dtype": "float64",
+    "ref_point": "R from landing_R.json restricted to `objectives` (contract 6.4); negated after z-scoring (BoTorch maximizes)"
+  },
+  "q": 12,
+  "hard_cap": 4,
+  "stop_rule": "record_only",
+  "acq_seed_base": 20261006,
+  "calibration_thresholds": {
+    "q": 12,
+    "C2": 7,
+    "C3": 4,
+    "source": "arms_E.json calibration.*.threshold_by_q (== binomial rule)"
+  },
+  "reproposal": {
+    "radius_u": 0.05,
+    "rule": "D4 (72 \u00a77 item 11): a proposed design within radius_u (Euclidean, u) of any evaluated design or of another design of the same batch is re-optimized ONCE for that slot with optimize_acqf(q = 1, X_pending = the other q - 1 designs, seed + 1000 + slot); if still within radius_u it is kept as a replicate (replicate_slots in the round record); an EXACT duplicate (1e-10 in u) fills design_matrix replicate_of; n_replicate_slots > q / 2 -> REVIEW flag. Never an assert.",
+    "seed_offset": 1000
+  },
+  "hold_after_round": 1,
+  "guardrails": {
+    "R1": {
+      "name": "load shed (MWh)",
+      "mode": "monitor->constrain",
+      "violation_mwh": 1.0,
+      "response": "plan 1.3: violating run stays in the ledger, infeasible-for-claims, excluded from reported fronts and HV; from the round AFTER the first violation acquisition = constrained qNEHVI with a shed GP constraint shed <= 1 MWh (degenerate-constant shed column: feasibility = 1, recorded); >= 2 violations in one round -> HALT FOR DECISION"
+    },
+    "R2": {
+      "name": "reserve shortfall (MWh)",
+      "mode": "monitor",
+      "base_mwh": 156.08,
+      "flag_at_mwh": 312.16,
+      "response": "round flag if any run > 2 x base_v3 (base 156.08 MWh, plan AMENDMENT 2026-11-17; design space 2026-11-24); recorded; never halts; no acquisition role"
+    },
+    "R3": {
+      "name": "over-generation (MWh)",
+      "mode": "monitor",
+      "flag_at": "> 1 MWh (base_v3 0)",
+      "response": "record the round flag; never halts; no acquisition role (design space 2026-11-24; wired into grading by 72 D9: any run R3 > flag_at_mwh)",
+      "flag_at_mwh": 1.0
+    },
+    "N3": {
+      "name": "thermal-limit slack violation (MWh)",
+      "mode": "monitor",
+      "flag_at": "base_v3 90,951 MWh + 2 x B_N3 (22.7 MWh; B_N3 = 11.33, rule v2 \u00a78.1 bar)",
+      "response": "record the round flag; never halts; no acquisition role (design space 2026-11-24; wired into grading by 72 D9: any run N3 > base_mwh + two_B_mwh)",
+      "base_mwh": 90951.0,
+      "two_B_mwh": 22.7
+    },
+    "N1_off": {
+      "name": "non-pocket congested line-hours N1 - N4 (line-h)",
+      "mode": "monitor",
+      "definition": "N1 - N4 (line-h)",
+      "base": 30750,
+      "flags": {
+        "a": "any run dN1_off >= 2 x B_N1off = 462.7 line-h (B_N1off 231.3, nu 22; v1-memo value 242.1 printed beside)",
+        "b": "new bottleneck: a non-pocket line with base_v3 hours_ge_99pct = 0 reaching >= 88 h",
+        "c": "N3_off = sum_violation over non-pocket lines >= base 61,477 MWh + 2 x B_N3off (84.3 MWh; B_N3off 42.14, nu 22)"
+      },
+      "response": "record the round flag; never halts; no acquisition role (design space 2026-11-24 guardrails.N1_off, section 8.8). 72 D9 wires flag (a) into grading: any run (N1 - N4) - base >= flag_a_line_h; flags (b) and (c) need per-line data and are analysis-time (recorded as not evaluated)",
+      "flag_a_line_h": 462.7
+    },
+    "source_note": "72 D9: R3 / N3 / N1 / N4 per run are read from extracts/<wave>/run_index_i/pool_full_metrics.json when it carries them, else from pool_objectives.pool_row on the committed slim tables (the loader's META_COLS carry only R1 / R2 / suspect); the stub loader reads stub_pool_row.json"
+  },
+  "guardrail_mode": "monitor",
+  "guardrail_flipped_at_round": null,
+  "violations": [],
+  "suspects": [],
+  "r2_flag_rounds": [],
+  "flag_rounds": {
+    "R3": [],
+    "N3": [],
+    "N1_off": []
+  },
+  "replicate_review_rounds": [],
+  "replicate_c2_rounds": [],
+  "first_fire_round": {
+    "tau_joint": null,
+    "tau_marginal": null
+  },
+  "C2_review_rounds": [],
+  "C3_review_rounds": [],
+  "halt": null,
+  "bo_gp_sha": "60e6328236e745b3d34dc8cd704bb72888ae5d15",
+  "design_space_version": "2026-11-24",
+  "init_at": "2026-11-30T21:59:31+00:00",
+  "entries": [
+    {
+      "round": 0,
+      "n": 48,
+      "n_hv": 48,
+      "hv": 19173457702238.594,
+      "gain": null,
+      "n_outside_ref": 0,
+      "decision": "start",
+      "at": "2026-11-30T21:59:31+00:00"
+    }
+  ]
+}

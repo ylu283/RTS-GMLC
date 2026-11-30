@@ -65,7 +65,8 @@
   }
  },
  "n_star_note": "n_star pinned at 48 by prompt 71 \u00a71.5 (the emulator start set is the 48 grading rows); the rule's own value per fit definition is in n_star_computed",
- "E-D7_decided": null,
+ "E-D7_decided": 48,
+ "E-D7_decided_by": "Kay 2026-11-30 overnight instruction, PROVISIONAL (PI to ratify)",
  "holdout_tiers": [],
  "holdout_bar": [
   43,

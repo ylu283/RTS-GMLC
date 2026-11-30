@@ -106,11 +106,19 @@ amendment (all phase 2: q from prompt 70, the track-B files from 69/71, D1, D2, 
   `emulator_E.emu_cfg` pins q = 8 / hold None / seeds 0–4 (emulator reruns unaffected by the live config). Manifest
   `git_head` now marks `+dirty` and names the build commit; the r1 manifest corrected (built on e92b131+dirty, committed
   as 9b636b4), `prompt` "55 + 72". Tests 66 green.
-- [ ] PHASE 2b (after the track-B rebase): `arms.qnehvi_B` (objectives =
-  vector B, `analysis/rts_rule_E/committed_configs_trackB.json`, `design_space_E_trackB.json`, dir / lane / wave
-  patterns, env), `part = "B"`, seed_ids [0] per arm, D1 (E-D7 = 48 in both config files, PROVISIONAL), the plan
-  AMENDMENT 2026-11-30 (D1–D11, tau / R / tau_res per arm, core-h at q, D3 no-op note if q = 8, E-D5 line),
-  init-all both arms, design tables, D7 duplicate report, commit, STOP.
+- [x] PHASE 2b (2026-12-01, after the 71 integration, tx123 2363c87): `arms.qnehvi_B` = track B (E1 · R4 · N4, M = 3;
+  design space + configs from `analysis/rts_rule_E/`, lane `qnehvi_B/s{seed}`, wave `methods_E_qnehviB_s{seed}_r{k}`,
+  seed_ids [0]); `committed_configs_trackB.json["E-D7_decided"] = 48` (same provisional line as A); `init-all --arm
+  qnehvi_B` locally: Part B asserts + pre-flight PASS for E1 / R4 / N4; τ = 0 (cap-only), τ_res 9.327e11, R = (8.1637e9,
+  15279.1, 5051.9), HV_0 1.9174e13; GP E1 v2 / R4 house (71 §9.3 fallback; no out-of-sample-calibrated R4 fit) / N4 v2;
+  r1 `waves/methods_E_qnehviB_s0_r1` = 12 designs, 4 vertices, min pairwise 0.277 u (no D4 reopt), 0.38–0.94 u from the
+  starts, 0 in the hull, predicted HV gain 7.54e12 = 8.1 τ_res; D6 knee null at M = 3; **D7: 0 exact cross-arm
+  duplicates** (nearest pair B12 ↔ A4 at 0.017 u, site 146 at 4.5 MW vs 0; both arms run in full). Arm B block appended
+  to AMENDMENT 2026-12-01. Python `repo_lock` via `git rev-parse --git-dir` (same flock file as the shell scripts).
+  Tests 89 green (methods_E + emulator + rts_rule_E). Executor STOPS here: no `run`, no push; step 4 (CRC submission
+  of arm B, then `run --round 1 --no-submit --no-push` from the tx123 checkout after both collectors land) is the
+  strategy session's.
+
 ## Prompt 70 — EMULATOR batch-size study: how many PCM runs per BO round (v1.1, 2026-11-30; executor; no PCM, no CRC)
 
 EMULATOR — a finding for prompt 72's first real round, not a decision row. Branch `ercot/70-batch-size` (worktree `RTS-GMLC-e70`)

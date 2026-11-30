@@ -173,9 +173,29 @@
       "env": "BOGP_CRC_botorch",
       "local_env": "bogp-botorch",
       "init": "tau_R_from_files"
+    },
+    "qnehvi_B": {
+      "acq": "qnehvi",
+      "seed_ids": [
+        0
+      ],
+      "dir": "analysis/methods_E/qnehvi_B",
+      "lane_dir_pattern": "analysis/methods_E/qnehvi_B/s{seed}",
+      "round_wave_pattern": "methods_E_qnehviB_s{seed}_r{k}",
+      "env": "BOGP_CRC_botorch",
+      "local_env": "bogp-botorch",
+      "init": "tau_R_from_files",
+      "objectives": [
+        "E1",
+        "R4",
+        "N4"
+      ],
+      "committed_configs": "analysis/rts_rule_E/committed_configs_trackB.json",
+      "design_space": "analysis/rts_rule_E/design_space_E_trackB.json",
+      "note": "track B = RTS-criteria vector (prompt 69; PROVISIONAL): M = 3, E1 (v2 fit, A's copy), R4 (house fit; prompt 71 §9.3 fallback), N4 (v2 fit); V1 / N1 co-reported. Per-arm overrides (72 §1.1): objectives / committed_configs / design_space above take precedence over the top-level (track A) values."
     }
   },
-  "arms_note": "PLACEHOLDER (72 phase 2b): arm `qnehvi_B` = track B goes into `arms` here — objectives from analysis/rts_rule_E/design_space_E_trackB.json, committed_configs analysis/rts_rule_E/committed_configs_trackB.json, design_space analysis/rts_rule_E/design_space_E_trackB.json, dir analysis/methods_E/qnehvi_B, lane_dir_pattern analysis/methods_E/qnehvi_B/s{seed}, round_wave_pattern methods_E_qnehviB_s{seed}_r{k}, env BOGP_CRC_botorch, local_env bogp-botorch, seed_ids [0]. Added after the rebase that brings the 69/71 files.",
+  "arms_note": "arms.qnehvi_B added by 72 phase 2b (2026-12-01) from the 69 design space + 71 committed configs; arm qnehvi = track A (top-level objectives / committed_configs / design_space).",
   "budget_option": "C (plan section 8; E-D4 default): 1 arm x 5 seeds x cap 4 x q 8 = 160 BO runs. B = add a qparego arm with seed_ids [0, 1]; D = seed_ids 0-4 on both arms and hard_cap 6 (one edit each).",
   "bogp_clone_crc": "/groups/adowling/ylu28/bo-gp",
   "bogp_clone_local": "/Users/yilu/Documents/GitHub/bo-gp-qparego",
