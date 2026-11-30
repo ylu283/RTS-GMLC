@@ -11,10 +11,16 @@ on tx123 c1b1dd3. Report `analysis/batch_size_E/BATCH_SIZE_E.md`; code `batch_si
   mmB = v2-both truth with the house/v2 BO GP = the recommendation truth). 40/40 lanes reached 48; 0 lanes stopped on the
   duplicate / re-proposal assert. Control: q = 8 at cap 6 reproduces 66's five s0 lanes bit for bit on r1–r4 (true-f HV, observed
   HV, every design; CSV fraction to 5e-11); the mmB q = 8 seed-0 lane also equals 66's mmB lane.
-- [x] **Recommendation q = 16** (mmB): one round of 16 reaches HV fraction 0.974 vs 0.976 for two rounds of 8 at equal n
-  (Δ = −0.002 [−0.014, +0.009], 2/5 seeds positive), 16/16 unique designs; at 128 slots (two tracks) it lands ≈ 08:30 if all
-  tasks are fast (P = 0.005) and ≈ 14:48 otherwise. Fallback: < 128 free slots (`qquota -u ylu28`) → q = 12 (96 slots, 0.960)
-  or q = 8 (64 slots, 0.939); a slow queue changes nothing (any slow task → 14:48 at every q).
+- [x] **DECISION q = 12 on both tracks** (strategy session after two acceptance reviews, both ACCEPT WITH NOTES, both q = 12;
+  the executor's first pick was 16). PI sentences: "On the emulator, hypervolume per PCM run does not depend on batch size
+  (q = 4–16 within 0.003 at 48 runs, 5 seeds); one round of 12 reaches 0.960 tonight where 8 reaches 0.939 and 16 reaches
+  0.974 — a larger batch buys nights, not efficiency; the refit gain after round 1 is the same at 12 and 16 (V1 regret
+  0.619 vs 0.618 B)." / "at q = 12, two tracks = 24 tasks = 96 slots, the round lands ≈ 14:48 (P = 0.982 per track; 08:30
+  only if all 12 tasks are fast, P = 0.018); two-track core-h before the first refit 504/1,070 (expected 666; 7–32 % of
+  option C 3.4k–7.2k)." q = 16 only with ≥ 132 free slots and ≈ 888 expected core-h accepted; q = 8 if < 100 free. A task
+  without a slot lands 5.3–11.8 h after the first task frees one (≈ 14:00–02:00 next day). Only s0 was run; 24 of 160
+  campaign runs are committed before feedback; at q = 12 read the ledger with C2 cov95 ≤ 7 / C3 n3 ≥ 4 (the q = 8 C2 is
+  effectively disabled). Asymmetric A = 12 / B = 8 not taken. Fix commit follows 89a74dc.
 - [x] HV at equal n is null across q (budget 48: 0.996 / 0.998 / 0.997 / 0.998 on mmB; largest paired Δ −0.0034 on committed
   q = 16, inside −0.005): the refit-frequency confound costs ≤ 0.003. Per-run gain at round 1 falls with q (ΔHV₁/q ×1e-3:
   51.8 / 34.2 / 24.5 / 19.3) while round-1 HV rises (0.872 / 0.939 / 0.960 / 0.974, 5/5 seeds above q = 8 at 12 and 16).

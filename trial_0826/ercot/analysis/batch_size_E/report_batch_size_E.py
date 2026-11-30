@@ -11,6 +11,7 @@ import subprocess
 
 import numpy as np
 import pandas as pd
+from scipy.stats import binom
 
 import batch_size_E as bs
 
@@ -106,28 +107,46 @@ def write_report(recommend_q: int) -> str:
     f_two = _frac_at(df, "mmB", half, rq) if half in bs.QS else None
     d_two = (f_one - f_two).dropna() if f_two is not None else None
     q1 = qt.loc[rq]
-    sent1 = (f"q = {rq}: one round of {rq} reaches HV fraction {f_one.mean():.3f} vs {f_two.mean():.3f} for two rounds of {half} at equal "
-             f"n (5 seeds, Δ = {d_two.mean():+.3f} [{d_two.min():+.3f}, {d_two.max():+.3f}], {int((d_two > 0).sum())}/5 seeds positive, mmB truth), "
-             f"with {rm['unique_frac_mean'] * rq:.0f}/{rq} unique designs in every batch.")
-    sent2 = (f"at {int(q1['slots_two_tracks'])} slots (two tracks × {rq} tasks × 4) it lands ≈ {q1['landing_all_fast']} if all tasks are fast "
-             f"(P = {q1['p_all_fast']:.3f}) and ≈ {q1['landing_any_slow']} otherwise.")
+    m = {q: _row(s, "mmB", q) for q in bs.QS}
+    c = {q: _row(s, "committed", q) for q in bs.QS}
+    within48 = max(abs(float(t[q]["b48_delta_vs_q8_mean"])) for t in (m, c) for q in (4, 12, 16))   # both truths, paired vs q = 8
+    sent1 = (f"On the emulator, hypervolume per PCM run does not depend on batch size (q = 4–16 within {within48:.3f} at 48 runs, 5 seeds); "
+             f"one round of 12 reaches {m[12]['r1_hv_frac_mean']:.3f} tonight where 8 reaches {m[8]['r1_hv_frac_mean']:.3f} and 16 reaches "
+             f"{m[16]['r1_hv_frac_mean']:.3f} — a larger batch buys nights, not efficiency; the refit gain after round 1 is the same at 12 and 16 "
+             f"(V1 regret {m[12]['pm_opt_V1_regret_B_r1_mean']:.3f} vs {m[16]['pm_opt_V1_regret_B_r1_mean']:.3f} B).")
+
+    def tot(q):
+        r = qt.loc[q]
+        return (f"q = {q}: {r['coreh_two_tracks_fast']:,.0f}/{r['coreh_two_tracks_slow']:,.0f} core-h (expected {r['coreh_two_tracks_expected']:,.0f}; "
+                f"{r['share_option_C_lo_pct']:.0f}–{r['share_option_C_hi_pct']:.0f} % of option C {r['option_C_coreh_fast'] / 1e3:.1f}k–{r['option_C_coreh_slow'] / 1e3:.1f}k)")
+    sent2 = (f"at q = {rq}, two tracks = {int(q1['tasks_two_tracks'])} tasks = {int(q1['slots_two_tracks'])} slots, the round lands ≈ "
+             f"{q1['landing_any_slow']} (P = {1 - q1['p_all_fast']:.3f} per track; ≈ {q1['landing_all_fast']} only if all {rq} tasks of a track are fast, "
+             f"P = {q1['p_all_fast']:.3f}); two-track totals before the first refit: {tot(8)}; {tot(12)}; {tot(16)}.")
     T = []
     A = T.append
     A(f"# EMULATOR — batch-size study for the first real ERCOT round (prompt 70, {em.now()[:10]})\n")
     A("**EMULATOR. No PCM ran. No CRC job ran.** Nothing here enters a ledger, the plan or a decision row. \"Truth\" means the "
       "emulator's truth (the posterior mean of fitted GPs), not the ERCOT system. The recommendation is a finding, not a pass criterion.\n")
     A("## 0. Recommendation\n")
+    A(f"**Decision: q = {rq} on both tracks** (strategy decision after two acceptance reviews — BO statistics: ACCEPT WITH NOTES, q = 12; "
+      f"budget / execution: ACCEPT WITH NOTES, q = 12). q = 16 only if `qquota -u ylu28` shows a per-user limit with ≥ 132 free slots and Kay "
+      f"accepts ≈ {qt.loc[16, 'coreh_two_tracks_expected']:,.0f} expected core-h before the first refit; drop to q = 8 if `qquota` shows < 100 free. "
+      f"The executor's first pick was q = 16 (reasons below); the asymmetric option (A = 12, B = 8) was not taken.\n")
     A(f"1. \"{sent1}\"")
     A(f"2. \"{sent2}\"")
-    A(f"\nFallback if the queue is slow: {FALLBACK_TEXT(s, qt, rq)}\n")
-    A(REASONS(s, df, qt, ctl, b, rq))
+    A(f"\nFallback: {FALLBACK_TEXT(s, qt, rq)}\n")
+    A(f"Scope: only scenario s0 (clean) was run; chatter / violation scenarios (66's s1, s2) are untested at q ≠ 8. Two tracks at q = {rq} commit "
+      f"{2 * rq} of the 160 campaign runs (32 at q = 16, 16 at q = 8) before any real feedback. For prompt 72 at q = {rq}: the ledger's q = 8 C2 "
+      f"(cov95 ≤ 4 of {rq}) is effectively disabled (false alarm {binom.cdf(4, rq, 0.95):.1e}); read the round with the "
+      f"q-scaled thresholds cov95 ≤ {bs.c2_threshold(rq)}, n3 ≥ {bs.c3_threshold(rq)} (§1.5).\n")
+    A(REASONS(s, df, qt, ctl, b, 16))
     A("## 1. Emulator results\n")
     A("### 1.1 Control: q = 8 at cap 6 on the committed truth reproduces 66's s0 lanes\n")
     A("| variant | seed | rounds compared (r1–r4) | max rel diff true-f HV | max rel diff observed HV | max |Δu| | max rel diff vs emulator_E_multi_committed.csv | ok |")
     A("|---|---|---|---|---|---|---|---|")
     for r in ctl["lanes"]:
         A(f"| {r['variant']} | {r['seed']} | {r['rounds_compared']} | {r['max_rel_hv_true']:.1e} | {r['max_rel_hv_obs']:.1e} | {r['max_abs_u']:.1e} | "
-          f"{(r['max_rel_frac_csv'] if r['variant'] == 'committed' else float('nan')):.1e} | {r['ok']} |")
+          + (f"{r['max_rel_frac_csv']:.1e}" if r["variant"] == "committed" else "no 66 csv row") + f" | {r['ok']} |")
     A(f"\nControl PASS = {ctl['pass']} (tolerance {ctl['rtol']:.0e} relative on the HV fraction; {ctl['n_committed_lanes']}/5 committed lanes). "
       "Rounds 5–6 of these lanes are new. The mmB rows compare the q = 8 lanes with 66's single mmB s0 seed-0 lane (recorded, not a pass criterion).\n")
     for variant in bs.TRUTHS:
@@ -241,13 +260,28 @@ def _frac_at(df, variant, q, n_new):
 
 # --------------------------------------------------------------------------- narrative blocks (numbers from the csvs)
 
+def marginal_runs(df, variant):
+    """Designs 9–16 of a 16-batch (round 1) vs q = 8's refit-informed round 2: HV-fraction gain per run, paired per seed."""
+    def g(q, k):
+        return df[(df.variant == variant) & (df.q == q) & (df["round"] == k)].set_index("seed_id")["hv_true_frac"].reindex(list(bs.SEEDS))
+    a = (g(16, 1) - g(8, 1)) / 8
+    b = (g(8, 2) - g(8, 1)) / 8
+    d = (a - b).dropna()
+    return {"q16_designs_9_16_per_run": float(a.mean()), "q8_round2_per_run": float(b.mean()), "paired_diff_mean": float(d.mean()),
+            "paired_diff_min": float(d.min()), "paired_diff_max": float(d.max()), "n": int(len(d))}
+
+
 def FALLBACK_TEXT(s, qt, rq):
     r12, r8 = _row(s, "mmB", 12), _row(s, "mmB", bs.Q_REF)
     rm = _row(s, "mmB", rq)
-    return (f"if `qquota -u ylu28` shows fewer than {int(qt.loc[rq, 'slots_two_tracks'])} free long-queue slots, submit q = 12 "
-            f"({int(qt.loc[12, 'slots_two_tracks'])} slots for two tracks; one-round HV fraction {r12['r1_hv_frac_mean']:.3f} vs {rm['r1_hv_frac_mean']:.3f}; "
-            f"same landing time) or q = 8 ({int(qt.loc[8, 'slots_two_tracks'])} slots; {r8['r1_hv_frac_mean']:.3f}); do not split one track over two submissions. "
-            f"A slow queue does not change the choice of q: once any task lands on a slow node the round ends at ≈ {qt.loc[rq, 'landing_any_slow']} at every q "
+    r16 = _row(s, "mmB", 16)
+    return (f"q = 12 gives the refit the same information as q = 16 (posterior-mean V1 regret {r12['pm_opt_V1_regret_B_r1_mean']:.3f} vs "
+            f"{r16['pm_opt_V1_regret_B_r1_mean']:.3f} B after round 1) at 75 % of the cost ({qt.loc[12, 'coreh_per_round_fast']:.0f} / "
+            f"{qt.loc[12, 'coreh_per_round_slow']:.0f} core-h per track-round fast / slow vs {qt.loc[16, 'coreh_per_round_fast']:.0f} / "
+            f"{qt.loc[16, 'coreh_per_round_slow']:.0f}) and {int(qt.loc[12, 'slots_two_tracks'])} slots for two tracks, under the observed ~130 ceiling. "
+            f"If `qquota -u ylu28` shows fewer than 100 free long-queue slots, submit q = 8 ({int(qt.loc[8, 'slots_two_tracks'])} slots; one-round HV fraction "
+            f"{r8['r1_hv_frac_mean']:.3f} vs {rm['r1_hv_frac_mean']:.3f}); do not split one track over two submissions. "
+            f"Slow nodes do not change the choice of q: once any task lands on a slow node the round ends at ≈ {qt.loc[rq, 'landing_any_slow']} at every q "
             f"(P(any slow) = {1 - qt.loc[4, 'p_all_fast']:.2f} already at q = 4), so plan the next step for {qt.loc[rq, 'landing_any_slow']}.")
 
 
@@ -305,7 +339,10 @@ q = 16 × 4 slots = 128 sits at that observed ceiling. `qquota -u ylu28` is the 
 ASSUMPTIONS for Kay to correct: (1) the start lag is 1 h for every task (the queue starts all q tasks within 1 h of submission); (2) the
 per-user slot cap is unknown here — the ~130 figure is one observation, not a published limit; (3) node speed is assigned independently per
 task with the wave-D share; (4) the 2-min acquisition job and the collector are neglected in the landing time. Propose wall seconds (the
-only compute that scales with q) are in the table: tens of seconds at every q, < 0.1 % of a round."""
+only compute that scales with q) are in the table: tens of seconds at every q, < 0.1 % of a round. "Rounds per 24 h = 3" is the arithmetic
+ceiling for back-to-back fast rounds; in practice it is ≤ 1 per night, because every round passes the refit gate (collector → grade →
+propose → Kay submits). A task that gets no slot at submission waits a full task wall: it lands 5.3–11.8 h after the first task frees a
+slot (13:48–02:36 next day from the measured walls; ≈ 14:00–02:00)."""
 
 PRIOR = """**(i) Prompt 21 was a smoke, not a study.** `trial_0826/campaign/analysis/bo_replay/REPLAY.md` §4: q-ParEGO (bo-gp T-M8) in candidates
 mode on the RTS replay grid, n₀ = 8 random cells, q = 8, 2 rounds → 24 evaluations, 10 seeds, deterministic `MultiGridEvaluator` lookups,
@@ -333,8 +370,14 @@ def REASONS(s, df, qt, ctl, b, rq):
     r0m = float(df[(df.variant == "mmB") & (df["round"] == 0)]["hv_true_frac"].iloc[0])
     ps16 = _base_at(b, "committed", "plugin_spread", 16)
     q1 = qt.loc[rq]
-    L = [f"**Why q = {rq}.** The study answers four questions; the first is null, the other three decide.\n",
-         f"1. **HV per PCM run at equal n is the same for every q (the null result).** mmB truth, 16 new runs: q = 4 × 4 rounds "
+    mg = marginal_runs(df, "mmB")
+    p16 = {q: bs._paired(df, "mmB", q, 16) for q in (4, 16)}            # paired Δ vs q = 8 at 16 new runs, per-seed range
+    L = [f"**Why the executor's first pick was q = {rq} (and why the reviews moved it to 12).** The study answers four questions; the first is null, "
+         f"the other three decide. The reviews took the same evidence and weighed the first-refit cost (item 6) and the slot ceiling (item 5) "
+         f"more heavily: q = 12 gives the same refit information at 75 % of the cost and {int(qt.loc[12, 'slots_two_tracks'])} slots.\n",
+         f"1. **HV per PCM run at equal n is indistinguishable across q at 5 seeds (resolution ≈ ±0.01; paired range "
+         f"{min(p16[q]['min'] for q in (4, 16)):+.3f}…{max(p16[q]['max'] for q in (4, 16)):+.3f} at 16 new runs).** "
+         f"mmB truth, 16 new runs: q = 4 × 4 rounds "
          f"{m[4]['b16_hv_frac_mean']:.3f}, q = 8 × 2 {m[8]['b16_hv_frac_mean']:.3f}, q = 16 × 1 {m[16]['b16_hv_frac_mean']:.3f} "
          f"(paired Δ vs q = 8: {m[4]['b16_delta_vs_q8_mean']:+.4f} with {int(m[4]['b16_delta_vs_q8_n_pos'])}/5 seeds positive; "
          f"{m[16]['b16_delta_vs_q8_mean']:+.4f}, {int(m[16]['b16_delta_vs_q8_n_pos'])}/5). 48 new runs: "
@@ -346,7 +389,11 @@ def REASONS(s, df, qt, ctl, b, rq):
          f"(ΔHV₁/q ×1e-3 on mmB: {m[4]['r1_gain_frac_per_design_mean'] * 1e3:.1f} / {m[8]['r1_gain_frac_per_design_mean'] * 1e3:.1f} / "
          f"{m[12]['r1_gain_frac_per_design_mean'] * 1e3:.1f} / {m[16]['r1_gain_frac_per_design_mean'] * 1e3:.1f}), but the round-1 HV itself rises "
          f"({m[4]['r1_hv_frac_mean']:.3f} / {m[8]['r1_hv_frac_mean']:.3f} / {m[12]['r1_hv_frac_mean']:.3f} / {m[16]['r1_hv_frac_mean']:.3f}, "
-         f"5/5 seeds above q = 8 at q = 12 and q = 16): one round of 16 reaches tomorrow what q = 8 reaches the night after.",
+         f"5/5 seeds above q = 8 at q = 12 and q = 16): one round of 16 reaches tomorrow what q = 8 reaches the night after, at equal n, at the cost "
+         f"of one refit's option value. The marginal runs say the fall in ΔHV₁/q is HV concavity, not batch inefficiency: designs 9–16 of a 16-batch gain "
+         f"{mg['q16_designs_9_16_per_run'] * 1e3:.1f}e-3 HV fraction per run vs {mg['q8_round2_per_run'] * 1e3:.1f}e-3 for q = 8's refit-informed round 2 "
+         f"(paired difference {mg['paired_diff_mean'] * 1e3:+.2f}e-3, range {mg['paired_diff_min'] * 1e3:+.2f}…{mg['paired_diff_max'] * 1e3:+.2f}e-3; "
+         f"`batch_size_E_lanes.csv`, mmB), so 19 vs 34 ×1e-3 compares the 9th–16th designs with the 1st–8th, not q = 16 with q = 8.",
          f"2. **The refit-frequency confound IS the quantity under test.** q = 16 refits the GPs 3 times in 48 runs, q = 4 twelve times. The paired Δ at "
          f"48 measures that confound directly: ≤ {abs(c[16]['b48_delta_vs_q8_mean']):.4f} in HV fraction on either truth. Fewer refits do not cost "
          f"front quality on this emulator. On the committed truth BO ≈ plug-in (66 §A.0 item 4: q = 16 at 16 runs {c[16]['b16_hv_frac_mean']:.3f} vs the "
@@ -369,12 +416,15 @@ def REASONS(s, df, qt, ctl, b, rq):
          f"(q = 8: {m[8]['propose_s_mean']:.0f} s) — negligible.",
          f"6. **V1 misfit (mmB).** One round of 16 moves the posterior-mean V1 optimum from {m[16]['pm_opt_V1_regret_B_r0']:.2f} B regret to "
          f"{m[16]['pm_opt_V1_regret_B_r1_mean']:.2f} B; one round of 8 to {m[8]['pm_opt_V1_regret_B_r1_mean']:.2f} B (§1.7). Tonight's round informs "
-         f"the second round more with 16 designs than with 8.",
+         f"the second round more with 16 designs than with 8. q = 12 reaches the same posterior-mean V1 regret after round 1 "
+         f"({m[12]['pm_opt_V1_regret_B_r1_mean']:.2f} B): equal information for the refit at 75 % of the cost and {int(qt.loc[12, 'slots_two_tracks'])} slots — "
+         f"the reviewer's co-recommendation above.",
          f"\n**Risk if the nodes are slow.** Nothing changes in the choice: at every q the round lands ≈ {q1['landing_any_slow']} when any task is slow, and "
          f"that is the likely case (P(any slow) ≥ {1 - qt.loc[4, 'p_all_fast']:.2f} even at q = 4). The cost of slow nodes is core-h "
          f"({q1['coreh_per_round_slow']:.0f} vs {q1['coreh_per_round_fast']:.0f} at q = {rq}), not calendar time. The exposure that does scale with q is the "
-         f"slot count ({int(q1['slots_two_tracks'])} for two tracks); if the queue cannot start all tasks within the 1-h assumption, the landing slips "
-         f"by the start lag, and the fallback is to lower q to the free slots, not to wait.",
+         f"slot count ({int(q1['slots_two_tracks'])} for two tracks); a task without a slot waits a full task wall: any task that does not start lands "
+         f"5.3–11.8 h after the first task frees a slot, i.e. 14:00–02:00 next day ({q1['late_task_lands_earliest']}–{q1['late_task_lands_latest']} "
+         f"from the measured walls). The fallback is to lower q to the free slots, not to wait.",
          f"\n**\"Paired\" means** the same 48 starts and the same r0 GP for every q and seed; only the acquisition (and the noise draws, which are not common "
          f"across q) differs. Numbers are HV fractions of the frozen best-known front of each truth (true f; mmB fractions can exceed 1, max "
          f"{df[df.variant == 'mmB']['hv_true_frac'].max():.4f}); r0 = {r0m:.3f} on mmB. Control: q = 8 at cap 6 reproduces 66's s0 lanes bit for bit "
@@ -449,4 +499,4 @@ Reproduce (bogp-botorch, from `trial_0826/ercot`; one process per grid, the cont
 """
 
 
-RECOMMEND_Q = 16
+RECOMMEND_Q = 12

@@ -81,6 +81,7 @@ BASE_GRID = tuple(range(0, BUDGET + 1, 4))                  # HV at 0, 4, ..., 4
 QUEUE = {"submit_hhmm": "02:00", "start_lag_h": 1.0, "fast_wall_h": 5.5, "slow_wall_h": 11.8,
          "fast_coreh_per_run": 21.0, "slow_coreh_per_run": 44.6, "p_slow": 6 / 21, "slots_per_task": 4,
          "tracks": 2, "acq_job_min": 2.0, "observed_slot_ceiling": 130}
+OPTION_C_RUNS = 160                                         # arms_E.json budget_option C: 1 arm x 5 seeds x cap 4 x q 8
 
 
 # --------------------------------------------------------------------------- #
@@ -817,7 +818,19 @@ def queue_table(df: pd.DataFrame | None = None, log=print) -> pd.DataFrame:
                "rounds_per_24h_any_slow": int(24 // (Q["start_lag_h"] + Q["slow_wall_h"])),
                "rounds_per_5d_all_fast": int(120 // (Q["start_lag_h"] + Q["fast_wall_h"])),
                "rounds_per_5d_any_slow": int(120 // (Q["start_lag_h"] + Q["slow_wall_h"])),
-               "at_observed_slot_ceiling": Q["tracks"] * Q["slots_per_task"] * q >= Q["observed_slot_ceiling"] - 2}
+               "at_observed_slot_ceiling": Q["tracks"] * Q["slots_per_task"] * q >= Q["observed_slot_ceiling"] - 2,
+               # two-track totals before the first refit and their share of option C (160 runs: 3.4k core-h all fast, 7.2k all slow)
+               "coreh_two_tracks_fast": Q["tracks"] * Q["fast_coreh_per_run"] * q,
+               "coreh_two_tracks_slow": Q["tracks"] * Q["slow_coreh_per_run"] * q,
+               "coreh_two_tracks_expected": Q["tracks"] * q * ((1 - Q["p_slow"]) * Q["fast_coreh_per_run"] + Q["p_slow"] * Q["slow_coreh_per_run"]),
+               "option_C_coreh_fast": OPTION_C_RUNS * Q["fast_coreh_per_run"], "option_C_coreh_slow": OPTION_C_RUNS * Q["slow_coreh_per_run"],
+               "share_option_C_lo_pct": 100 * Q["tracks"] * Q["fast_coreh_per_run"] * q / (OPTION_C_RUNS * Q["slow_coreh_per_run"]),
+               "share_option_C_hi_pct": 100 * Q["tracks"] * Q["slow_coreh_per_run"] * q / (OPTION_C_RUNS * Q["fast_coreh_per_run"]),
+               "p_all_fast_two_tracks": (1 - Q["p_slow"]) ** (Q["tracks"] * q),
+               "late_task_lands_h_after_slot_frees_lo": Q["fast_wall_h"] - 0.2, "late_task_lands_h_after_slot_frees_hi": Q["slow_wall_h"],
+               "late_task_lands_earliest": _hhmm(sub_h + Q["start_lag_h"] + Q["fast_wall_h"] + Q["fast_wall_h"] - 0.2),
+               "late_task_lands_latest": _hhmm(sub_h + Q["start_lag_h"] + Q["slow_wall_h"] + Q["slow_wall_h"]),
+               "rounds_per_night_in_practice": 1}
         if df is not None:
             for variant in TRUTHS:
                 g1 = df[(df.variant == variant) & (df.q == q) & (df["round"] == 1) & df["hv"].notna()]
@@ -1049,7 +1062,7 @@ def main(argv=None):
     ap.add_argument("--collect", action="store_true")
     ap.add_argument("--figs", action="store_true")
     ap.add_argument("--report", action="store_true")
-    ap.add_argument("--recommend-q", type=int, default=16)
+    ap.add_argument("--recommend-q", type=int, default=12)      # strategy decision after two acceptance reviews (executor's first pick: 16)
     a = ap.parse_args(argv)
     if a.run:
         assert a.truth and a.q, "--run needs --truth and --q"

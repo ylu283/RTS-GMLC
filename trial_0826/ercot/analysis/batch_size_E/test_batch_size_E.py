@@ -142,6 +142,12 @@ def test_queue_table_arithmetic(tmp_path, monkeypatch):
     assert (t["rounds_per_24h_all_fast"] == 3).all() and (t["rounds_per_24h_any_slow"] == 1).all()
     assert (t["rounds_per_5d_all_fast"] == 18).all() and (t["rounds_per_5d_any_slow"] == 9).all()
     assert bool(t.loc[16, "at_observed_slot_ceiling"]) and not bool(t.loc[12, "at_observed_slot_ceiling"])
+    assert np.allclose(t["coreh_two_tracks_fast"], [168, 336, 504, 672]) and np.allclose(t["coreh_two_tracks_slow"], [356.8, 713.6, 1070.4, 1427.2])
+    assert np.allclose(t["option_C_coreh_fast"], 3360) and np.allclose(t["option_C_coreh_slow"], 7136)
+    assert np.allclose(t["share_option_C_lo_pct"], [100 * 168 / 7136, 100 * 336 / 7136, 100 * 504 / 7136, 100 * 672 / 7136])
+    assert np.allclose(t["share_option_C_hi_pct"], [100 * 356.8 / 3360, 100 * 713.6 / 3360, 100 * 1070.4 / 3360, 100 * 1427.2 / 3360])
+    assert np.allclose(t["p_all_fast_two_tracks"], [(15 / 21) ** (2 * q) for q in bs.QS])
+    assert (t["late_task_lands_earliest"] == "13:48").all() and (t["late_task_lands_latest"] == "02:36").all()
     assert bs._hhmm(26.5) == "02:30" and bs._hhmm(8.5) == "08:30"
 
 

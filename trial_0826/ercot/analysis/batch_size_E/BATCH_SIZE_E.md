@@ -4,21 +4,25 @@
 
 ## 0. Recommendation
 
-1. "q = 16: one round of 16 reaches HV fraction 0.974 vs 0.976 for two rounds of 8 at equal n (5 seeds, Δ = -0.002 [-0.014, +0.009], 2/5 seeds positive, mmB truth), with 16/16 unique designs in every batch."
-2. "at 128 slots (two tracks × 16 tasks × 4) it lands ≈ 08:30 if all tasks are fast (P = 0.005) and ≈ 14:48 otherwise."
+**Decision: q = 12 on both tracks** (strategy decision after two acceptance reviews — BO statistics: ACCEPT WITH NOTES, q = 12; budget / execution: ACCEPT WITH NOTES, q = 12). q = 16 only if `qquota -u ylu28` shows a per-user limit with ≥ 132 free slots and Kay accepts ≈ 888 expected core-h before the first refit; drop to q = 8 if `qquota` shows < 100 free. The executor's first pick was q = 16 (reasons below); the asymmetric option (A = 12, B = 8) was not taken.
 
-Fallback if the queue is slow: if `qquota -u ylu28` shows fewer than 128 free long-queue slots, submit q = 12 (96 slots for two tracks; one-round HV fraction 0.960 vs 0.974; same landing time) or q = 8 (64 slots; 0.939); do not split one track over two submissions. A slow queue does not change the choice of q: once any task lands on a slow node the round ends at ≈ 14:48 at every q (P(any slow) = 0.74 already at q = 4), so plan the next step for 14:48.
+1. "On the emulator, hypervolume per PCM run does not depend on batch size (q = 4–16 within 0.003 at 48 runs, 5 seeds); one round of 12 reaches 0.960 tonight where 8 reaches 0.939 and 16 reaches 0.974 — a larger batch buys nights, not efficiency; the refit gain after round 1 is the same at 12 and 16 (V1 regret 0.619 vs 0.618 B)."
+2. "at q = 12, two tracks = 24 tasks = 96 slots, the round lands ≈ 14:48 (P = 0.982 per track; ≈ 08:30 only if all 12 tasks of a track are fast, P = 0.018); two-track totals before the first refit: q = 8: 336/714 core-h (expected 444; 5–21 % of option C 3.4k–7.1k); q = 12: 504/1,070 core-h (expected 666; 7–32 % of option C 3.4k–7.1k); q = 16: 672/1,427 core-h (expected 888; 9–42 % of option C 3.4k–7.1k)."
 
-**Why q = 16.** The study answers four questions; the first is null, the other three decide.
+Fallback: q = 12 gives the refit the same information as q = 16 (posterior-mean V1 regret 0.619 vs 0.618 B after round 1) at 75 % of the cost (252 / 535 core-h per track-round fast / slow vs 336 / 714) and 96 slots for two tracks, under the observed ~130 ceiling. If `qquota -u ylu28` shows fewer than 100 free long-queue slots, submit q = 8 (64 slots; one-round HV fraction 0.939 vs 0.960); do not split one track over two submissions. Slow nodes do not change the choice of q: once any task lands on a slow node the round ends at ≈ 14:48 at every q (P(any slow) = 0.74 already at q = 4), so plan the next step for 14:48.
 
-1. **HV per PCM run at equal n is the same for every q (the null result).** mmB truth, 16 new runs: q = 4 × 4 rounds 0.975, q = 8 × 2 0.976, q = 16 × 1 0.974 (paired Δ vs q = 8: -0.0003 with 3/5 seeds positive; -0.0017, 2/5). 48 new runs: 0.9964 / 0.9978 / 0.9975 / 0.9978 (Δ vs q = 8: -0.0014, -0.0003, +0.0000; "not worse" = yes / yes / yes, "better" = no for every q). The committed truth repeats it: at 48 the largest paired Δ is -0.0034 (q = 16, 1/5 positive), inside the −0.005 tolerance. Within one round the per-run gain falls with q (ΔHV₁/q ×1e-3 on mmB: 51.8 / 34.2 / 24.5 / 19.3), but the round-1 HV itself rises (0.872 / 0.939 / 0.960 / 0.974, 5/5 seeds above q = 8 at q = 12 and q = 16): one round of 16 reaches tomorrow what q = 8 reaches the night after.
+Scope: only scenario s0 (clean) was run; chatter / violation scenarios (66's s1, s2) are untested at q ≠ 8. Two tracks at q = 12 commit 24 of the 160 campaign runs (32 at q = 16, 16 at q = 8) before any real feedback. For prompt 72 at q = 12: the ledger's q = 8 C2 (cov95 ≤ 4 of 12) is effectively disabled (false alarm 1.6e-08); read the round with the q-scaled thresholds cov95 ≤ 7, n3 ≥ 4 (§1.5).
+
+**Why the executor's first pick was q = 16 (and why the reviews moved it to 12).** The study answers four questions; the first is null, the other three decide. The reviews took the same evidence and weighed the first-refit cost (item 6) and the slot ceiling (item 5) more heavily: q = 12 gives the same refit information at 75 % of the cost and 96 slots.
+
+1. **HV per PCM run at equal n is indistinguishable across q at 5 seeds (resolution ≈ ±0.01; paired range -0.014…+0.009 at 16 new runs).** mmB truth, 16 new runs: q = 4 × 4 rounds 0.975, q = 8 × 2 0.976, q = 16 × 1 0.974 (paired Δ vs q = 8: -0.0003 with 3/5 seeds positive; -0.0017, 2/5). 48 new runs: 0.9964 / 0.9978 / 0.9975 / 0.9978 (Δ vs q = 8: -0.0014, -0.0003, +0.0000; "not worse" = yes / yes / yes, "better" = no for every q). The committed truth repeats it: at 48 the largest paired Δ is -0.0034 (q = 16, 1/5 positive), inside the −0.005 tolerance. Within one round the per-run gain falls with q (ΔHV₁/q ×1e-3 on mmB: 51.8 / 34.2 / 24.5 / 19.3), but the round-1 HV itself rises (0.872 / 0.939 / 0.960 / 0.974, 5/5 seeds above q = 8 at q = 12 and q = 16): one round of 16 reaches tomorrow what q = 8 reaches the night after, at equal n, at the cost of one refit's option value. The marginal runs say the fall in ΔHV₁/q is HV concavity, not batch inefficiency: designs 9–16 of a 16-batch gain 4.4e-3 HV fraction per run vs 4.6e-3 for q = 8's refit-informed round 2 (paired difference -0.21e-3, range -1.72…+1.15e-3; `batch_size_E_lanes.csv`, mmB), so 19 vs 34 ×1e-3 compares the 9th–16th designs with the 1st–8th, not q = 16 with q = 8.
 2. **The refit-frequency confound IS the quantity under test.** q = 16 refits the GPs 3 times in 48 runs, q = 4 twelve times. The paired Δ at 48 measures that confound directly: ≤ 0.0034 in HV fraction on either truth. Fewer refits do not cost front quality on this emulator. On the committed truth BO ≈ plug-in (66 §A.0 item 4: q = 16 at 16 runs 0.961 vs the plug-in spread 0.921), so a null HV result there means q is decided by queue, diversity and calibration — which is what the rest says.
 3. **Diversity holds at q = 16.** unique/q = 1.00 in every round of every lane (no replicate collapse; threshold 0.75); minimum pairwise distance in the batch median 0.16 u (min 0.05; threshold 1e-6); minimum distance to the evaluated set 0.050 u; exact vertices 0.28 of the batch (q = 8: 0.28). No lane of any q stopped on the duplicate / re-proposal assert (0 of 40 lanes).
 4. **Calibration keeps its nominal behaviour when the gates are q-scaled.** E1 cov95/q = 0.950 at q = 16 (nominal 0.95; Binomial 5–95 % band 14–16; 15/15 rounds in band); q-scaled C2 fired 0 times; q-scaled C3 fired once in 250 rounds (committed q = 16, seed 2, r2 — REVIEW only). V1 has no power at any q (house bands). The ledger's q = 8 constants must be replaced by cov95 ≤ 10 / n3 ≥ 4 when reading a q = 16 round (§1.5).
 5. **Queue.** Tasks run in parallel, so the round ends with its slowest task: P(all 16 fast) = 0.005; plan on 14:48. q = 8 is no faster (P(all fast) = 0.068, same 14:48). Core-h per round 336 fast / 714 slow (q = 8: 168 / 357); core-h per 0.01 of HV fraction at round 1 11 (fast) vs 6 at q = 8 — the larger batch pays more core-h per unit HV in its first round, and the same per unit HV at equal n. Two tracks × 16 tasks × 4 slots = 128 slots, at the observed ~130 ceiling: **the slot cap, not wall time, is the risk of q = 16** (fallback above). Propose wall seconds: 16 s mean at q = 16 (q = 8: 12 s) — negligible.
-6. **V1 misfit (mmB).** One round of 16 moves the posterior-mean V1 optimum from 1.31 B regret to 0.62 B; one round of 8 to 0.86 B (§1.7). Tonight's round informs the second round more with 16 designs than with 8.
+6. **V1 misfit (mmB).** One round of 16 moves the posterior-mean V1 optimum from 1.31 B regret to 0.62 B; one round of 8 to 0.86 B (§1.7). Tonight's round informs the second round more with 16 designs than with 8. q = 12 reaches the same posterior-mean V1 regret after round 1 (0.62 B): equal information for the refit at 75 % of the cost and 96 slots — the reviewer's co-recommendation above.
 
-**Risk if the nodes are slow.** Nothing changes in the choice: at every q the round lands ≈ 14:48 when any task is slow, and that is the likely case (P(any slow) ≥ 0.74 even at q = 4). The cost of slow nodes is core-h (714 vs 336 at q = 16), not calendar time. The exposure that does scale with q is the slot count (128 for two tracks); if the queue cannot start all tasks within the 1-h assumption, the landing slips by the start lag, and the fallback is to lower q to the free slots, not to wait.
+**Risk if the nodes are slow.** Nothing changes in the choice: at every q the round lands ≈ 14:48 when any task is slow, and that is the likely case (P(any slow) ≥ 0.74 even at q = 4). The cost of slow nodes is core-h (714 vs 336 at q = 16), not calendar time. The exposure that does scale with q is the slot count (128 for two tracks); a task without a slot waits a full task wall: any task that does not start lands 5.3–11.8 h after the first task frees a slot, i.e. 14:00–02:00 next day (13:48–02:36 from the measured walls). The fallback is to lower q to the free slots, not to wait.
 
 **"Paired" means** the same 48 starts and the same r0 GP for every q and seed; only the acquisition (and the noise draws, which are not common across q) differs. Numbers are HV fractions of the frozen best-known front of each truth (true f; mmB fractions can exceed 1, max 1.0005); r0 = 0.665 on mmB. Control: q = 8 at cap 6 reproduces 66's s0 lanes bit for bit (5/5 lanes, r1–r4 true-f HV, observed HV and every design identical; PASS = True).
 
@@ -33,7 +37,7 @@ Fallback if the queue is slow: if `qquota -u ylu28` shows fewer than 128 free lo
 | committed | 2 | 4 | 0.0e+00 | 0.0e+00 | 0.0e+00 | 4.8e-11 | True |
 | committed | 3 | 4 | 0.0e+00 | 0.0e+00 | 0.0e+00 | 4.9e-11 | True |
 | committed | 4 | 4 | 0.0e+00 | 0.0e+00 | 0.0e+00 | 4.1e-11 | True |
-| mmB | 0 | 4 | 0.0e+00 | 0.0e+00 | 0.0e+00 | nan | True |
+| mmB | 0 | 4 | 0.0e+00 | 0.0e+00 | 0.0e+00 | no 66 csv row | True |
 
 Control PASS = True (tolerance 1e-09 relative on the HV fraction; 5/5 committed lanes). Rounds 5–6 of these lanes are new. The mmB rows compare the q = 8 lanes with 66's single mmB s0 seed-0 lane (recorded, not a pass criterion).
 
@@ -261,7 +265,10 @@ q = 16 × 4 slots = 128 sits at that observed ceiling. `qquota -u ylu28` is the 
 ASSUMPTIONS for Kay to correct: (1) the start lag is 1 h for every task (the queue starts all q tasks within 1 h of submission); (2) the
 per-user slot cap is unknown here — the ~130 figure is one observation, not a published limit; (3) node speed is assigned independently per
 task with the wave-D share; (4) the 2-min acquisition job and the collector are neglected in the landing time. Propose wall seconds (the
-only compute that scales with q) are in the table: tens of seconds at every q, < 0.1 % of a round.
+only compute that scales with q) are in the table: tens of seconds at every q, < 0.1 % of a round. "Rounds per 24 h = 3" is the arithmetic
+ceiling for back-to-back fast rounds; in practice it is ≤ 1 per night, because every round passes the refit gate (collector → grade →
+propose → Kay submits). A task that gets no slot at submission waits a full task wall: it lands 5.3–11.8 h after the first task frees a
+slot (13:48–02:36 next day from the measured walls; ≈ 14:00–02:00).
 
 ## 3. Prior evidence (what the repo already has)
 
@@ -285,7 +292,7 @@ round and the n at which the two-strike rule would first fire; the rule's patien
 report-only tonight because τ_exact = 0 (`ercot_noise_exact_cov.csv` identically zero) makes the real campaign cap-only.
 ## 4. Parameters, seeds, SHAs, files
 
-- Branch `ercot/70-batch-size`, worktree `RTS-GMLC-e70`, base `ercot/tx123` @ c1b1dd3; repo HEAD at report time c1b1dd3.
+- Branch `ercot/70-batch-size`, worktree `RTS-GMLC-e70`, base `ercot/tx123` @ c1b1dd3; repo HEAD at report time 89a74dc.
   bo-gp-qparego 60e6328 (= `bogp_sha_expected`). Environment bogp-botorch: botorch 0.16.1, torch 2.12.0,
   gpytorch 1.15.2. Python `/opt/anaconda3/envs/bogp-botorch/bin/python`, `EMU_THREADS=2` per process (one process per (truth, q);
   the committed q = 8 control ran first and alone).
@@ -326,6 +333,6 @@ Reproduce (bogp-botorch, from `trial_0826/ercot`; one process per grid, the cont
     PY=/opt/anaconda3/envs/bogp-botorch/bin/python
     EMU_THREADS=2 $PY analysis/batch_size_E/batch_size_E.py --run --truth committed --q 8 && $PY analysis/batch_size_E/batch_size_E.py --control-check
     for t in committed mmB; do for q in 4 8 12 16; do [ $t$q = committed8 ] || EMU_THREADS=2 $PY analysis/batch_size_E/batch_size_E.py --run --truth $t --q $q & done; done; wait
-    $PY analysis/batch_size_E/batch_size_E.py --baselines --control-check --collect --figs --report --recommend-q 16
+    $PY analysis/batch_size_E/batch_size_E.py --baselines --control-check --collect --figs --report --recommend-q 12
     $PY -m pytest analysis/batch_size_E/test_batch_size_E.py -q -p no:cacheprovider
 
