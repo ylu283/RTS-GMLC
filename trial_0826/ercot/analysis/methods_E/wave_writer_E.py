@@ -98,9 +98,32 @@ def _git_head(root):
         return "unknown"
 
 
+DUP_DECIMALS = 10          # 72 D4 / D7: "equal design" = equal to 1e-10 in u
+
+
+def fill_replicate_of(wave: str, rows: list[dict], u_columns: list[str], replicate_of=None) -> list[str]:
+    """Prompt 72 §7 item 2 (D4): the pre-72 "duplicate designs in batch" assert is replaced by a `replicate_of`
+    fill — a row equal (1e-10 in u) to an EARLIER row of the same wave gets replicate_of = "<wave>:<earlier index>"
+    (the pool's exact-replicate convention; keys <wave>:<i> stay unique). `replicate_of` (per row, "" = none) from
+    the caller (an evaluated design's key, D4) is kept where given; the in-batch fill applies where it is empty."""
+    out = list(replicate_of) if replicate_of is not None else [""] * len(rows)
+    assert len(out) == len(rows), (len(out), len(rows))
+    seen = {}
+    for r, given in zip(rows, out):
+        key = tuple(np.round(float(r[c]), DUP_DECIMALS) for c in u_columns)
+        if key in seen and not given:
+            r["replicate_of"] = f"{wave}:{seen[key]}"
+        elif given:
+            r["replicate_of"] = str(given)
+        if key not in seen:
+            seen[key] = int(r["index"])
+    return [str(r["replicate_of"]) for r in rows]
+
+
 def build_round_wave(root: str, ds: DesignSpace, wave: str, U, manifest_extra: dict | None = None,
-                     pred_mean=None, pred_sd=None, objectives=None, transforms=None) -> str:
-    """Write waves/<wave>/ for q proposals U (q, d) in u units. Returns the dir."""
+                     pred_mean=None, pred_sd=None, objectives=None, transforms=None, replicate_of=None) -> str:
+    """Write waves/<wave>/ for q proposals U (q, d) in u units. Returns the dir. `replicate_of` (72 D4): per-row
+    key of the evaluated design this row replicates ("" = none); in-batch exact duplicates are filled automatically."""
     assert_gitignore(root)
     wdir = os.path.join(root, "waves", wave)
     if os.path.exists(wdir):
@@ -108,8 +131,8 @@ def build_round_wave(root: str, ds: DesignSpace, wave: str, U, manifest_extra: d
     assert wave.startswith("methods_E_"), wave
     rows = design_rows(ds, U)
     q = len(rows)
-    keys = {tuple(np.round(r_[c], 12) for c in ds.u_columns) for r_ in rows}
-    assert len(keys) == q, "duplicate designs in batch"
+    fill_replicate_of(wave, rows, ds.u_columns, replicate_of)
+    replicate_rows = {int(r["index"]): r["replicate_of"] for r in rows if r["replicate_of"]}
     os.makedirs(wdir)
     cols = BASE_COLS + ds.x_columns + ds.u_columns
     pd.DataFrame(rows, columns=cols).to_csv(os.path.join(wdir, "design_matrix.csv"), index=False)
@@ -130,6 +153,9 @@ def build_round_wave(root: str, ds: DesignSpace, wave: str, U, manifest_extra: d
            "design_space_md5": hashlib.md5(open(ds.path, "rb").read()).hexdigest(),
            "contract_version": ds.raw.get("contract_version"), "identity": "v3 from waves/GAP_DECISION.json at run time",
            "sites": ds.sites, "gen_pmax": ds.gen_pmax.tolist(), "bid": BID,
+           "replicate_rows": replicate_rows,
+           "replicate_note": ("72 D4: replicate_of = the key of the evaluated design (or the earlier row of this wave) this row "
+                              "equals to 1e-10 in u; the row is RUN in full (a replicate), its key <wave>:<index> stays unique"),
            "git_head": _git_head(root), "created_at": now()}
     man.update(manifest_extra or {})
     with open(os.path.join(wdir, "manifest.json"), "w") as f:
@@ -147,6 +173,10 @@ def wave_readme(wave, rows, ds, man):
     for r in rows:
         tab.append(f"| {r['index']} | " + " | ".join(f"{r[c]:.3f}" for c in ds.x_columns)
                    + f" | {r['pem_mw']:.3f} | " + " | ".join(f"{r[c]:.5f}" for c in ds.u_columns) + " |")
+    rep = man.get("replicate_rows") or {}
+    if rep:
+        tab.append("")
+        tab.append("Replicate rows (72 D4; run in full, key unique): " + ", ".join(f"{i} -> {k}" for i, k in rep.items()))
     return f"""# {wave} — methods_E acquisition round (prompt 55; NOT submitted by the writer)
 
 Arm `{man.get('methods_arm')}`, seed_id {man.get('seed_id')}, round {man.get('methods_round')},
@@ -219,16 +249,24 @@ def array_template(mv) -> str:
 #$ -q long
 #$ -pe smp 4
 #$ -r n
-# Generic methods_E array task (prompt 55). Submitted ONLY by
+# Generic methods_E array task (prompt 55; 72 D10 hold marker). Submitted ONLY by
 # analysis/methods_E/submit_ready_E.sh from the CRC login node:
-#   qsub -wd <ercot>/waves -v WAVE=<wave> -t 1-8 -N <wave>_array methods_E_array.sh
+#   qsub -w n -wd <ercot>/waves -v WAVE=<wave> -t 1-<q> -N <wave>_array methods_E_array.sh
+# (q = arms_E.json["q"]; the collector counts the design_matrix rows.)
 # NO email flags (one email per task otherwise), no -tc. Reads the design at
 # task START (hold mode: a held acquisition wrote it) and fails loudly if absent.
+# A waves/<wave>/HOLD_FOR_KAY marker (written by the acquisition after round
+# hold_after_round, 72 D10) makes every task exit 1: Kay releases the round.
 # Identity: --ruc_mipgap / --ruc_time_limit from waves/GAP_DECISION.json at run time.
 {HEADER_E % mv.V2_DATA_REL}
 if [[ ! -f "$WAVE_DIR/design_matrix.csv" ]]; then
     echo "FATAL: $WAVE_DIR/design_matrix.csv absent at task start — the held acquisition" >&2
     echo "did not write this round (WEDGED/FAILED/HALT/DONE?). Not running." >&2
+    exit 1
+fi
+if [[ -f "$WAVE_DIR/HOLD_FOR_KAY" ]]; then
+    echo "HOLD_FOR_KAY: $WAVE_DIR/HOLD_FOR_KAY exists (72 D10: the round after hold_after_round waits for Kay)." >&2
+    echo "Not running task $SGE_TASK_ID. Release: Kay renames s<seed>/HOLD_FOR_KAY_r<k>.md and removes this marker." >&2
     exit 1
 fi
 {mv.SMOKE_GATE}mkdir -p "$WAVE_DIR/runs"
@@ -250,7 +288,7 @@ def collect_template(mv) -> str:
 #$ -q long
 #$ -r n
 # Generic methods_E collector (prompt 55). Submitted ONLY by submit_ready_E.sh:
-#   qsub -wd <ercot>/waves -v WAVE=<wave> -hold_jid <array> -N collect_<wave> -M {EMAIL} -m ea methods_E_collect.sh
+#   qsub -w n -wd <ercot>/waves -v WAVE=<wave> -hold_jid <array> -N collect_<wave> -M {EMAIL} -m ea methods_E_collect.sh
 # gate (every row's overall_simulation_output.csv) -> --full extracts (every row)
 # + runtimes.csv + wall-clock + identity.txt -> pool_objectives.py --run-dir ->
 # pool_full_metrics.json -> COLLECTED marker -> ercot-bot commit of the SLIM

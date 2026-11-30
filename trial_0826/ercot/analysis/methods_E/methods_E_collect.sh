@@ -2,7 +2,7 @@
 #$ -q long
 #$ -r n
 # Generic methods_E collector (prompt 55). Submitted ONLY by submit_ready_E.sh:
-#   qsub -wd <ercot>/waves -v WAVE=<wave> -hold_jid <array> -N collect_<wave> -M ylu28@nd.edu -m ea methods_E_collect.sh
+#   qsub -w n -wd <ercot>/waves -v WAVE=<wave> -hold_jid <array> -N collect_<wave> -M ylu28@nd.edu -m ea methods_E_collect.sh
 # gate (every row's overall_simulation_output.csv) -> --full extracts (every row)
 # + runtimes.csv + wall-clock + identity.txt -> pool_objectives.py --run-dir ->
 # pool_full_metrics.json -> COLLECTED marker -> ercot-bot commit of the SLIM

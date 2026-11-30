@@ -36,6 +36,7 @@ def scratch(tmp_path, monkeypatch):
         if cheap:
             import qnehvi_E
             monkeypatch.setattr(qnehvi_E, "propose", sc.cheap_propose)
+            monkeypatch.setattr(qnehvi_E, "reoptimize_slot", sc.cheap_reoptimize_slot)     # 72 D4 stand-in
         cfg = ae.load_config(root)
         return root, ae, cfg
     return _make
@@ -368,6 +369,6 @@ def test_fit_v2_hook_matches_fitv2_and_gp_fitters_mapping():
 def test_part_b_refuses_provisional_tier(scratch, monkeypatch):
     """prompt 66 review: with E-D7_decided null, a Part B lane never runs on n0_tier_provisional (RuntimeError)."""
     root, ae, cfg = scratch()
-    monkeypatch.setattr(ae.ce, "committed_configs", lambda r, c: ({"E-D7_decided": None, "objectives": {}}, "real"))
+    monkeypatch.setattr(ae.ce, "committed_configs", lambda r, c, arm=None: ({"E-D7_decided": None, "objectives": {}}, "real"))
     with pytest.raises(RuntimeError, match="provisional n0 tier is REFUSED"):
         ae.Lane(root, dict(cfg, part="B", n0_tier_provisional=48), "qnehvi", 0)

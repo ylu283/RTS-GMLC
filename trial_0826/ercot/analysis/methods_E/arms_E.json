@@ -1,6 +1,6 @@
 {
   "campaign": "methods_E",
-  "prompt": "55 v3.1",
+  "prompt": "55 v3.1 + 72 v1.1 (55 Part B machinery)",
   "contract": "admin/prompt/bogp/53-55-shared-contract.md v1 2026-11-13",
   "repo_branch": "ercot/tx123",
   "design_space": "waves/design_space_E_2026-11-24.json",
@@ -9,19 +9,36 @@
   "noise_json": "analysis/noise_v3/ercot_noise.json",
   "noise_exact_cov": "analysis/noise_v3/ercot_noise_exact_cov.csv",
   "noise_perturbed_cov": "analysis/noise_v3/ercot_noise_cov.csv",
+  "noise_sigma_c": "analysis/noise_v3/ercot_noise_seed_sigma_c.csv",
+  "noise_sigma_c_note": "prompt 63 Part C Seed-replicate chatter covariance Sigma_c; feeds tau_res (REPORT-ONLY, D8) at init, restricted to the arm's objectives; never replaces tau_exact",
   "part": "A",
-  "part_note": "Part A: stub loader + _stub_committed_configs.json + placeholder tau/R are ALLOWED and recorded in the ledger (loader/configs/R/Sigma source fields). Part B sets part = B: the real loader, committed_configs.json, landing_R.json, ercot_noise_exact_cov.csv and E-D7 are then ASSERTED at init.",
-  "objectives": ["V1", "E1"],
-  "objectives_note": "design space 2026-11-24 (rule v2, AMENDMENT 2026-11-24): M = 2, seats V1 (V) and E1 (E); N4 and N1 are co-reported, never objectives. Updated 2026-11-24 by prompt 66 as 55's proxy (was V1, E1, R4, N1 on the contract design space). The list is read from this file.",
+  "part_note": "Part A: stub loader + _stub_committed_configs.json + placeholder tau/R are ALLOWED and recorded in the ledger (loader/configs/R/Sigma source fields). Part B sets part = B: the real loader, the arm's committed_configs, landing_R.json, ercot_noise_exact_cov.csv, E-D7 decided and the objective pre-flight (every objective in the arm's design space with a status, in landing_R, in the exact cov, a pool_row column; 72 §7 item 13) are then ASSERTED at init for every arm.",
+  "objectives": [
+    "V1",
+    "E1"
+  ],
+  "objectives_note": "design space 2026-11-24 (rule v2, AMENDMENT 2026-11-24): M = 2, seats V1 (V) and E1 (E); N4 and N1 are co-reported, never objectives. Updated 2026-11-24 by prompt 66 as 55's proxy (was V1, E1, R4, N1 on the contract design space). The list is read from this file. Prompt 72 §1.1: per-arm overrides arms.<arm>.objectives / committed_configs / design_space take precedence (common_E.arm_cfg); the top-level values are the fallback.",
   "q": 8,
+  "q_note": "1 <= q <= 16 (72 §7 item 1); the array -t 1-q, the collector row count, the C1 gate, the C2/C3 thresholds (calibration.*.threshold_by_q) and the wave writer all read this value. The plan §8 arithmetic is q = 8.",
   "hard_cap": 4,
   "stop_rule": "record_only",
+  "hold_after_round": 1,
+  "hold_after_round_note": "D10 (72 §7 items 4, 10): after grading round k = hold_after_round the acquisition proposes r(k+1) and writes s<seed>/HOLD_FOR_KAY_r<k+1>.md + waves/<wave>/HOLD_FOR_KAY; submit_state_E reports HOLD_FOR_KAY and submits nothing for the lane; the array exits 1 on the wave marker. Kay releases by renaming the lane file and removing the wave marker. null = never hold.",
+  "reproposal": {
+    "radius_u": 0.05,
+    "rule": "D4 (72 §7 item 11): a proposed design within radius_u (Euclidean, u) of any evaluated design or of another design of the same batch is re-optimized ONCE for that slot with optimize_acqf(q = 1, X_pending = the other q - 1 designs, seed + 1000 + slot); if still within radius_u it is kept as a replicate (replicate_slots in the round record); an EXACT duplicate (1e-10 in u) fills design_matrix replicate_of; n_replicate_slots > q / 2 -> REVIEW flag. Never an assert.",
+    "seed_offset": 1000
+  },
   "acq_seed_base": 20261006,
   "acq_seed_rule": "acq_seed_base + 100 * seed_id + k; torch.manual_seed(s) once per process before sampler construction and optimisation; the tau RNG default_rng(20261006) is numpy and distinct. Reuse of the RTS integers on a different X/Y is statistically harmless.",
   "tau_seed": 20261006,
   "tau_n_draws": 1000,
-  "base_waves": ["n0_E"],
-  "forbidden_training_waves": ["random_E"],
+  "base_waves": [
+    "n0_E"
+  ],
+  "forbidden_training_waves": [
+    "random_E"
+  ],
   "n0_tier_source": "committed_configs.json[\"E-D7_decided\"] (32 or 48); the nav prefix of n0_E by sobol_index",
   "qnehvi": {
     "acq": "qNoisyExpectedHypervolumeImprovement",
@@ -45,28 +62,114 @@
     "violation_in_training": true
   },
   "guardrails": {
-    "R1": {"name": "load shed (MWh)", "mode": "monitor->constrain", "violation_mwh": 1.0,
-           "response": "plan 1.3: violating run stays in the ledger, infeasible-for-claims, excluded from reported fronts and HV; from the round AFTER the first violation acquisition = constrained qNEHVI with a shed GP constraint shed <= 1 MWh (degenerate-constant shed column: feasibility = 1, recorded); >= 2 violations in one round -> HALT FOR DECISION"},
-    "R2": {"name": "reserve shortfall (MWh)", "mode": "monitor", "base_mwh": 156.08, "flag_at_mwh": 312.16,
-           "response": "round flag if any run > 2 x base_v3 (base 156.08 MWh, plan AMENDMENT 2026-11-17; design space 2026-11-24); recorded; never halts; no acquisition role"},
-    "R3": {"name": "over-generation (MWh)", "mode": "monitor", "flag_at": "> 1 MWh (base_v3 0)",
-           "response": "record the round flag; never halts; no acquisition role (design space 2026-11-24; config text only, not yet wired into grading — 55 Part B)"},
-    "N3": {"name": "thermal-limit slack violation (MWh)", "mode": "monitor", "flag_at": "base_v3 90,951 MWh + 2 x B_N3 (22.7 MWh; B_N3 = 11.33, rule v2 \u00a78.1 bar)",
-           "response": "record the round flag; never halts; no acquisition role (design space 2026-11-24; config text only, not yet wired into grading — 55 Part B)"},
-    "N1_off": {"name": "non-pocket congested line-hours N1 - N4 (line-h)", "mode": "monitor", "definition": "N1 - N4 (line-h)", "base": 30750,
-               "flags": {"a": "any run dN1_off >= 2 x B_N1off = 462.7 line-h (B_N1off 231.3, nu 22; v1-memo value 242.1 printed beside)", "b": "new bottleneck: a non-pocket line with base_v3 hours_ge_99pct = 0 reaching >= 88 h", "c": "N3_off = sum_violation over non-pocket lines >= base 61,477 MWh + 2 x B_N3off (84.3 MWh; B_N3off 42.14, nu 22)"},
-               "response": "record the round flag; never halts; no acquisition role (design space 2026-11-24 guardrails.N1_off, section 8.8)"}
+    "R1": {
+      "name": "load shed (MWh)",
+      "mode": "monitor->constrain",
+      "violation_mwh": 1.0,
+      "response": "plan 1.3: violating run stays in the ledger, infeasible-for-claims, excluded from reported fronts and HV; from the round AFTER the first violation acquisition = constrained qNEHVI with a shed GP constraint shed <= 1 MWh (degenerate-constant shed column: feasibility = 1, recorded); >= 2 violations in one round -> HALT FOR DECISION"
+    },
+    "R2": {
+      "name": "reserve shortfall (MWh)",
+      "mode": "monitor",
+      "base_mwh": 156.08,
+      "flag_at_mwh": 312.16,
+      "response": "round flag if any run > 2 x base_v3 (base 156.08 MWh, plan AMENDMENT 2026-11-17; design space 2026-11-24); recorded; never halts; no acquisition role"
+    },
+    "R3": {
+      "name": "over-generation (MWh)",
+      "mode": "monitor",
+      "flag_at": "> 1 MWh (base_v3 0)",
+      "response": "record the round flag; never halts; no acquisition role (design space 2026-11-24; wired into grading by 72 D9: any run R3 > flag_at_mwh)",
+      "flag_at_mwh": 1.0
+    },
+    "N3": {
+      "name": "thermal-limit slack violation (MWh)",
+      "mode": "monitor",
+      "flag_at": "base_v3 90,951 MWh + 2 x B_N3 (22.7 MWh; B_N3 = 11.33, rule v2 §8.1 bar)",
+      "response": "record the round flag; never halts; no acquisition role (design space 2026-11-24; wired into grading by 72 D9: any run N3 > base_mwh + two_B_mwh)",
+      "base_mwh": 90951.0,
+      "two_B_mwh": 22.7
+    },
+    "N1_off": {
+      "name": "non-pocket congested line-hours N1 - N4 (line-h)",
+      "mode": "monitor",
+      "definition": "N1 - N4 (line-h)",
+      "base": 30750,
+      "flags": {
+        "a": "any run dN1_off >= 2 x B_N1off = 462.7 line-h (B_N1off 231.3, nu 22; v1-memo value 242.1 printed beside)",
+        "b": "new bottleneck: a non-pocket line with base_v3 hours_ge_99pct = 0 reaching >= 88 h",
+        "c": "N3_off = sum_violation over non-pocket lines >= base 61,477 MWh + 2 x B_N3off (84.3 MWh; B_N3off 42.14, nu 22)"
+      },
+      "response": "record the round flag; never halts; no acquisition role (design space 2026-11-24 guardrails.N1_off, section 8.8). 72 D9 wires flag (a) into grading: any run (N1 - N4) - base >= flag_a_line_h; flags (b) and (c) need per-line data and are analysis-time (recorded as not evaluated)",
+      "flag_a_line_h": 462.7
+    },
+    "source_note": "72 D9: R3 / N3 / N1 / N4 per run are read from extracts/<wave>/run_index_i/pool_full_metrics.json when it carries them, else from pool_objectives.pool_row on the committed slim tables (the loader's META_COLS carry only R1 / R2 / suspect); the stub loader reads stub_pool_row.json"
   },
-  "suspect": {"rule": "plan 1.2 S1-S3 per run from pool_row (meta.suspect); a SUSPECT run is excluded from HV and gain and flagged; >= 2 SUSPECT in one round -> HALT FOR DECISION; the cost objective is never switched mid-campaign"},
+  "suspect": {
+    "rule": "plan 1.2 S1-S3 per run from pool_row (meta.suspect); a SUSPECT run is excluded from HV and gain and flagged; >= 2 SUSPECT in one round -> HALT FOR DECISION; the cost objective is never switched mid-campaign"
+  },
   "calibration": {
     "C1": "ingest fail-stop: all q runs present (v3 identity), objectives finite, SUSPECT check, shed check",
-    "C2": {"rule": "covered <= 4 of 8 for any objective (95 percent total band of the pre-round GP)", "action": "record + REVIEW flag; never halts", "false_alarm_per_objective": 3.7e-4},
-    "C3": {"rule": ">= 3 of 8 points with |z| > 3 for any objective", "action": "record + REVIEW flag; never halts", "false_alarm_per_objective": 1.1e-6}
+    "C2": {
+      "rule": "covered <= C2(q) of q for any objective (95 percent total band of the pre-round GP); plan 6.4 at q = 8: covered <= 4 of 8",
+      "action": "record + REVIEW flag; never halts",
+      "false_alarm_per_objective": 0.00037,
+      "rule_by_q": "D11 (72 §7 item 9): C2(q) = largest c with P(Bin(q, 0.95) <= c) <= P(Bin(8, 0.95) <= 4) = 3.72e-4; -1 = cannot fire",
+      "threshold_by_q": {
+        "1": -1,
+        "2": -1,
+        "3": 0,
+        "4": 0,
+        "5": 1,
+        "6": 2,
+        "7": 3,
+        "8": 4,
+        "9": 4,
+        "10": 5,
+        "11": 6,
+        "12": 7,
+        "13": 8,
+        "14": 8,
+        "15": 9,
+        "16": 10
+      }
+    },
+    "C3": {
+      "rule": ">= C3(q) of q points with |z| > 3 for any objective; plan 6.4 at q = 8: >= 3 of 8",
+      "action": "record + REVIEW flag; never halts",
+      "false_alarm_per_objective": 1.1e-06,
+      "rule_by_q": "D11 (72 §7 item 9): C3(q) = smallest m with P(Bin(q, 0.0027) >= m) <= P(Bin(8, 0.0027) >= 3) = 1.09e-6; q + 1 = cannot fire",
+      "threshold_by_q": {
+        "1": 2,
+        "2": 3,
+        "3": 3,
+        "4": 3,
+        "5": 3,
+        "6": 3,
+        "7": 3,
+        "8": 3,
+        "9": 4,
+        "10": 4,
+        "11": 4,
+        "12": 4,
+        "13": 4,
+        "14": 4,
+        "15": 4,
+        "16": 4
+      }
+    },
+    "replicate_c2": "D5: replicate_c2 = C2 fires AND >= 1 design of the batch is in replicate_slots (D4); cov95 is printed split new / replicate; REVIEW only, never halts"
   },
   "arms": {
     "qnehvi": {
       "acq": "qnehvi",
-      "seed_ids": [0, 1, 2, 3, 4],
+      "seed_ids": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
       "dir": "analysis/methods_E/qnehvi",
       "lane_dir_pattern": "analysis/methods_E/qnehvi/s{seed}",
       "round_wave_pattern": "methods_E_qnehvi_s{seed}_r{k}",

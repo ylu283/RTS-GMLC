@@ -71,14 +71,20 @@ def main(argv=None):
     led0 = ae.load_ledger(lanes[0].dir)
     r1 = {s: ae.load_records(lanes[s].dir)["1"] for s in range(5)}
     sets = [frozenset(tuple(r) for r in __import__("numpy").round(r1[s]["designs_u"], 10).tolist()) for s in range(5)]
-    assert all(sets[i].isdisjoint(sets[j]) for i in range(5) for j in range(i + 1, 5)), "r1 sets overlap across seeds"
+    # prompt 66 change 2c / 72 item 10: the r1 sets must DIFFER across seeds (pairwise disjointness was stricter and fails
+    # legitimately on box vertices); the shared counts are recorded by propose_round (r1_shared_designs_with_seed).
+    assert all(sets[i] != sets[j] for i in range(5) for j in range(i + 1, 5)), "r1 sets identical across seeds"
+    shared = {s: r1[s].get("r1_shared_designs_with_seed", {}) for s in range(5)}
+    q = cfg["q"]
+    n0 = led0["n0_tier"]
     T["recompute-tau s0"] = _run(ae, ["recompute-tau", "--seed", "0"])
     report += ["## Scratch A (Sigma placeholder = diag (0.02 x sd)^2)", "",
                f"- loader = {led0['loader']}, configs = {led0['configs_source']}, n0 = {led0['n0_tier']}, R source = {led0['R_source']}",
                f"- R = {[round(v, 4) for v in led0['ref_point']]}",
                f"- tau_joint = {led0['tau']['tau_joint']:.6g}, tau_marginal = {led0['tau']['tau_marginal']:.6g}, joint/marginal = {led0['tau']['sensitivity_joint_over_marginal']:.4f} ({led0['tau']['sigma_source']})",
                f"- hv0 = {led0['entries'][0]['hv']:.6g}; recompute-tau reproduced the ledger (equality)",
-               f"- r1 proposals pairwise disjoint across seed_ids 0-4 (acq seeds {[r1[s]['acq_seed'] for s in range(5)]}); settings {r1[0]['settings']}",
+               f"- r1 proposal sets differ across seed_ids 0-4 (acq seeds {[r1[s]['acq_seed'] for s in range(5)]}); shared designs by seed {shared}; "
+               f"tau_res = {(led0.get('tau_res') or {}).get('tau_res')} ({led0.get('tau_res_source')}); C2/C3 at q = {q}: {led0.get('calibration_thresholds')}; settings {r1[0]['settings']}",
                f"- r1 qNEHVI seconds per lane: {[r1[s]['qnehvi_seconds'] for s in range(5)]}", ""]
 
     # s0: clean rounds
@@ -94,7 +100,13 @@ def main(argv=None):
                       f"gain/tau_joint={x['gain_tau_joint']:.3f} would_stop joint/marginal={x['would_stop_joint']}/{x['would_stop_marginal']} "
                       f"C2={x['C2_review']} C3={x['C3_review']} decision={x['decision']}")
     rec1 = ae.load_records(lanes[0].dir)["1"]
+    rec2s0 = ae.load_records(lanes[0].dir)["2"]
+    hold2 = os.path.isfile(ae.hold_path(lanes[0].dir, 2))
     report += [f"- r1 calibration: {json.dumps(rec1['calibration'])}", f"- first_fire_round: {led['first_fire_round']}",
+               f"- r1 flags (72 D9): {json.dumps({k: rec1['flags'][k] for k in ('R3', 'N3', 'N1_off', 'evaluated')})}; "
+               f"r2 reopt_slots {sorted(rec2s0.get('reopt_slots', {}))}, replicate_slots {rec2s0.get('n_replicate_slots')} (72 D4)",
+               f"- HOLD_FOR_KAY_r2.md written after r1 (hold_after_round = {cfg.get('hold_after_round')}): {hold2} (72 D10; "
+               "the dry round continues past it — the hold governs submission only)",
                f"- wave r3 proposed: {os.path.isdir(os.path.join(rootA, 'waves', lanes[0].wave(3)))}", ""]
 
     # s1: one violation -> constrain
@@ -104,7 +116,7 @@ def main(argv=None):
     rec2 = ae.load_records(lanes[1].dir)["2"]
     assert led1["guardrail_mode"] == "constrain" and led1["guardrail_flipped_at_round"] == 1
     assert "shed <=" in rec2["settings"]["constraint"], rec2["settings"]["constraint"]
-    assert led1["entries"][1]["n_hv"] == 32 + 7 and led1["entries"][1]["violations"] == [f"{lanes[1].wave(1)}:3"]
+    assert led1["entries"][1]["n_hv"] == n0 + q - 1 and led1["entries"][1]["violations"] == [f"{lanes[1].wave(1)}:3"]
     report += ["### s1 — one shed violation in r1", "",
                f"- guardrail_mode after grading r1: {led1['guardrail_mode']} (flipped at round {led1['guardrail_flipped_at_round']}); violations {led1['violations']}",
                f"- r2 proposed under constraint: `{rec2['settings']['constraint']}`; n_hv at r1 = {led1['entries'][1]['n_hv']} (violating row excluded), n_train = {rec2['n_train']} (kept in training)", ""]

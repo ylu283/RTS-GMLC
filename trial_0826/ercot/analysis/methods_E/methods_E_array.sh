@@ -2,11 +2,14 @@
 #$ -q long
 #$ -pe smp 4
 #$ -r n
-# Generic methods_E array task (prompt 55). Submitted ONLY by
+# Generic methods_E array task (prompt 55; 72 D10 hold marker). Submitted ONLY by
 # analysis/methods_E/submit_ready_E.sh from the CRC login node:
-#   qsub -wd <ercot>/waves -v WAVE=<wave> -t 1-8 -N <wave>_array methods_E_array.sh
+#   qsub -w n -wd <ercot>/waves -v WAVE=<wave> -t 1-<q> -N <wave>_array methods_E_array.sh
+# (q = arms_E.json["q"]; the collector counts the design_matrix rows.)
 # NO email flags (one email per task otherwise), no -tc. Reads the design at
 # task START (hold mode: a held acquisition wrote it) and fails loudly if absent.
+# A waves/<wave>/HOLD_FOR_KAY marker (written by the acquisition after round
+# hold_after_round, 72 D10) makes every task exit 1: Kay releases the round.
 # Identity: --ruc_mipgap / --ruc_time_limit from waves/GAP_DECISION.json at run time.
 set -euo pipefail
 : "${WAVE:?WAVE env var required (qsub -v WAVE=<wave>)}"
@@ -20,6 +23,11 @@ DATA_DIR="$ERCOT_DIR/data/ercot123_2019_v2"
 if [[ ! -f "$WAVE_DIR/design_matrix.csv" ]]; then
     echo "FATAL: $WAVE_DIR/design_matrix.csv absent at task start — the held acquisition" >&2
     echo "did not write this round (WEDGED/FAILED/HALT/DONE?). Not running." >&2
+    exit 1
+fi
+if [[ -f "$WAVE_DIR/HOLD_FOR_KAY" ]]; then
+    echo "HOLD_FOR_KAY: $WAVE_DIR/HOLD_FOR_KAY exists (72 D10: the round after hold_after_round waits for Kay)." >&2
+    echo "Not running task $SGE_TASK_ID. Release: Kay renames s<seed>/HOLD_FOR_KAY_r<k>.md and removes this marker." >&2
     exit 1
 fi
 SMOKE="$ERCOT_DIR/waves/smoke_v2/SMOKE_PASS"

@@ -38,7 +38,8 @@ from scipy.stats import qmc
 HERE = os.path.dirname(os.path.abspath(__file__))
 LIVE_ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 MODULES = ["common_E.py", "_stub_loader.py", "tau_E.py", "qnehvi_E.py", "wave_writer_E.py", "acquire_E.py",
-           "_stub_committed_configs.json", "_contract_design_space_E.json", "_scratch_E.py", "dry_round_E.py"]
+           "submit_state_E.py", "_stub_committed_configs.json", "_contract_design_space_E.json", "_scratch_E.py",
+           "dry_round_E.py"]
 IDENTITY_LINE = ('IDENTITY from GAP_DECISION.json: ruc_mipgap=0.001 ruc_time_limit=1200.0 '
                  '({"ruc_mipgap": 0.001, "ruc_time_limit": 1200, "identity": "v3", "note": "scratch"})')
 BASE_COLS = ["index", "oat_site", "unit_type", "bus", "omega", "bid", "gen_pmax", "start_date", "num_days",
@@ -125,6 +126,10 @@ def build_scratch(tmp, cfg_overrides=None, n0_seed=53, with_git=True, qsub_shim=
     gap = os.path.join(LIVE_ROOT, "waves", "GAP_DECISION.json")
     if os.path.isfile(gap):
         shutil.copy(gap, os.path.join(root, "waves", "GAP_DECISION.json"))
+    sig = os.path.join(LIVE_ROOT, "analysis", "noise_v3", "ercot_noise_seed_sigma_c.csv")   # 72 D8: tau_res at init
+    if os.path.isfile(sig):
+        os.makedirs(os.path.join(root, "analysis", "noise_v3"), exist_ok=True)
+        shutil.copy(sig, os.path.join(root, "analysis", "noise_v3", "ercot_noise_seed_sigma_c.csv"))
     U0 = qmc.Sobol(len(ds["sites"]), scramble=True, seed=n0_seed).random(48)
     rows, sites, gp = _rows(ds, U0, lambda i: "nav" if i < 32 else "grading", sobol=True)
     write_wave(root, "n0_E", rows, sites, gp)
@@ -170,7 +175,7 @@ def lane_modules(root):
     """Import the machinery FROM the scratch copy (so its arms_E.json is the config)."""
     me = os.path.join(root, "analysis", "methods_E")
     for m in list(sys.modules):
-        if m in ("common_E", "_stub_loader", "tau_E", "qnehvi_E", "wave_writer_E", "acquire_E"):
+        if m in ("common_E", "_stub_loader", "tau_E", "qnehvi_E", "wave_writer_E", "acquire_E", "submit_state_E"):
             del sys.modules[m]
     sys.path.insert(0, me)
     import acquire_E  # noqa: E402
@@ -193,6 +198,17 @@ def cheap_propose(U, Y, ref_point, cfgs, floors, seed, q=8, qcfg=None, shed=None
     else:
         constraint = "none"
     return {"u_batch": ub, "acq_values": [0.0] * q, "pred_mean": pm, "pred_sd": ps, "seconds": 0.0, "fit": None,
+            "pred_mean_train": Y.copy(), "pred_sd_train": np.ones_like(Y),      # 72 D6: "posterior mean" = observed
             "transforms": ["std"] * Y.shape[1], "loo_rms_z": [1.0] * Y.shape[1], "noise_raw": [0.0] * Y.shape[1],
+            "_acq": None, "_bounds": None,
             "settings": {"cheap_stand_in": True, "constraint": constraint, "guardrail_mode": guardrail_mode,
                          "seed": int(seed), "num_restarts": 0, "raw_samples": 0, "fast_mode": False}}
+
+
+def cheap_reoptimize_slot(res, slot, seed, log=print):
+    """Test stand-in for qnehvi_E.reoptimize_slot (72 D4): a fresh uniform design for the slot, same schema."""
+    rng = np.random.default_rng(int(seed))
+    ub = np.asarray(res["u_batch"], float)
+    u = rng.uniform(size=ub.shape[1])
+    return {"u": u, "acq_before": 0.0, "acq_after": 1.0, "pred_mean": np.asarray(res["pred_mean"])[slot].copy(),
+            "pred_sd": np.asarray(res["pred_sd"])[slot].copy(), "bound_snaps": {"to_0": 0, "to_1": 0}, "seed": int(seed)}

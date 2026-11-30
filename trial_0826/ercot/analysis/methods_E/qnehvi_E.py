@@ -2,9 +2,9 @@
 
 Pinned block (arms_E.json["qnehvi"]): botorch
 `qNoisyExpectedHypervolumeImprovement`, ref_point = R (landing_R.json,
-restricted to the objective list), alpha = 0.0 (exact partitioning at M = 4),
+restricted to the objective list), alpha = 0.0 (exact partitioning),
 prune_baseline = True, `SobolQMCNormalSampler(sample_shape=128, seed=s)`,
-`optimize_acqf(bounds=[0,1]^d, q=8, num_restarts=20, raw_samples=512,
+`optimize_acqf(bounds=[0,1]^d, q=arms_E.json["q"], num_restarts=20, raw_samples=512,
 sequential=True)`; `torch.manual_seed(s)` once per process before sampler
 construction and optimisation. BoTorch maximizes, so objectives AND the
 reference point are negated after the per-objective standardization (an
@@ -265,18 +265,61 @@ def propose(U, Y, ref_point, cfgs, floors, seed, q=8, qcfg=None, shed=None, shed
     u_batch = np.clip(u_batch, 0.0, 1.0)                 # optimize_acqf stays in the box; clip = exact-bound hygiene
     snaps = snap_bounds(u_batch)                         # prompt 66 (E): 5.55e-17 -> exact 0 (contract 5: site absent)
     assert u_batch.shape == (q, d)
-    xb = torch.tensor((u_batch - fit["mx"]) / fit["sx"], dtype=DTYPE)   # predictions at the design that is run
-    pm = np.empty((q, M)); ps = np.empty((q, M))
-    for j, o in enumerate(objs):
-        pm[:, j], ps[:, j] = o.predict_raw(xb)
+    pm, ps = predict_batch(fit, u_batch)                 # predictions at the design that is run
+    pm_train, ps_train = predict_batch(fit, U)           # posterior mean at every evaluated design (72 D6 incumbents)
     return {"u_batch": u_batch, "acq_values": np.atleast_1d(vals.detach().numpy()).tolist(),
-            "pred_mean": pm, "pred_sd": ps, "seconds": time.time() - t0, "fit": fit,
+            "pred_mean": pm, "pred_sd": ps, "pred_mean_train": pm_train, "pred_sd_train": ps_train,
+            "seconds": time.time() - t0, "fit": fit,
             "transforms": [o.transform for o in objs],
             "loo_rms_z": [round(o.loo_rms_z(), 4) for o in objs],
             "noise_raw": [o.noise_raw() for o in objs],
             "fit_info": [o.fit_info for o in objs],
+            "_acq": acq, "_bounds": bounds,                 # live objects for reoptimize_slot (72 D4); never serialized
             "settings": {"mc_samples": mc, "num_restarts": num_restarts, "raw_samples": raw_samples,
                          "alpha": alpha, "prune_baseline": bool(qcfg.get("prune_baseline", True)),
                          "sequential": bool(qcfg.get("sequential", True)), "fast_mode": FAST,
                          "constraint": fit["constraint"], "guardrail_mode": guardrail_mode,
                          "seed": int(seed), "dtype": "float64", "bound_snaps": snaps}}
+
+
+def predict_batch(fit, U):
+    """(mean, sd_total) per objective in transformed-raw units at the designs U (n, d) in u units."""
+    U = np.atleast_2d(np.asarray(U, float))
+    xb = torch.tensor((U - fit["mx"]) / fit["sx"], dtype=DTYPE)
+    M = len(fit["objs"])
+    pm = np.empty((len(U), M)); ps = np.empty((len(U), M))
+    for j, o in enumerate(fit["objs"]):
+        pm[:, j], ps[:, j] = o.predict_raw(xb)
+    return pm, ps
+
+
+def reoptimize_slot(res, slot, seed, log=print):
+    """Prompt 72 D4 (§7 item 11): re-optimize ONE slot of a proposed batch with the sequential optimizer —
+    `optimize_acqf(q = 1, X_pending = the other q - 1 designs)` on the SAME fitted acquisition, under
+    `torch.manual_seed(seed)` (seed = acq seed + 1000 + slot, so the argmax is not the re-run of the same seeded
+    optimiser). Returns dict(u (d,), acq_before, acq_after, pred_mean (M,), pred_sd (M,), bound_snaps).
+    `acq_before` = the acquisition of the ORIGINAL slot design given the same X_pending (comparable to acq_after)."""
+    from botorch.optim import optimize_acqf
+    acq, bounds, fit = res["_acq"], res["_bounds"], res["fit"]
+    ub = np.asarray(res["u_batch"], float)
+    q, d = ub.shape
+    assert 0 <= slot < q, (slot, q)
+    st = res["settings"]
+    others = np.delete(ub, slot, axis=0)
+    X_pending = torch.tensor((others - fit["mx"]) / fit["sx"], dtype=DTYPE) if len(others) else None
+    acq.set_X_pending(X_pending)
+    try:
+        with torch.no_grad():
+            x_old = torch.tensor((ub[slot] - fit["mx"]) / fit["sx"], dtype=DTYPE).reshape(1, 1, d)
+            acq_before = float(acq(x_old).item())
+        torch.manual_seed(int(seed))
+        x1, v1 = optimize_acqf(acq, bounds=bounds, q=1, num_restarts=int(st["num_restarts"]),
+                               raw_samples=int(st["raw_samples"]), sequential=False)
+    finally:
+        acq.set_X_pending(None)
+    u1 = np.clip(x1.detach().numpy().reshape(d) * fit["sx"] + fit["mx"], 0.0, 1.0)
+    snaps = snap_bounds(u1)
+    pm, ps = predict_batch(fit, u1[None, :])
+    log(f"reoptimize_slot {slot + 1}: seed {seed} acq {acq_before:.4g} -> {float(v1):.4g}")
+    return {"u": u1, "acq_before": acq_before, "acq_after": float(v1), "pred_mean": pm[0], "pred_sd": ps[0],
+            "bound_snaps": snaps, "seed": int(seed)}

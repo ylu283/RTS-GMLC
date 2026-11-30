@@ -6,9 +6,12 @@
 #   bash .../submit_ready_E.sh --no-hold                                  # no held next rounds
 # Idempotent: re-run after any collector email; it submits only what is READY,
 # keyed on the pulled clone (ledgers, wave dirs, COLLECTED and SUBMITTED markers).
-# One acquisition round ~ 2 min + 8 full-year runs ~ 5.3 h wall (21 core-h) on a
-# fast node, ~11 h (45 core-h) on a slow one (standings 8) -> about 1 round per
-# calendar day per lane; the five lanes run in parallel (40 slots).
+# One acquisition round ~ 2 min + q full-year runs (q = arms_E.json["q"]) ~ 5.3 h
+# wall (21 core-h) each on a fast node, ~11 h (45 core-h) on a slow one
+# (standings 8) -> about 1 round per calendar day per lane; the lanes of all
+# arms run in parallel (q slots per lane). Every qsub carries -w n (72 item 3).
+# A lane with s<seed>/HOLD_FOR_KAY_r*.md (72 D10) is printed as HOLD_FOR_KAY and
+# nothing is submitted for it until Kay releases it.
 cd "$(dirname "${BASH_SOURCE[0]}")"
 set -euo pipefail
 

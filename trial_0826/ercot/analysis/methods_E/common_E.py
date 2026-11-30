@@ -71,17 +71,42 @@ def config_path(root: str | None = None) -> str:
     return os.path.join(root or ercot_root(), "analysis", "methods_E", "arms_E.json")
 
 
+Q_MIN, Q_MAX = 1, 16          # prompt 72 §7 item 1 (D3): q is a config value; the plan's arithmetic is q = 8
+
+
 def load_config(root: str | None = None) -> dict:
     with open(config_path(root)) as f:
         cfg = json.load(f)
-    assert cfg["campaign"] == "methods_E" and cfg["q"] == 8 and cfg["stop_rule"] == "record_only", cfg["campaign"]
+    assert cfg["campaign"] == "methods_E" and cfg["stop_rule"] == "record_only", cfg["campaign"]
+    q = cfg["q"]
+    assert isinstance(q, int) and Q_MIN <= q <= Q_MAX, f"arms_E.json q = {q!r}: need an int with {Q_MIN} <= q <= {Q_MAX}"
     return cfg
 
 
+ARM_OVERRIDES = ("objectives", "committed_configs", "design_space")
+
+
 def arm_cfg(cfg: dict, arm: str) -> dict:
+    """The arm block with the per-arm overrides resolved (prompt 72 §1.1): `objectives`,
+    `committed_configs`, `design_space` are taken from `arms.<arm>` when present, else from the
+    top level. Every reader of those three keys goes through this (never cfg["objectives"] directly)."""
     if arm not in cfg["arms"]:
         raise SystemExit(f"unknown arm {arm!r}; choose from {list(cfg['arms'])}")
-    return cfg["arms"][arm]
+    a = dict(cfg["arms"][arm])
+    src = {}
+    for k in ARM_OVERRIDES:
+        if a.get(k) is None:
+            a[k] = cfg[k]
+            src[k] = "top-level"
+        else:
+            src[k] = f"arms.{arm}"
+    a["objectives"] = list(a["objectives"])
+    a["_override_source"] = src
+    return a
+
+
+def arm_objectives(cfg: dict, arm: str) -> list[str]:
+    return list(arm_cfg(cfg, arm)["objectives"])
 
 
 def lane_dir(root: str, cfg: dict, arm: str, seed: int) -> str:
@@ -133,26 +158,66 @@ class DesignSpace:
         return X / self.gen_pmax
 
 
-def design_space_path(root: str, cfg: dict) -> str:
-    return os.path.join(root, cfg["design_space"])
+def _arm_key(cfg: dict, arm: str | None, key: str) -> str:
+    return arm_cfg(cfg, arm)[key] if arm is not None else cfg[key]
 
 
-def load_design_space(root: str, cfg: dict) -> DesignSpace:
-    return DesignSpace(design_space_path(root, cfg))
+def design_space_path(root: str, cfg: dict, arm: str | None = None) -> str:
+    """Per-arm design space (prompt 72 §1.1); `arm=None` = the top-level path (pre-72 callers)."""
+    return os.path.join(root, _arm_key(cfg, arm, "design_space"))
+
+
+def load_design_space(root: str, cfg: dict, arm: str | None = None) -> DesignSpace:
+    return DesignSpace(design_space_path(root, cfg, arm))
 
 
 # --------------------------------------------------------------------------- #
 # committed configs (54 Part B) with the Part A stub
 # --------------------------------------------------------------------------- #
 
-def committed_configs(root: str, cfg: dict) -> tuple[dict, str]:
-    """(configs dict, source) with source in {'real', 'stub'}."""
-    p = os.path.join(root, cfg["committed_configs"])
+def committed_configs(root: str, cfg: dict, arm: str | None = None) -> tuple[dict, str]:
+    """(configs dict, source) with source in {'real', 'stub'}; the path is per arm (prompt 72 §1.1)."""
+    p = os.path.join(root, _arm_key(cfg, arm, "committed_configs"))
     if os.path.isfile(p):
         with open(p) as f:
             return json.load(f), "real"
     with open(os.path.join(HERE, "_stub_committed_configs.json")) as f:
         return json.load(f), "stub"
+
+
+# --------------------------------------------------------------------------- #
+# calibration gate thresholds by q (prompt 72 §7 item 9, D11)
+# --------------------------------------------------------------------------- #
+
+C2_REF_Q, C2_REF_C, C3_REF_M = 8, 4, 3           # plan §6.4 (q = 8): C2 covered <= 4 of 8, C3 >= 3 of 8 with |z| > 3
+P_COVER, P_OUTLIER = 0.95, 0.0027
+
+
+def calibration_rule(q: int) -> tuple[int, int]:
+    """D11: C2(q) = largest c with P(Bin(q, 0.95) <= c) <= P(Bin(8, 0.95) <= 4) = 3.72e-4 (c = -1: cannot
+    fire); C3(q) = smallest m with P(Bin(q, 0.0027) >= m) <= P(Bin(8, 0.0027) >= 3) = 1.09e-6 (m = q + 1:
+    cannot fire). q = 8 recovers (4, 3) exactly."""
+    from scipy.stats import binom
+    p2 = binom.cdf(C2_REF_C, C2_REF_Q, P_COVER)
+    p3 = binom.sf(C3_REF_M - 1, C2_REF_Q, P_OUTLIER)
+    c = max(c for c in range(-1, q + 1) if c < 0 or binom.cdf(c, q, P_COVER) <= p2 * (1 + 1e-12))
+    m = min(m for m in range(1, q + 2) if m > q or binom.sf(m - 1, q, P_OUTLIER) <= p3 * (1 + 1e-12))
+    return int(c), int(m)
+
+
+def calibration_thresholds(cfg: dict, q: int | None = None) -> dict:
+    """{'q', 'C2', 'C3', 'source'}: the arms_E.json `calibration.C2|C3.threshold_by_q[str(q)]` table when it
+    carries q (asserted equal to `calibration_rule(q)`), else the rule itself."""
+    q = int(cfg["q"] if q is None else q)
+    cal = cfg.get("calibration", {})
+    rule_c, rule_m = calibration_rule(q)
+    t2 = (cal.get("C2") or {}).get("threshold_by_q") if isinstance(cal.get("C2"), dict) else None
+    t3 = (cal.get("C3") or {}).get("threshold_by_q") if isinstance(cal.get("C3"), dict) else None
+    if t2 and str(q) in t2 and t3 and str(q) in t3:
+        c, m = int(t2[str(q)]), int(t3[str(q)])
+        assert (c, m) == (rule_c, rule_m), f"arms_E.json calibration table at q = {q}: ({c}, {m}) != rule {(rule_c, rule_m)}"
+        return {"q": q, "C2": c, "C3": m, "source": "arms_E.json calibration.*.threshold_by_q (== binomial rule)"}
+    return {"q": q, "C2": rule_c, "C3": rule_m, "source": "binomial rule (q not in the arms_E.json table)"}
 
 
 def n0_tier(configs: dict, provisional: int | None = None) -> int:

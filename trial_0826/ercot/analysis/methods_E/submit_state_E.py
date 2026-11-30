@@ -19,6 +19,10 @@ Per lane (arm, seed), with k = the first round not yet graded:
                        [+ hold mode: array k+1 held on it, collector held on the array]
     ACQ_SUBMITTED   -> acquisition in flight (SUBMITTED acq marker), round k+1 not proposed yet
     HALT / DONE / FAILED / WEDGED -> printed; nothing submitted (Kay acts)
+    HOLD_FOR_KAY    -> 72 D10: s<seed>/HOLD_FOR_KAY_r*.md or waves/<wave>/HOLD_FOR_KAY exists;
+                       printed; nothing submitted (Kay releases)
+
+Every qsub carries `-w n` (72 §7 item 3). The array is `-t 1-q` with q = arms_E.json["q"].
 
 Usage: submit_state_E.py [--execute] [--no-hold] [--root DIR]
 Without --execute: DRY RUN (prints the qsub commands).
@@ -68,12 +72,26 @@ def _proposed(ldir):
     return {int(k) for k in json.load(open(p))}
 
 
+def _hold_files(root, cfg, arm, s, ldir):
+    """72 D10: the lane's HOLD_FOR_KAY_r*.md files and any waves/<wave>/HOLD_FOR_KAY marker of a wave of this lane."""
+    out = sorted(glob.glob(os.path.join(ldir, "HOLD_FOR_KAY_r*.md")))
+    for k in range(1, cfg["hard_cap"] + 1):
+        m = os.path.join(root, "waves", _wave(cfg, arm, s, k), "HOLD_FOR_KAY")
+        if os.path.isfile(m):
+            out.append(m)
+    return out
+
+
 def lane_state(root, cfg, arm, s):
     ldir = _lane_dir(root, cfg, arm, s)
     q, cap = cfg["q"], cfg["hard_cap"]
     for name in ("HALT_FOR_DECISION.md", "DONE.md"):
         if os.path.isfile(os.path.join(ldir, name)):
             return {"state": name.split(".")[0], "k": None, "note": os.path.join(ldir, name)}
+    held = _hold_files(root, cfg, arm, s, ldir)
+    if held:
+        return {"state": "HOLD_FOR_KAY", "k": None,
+                "note": "72 D10 — Kay releases (rename the lane file, remove the wave marker): " + ", ".join(held)}
     bad = sorted(glob.glob(os.path.join(ldir, "FAILED_r*.md")) + glob.glob(os.path.join(ldir, "WEDGED_r*.md")))
     if bad:
         return {"state": "FAILED/WEDGED", "k": None, "note": ", ".join(os.path.basename(b) for b in bad)}
@@ -124,21 +142,24 @@ def run(root, execute=False, hold=True, out=print):
             out(f"{arm} s{s}: {st['state']}  {st['note']}")
             os.makedirs(os.path.join(ldir, "logs"), exist_ok=True)
 
+            # "-w", "n" (72 §7 item 3): no qsub pre-check — a full long queue (~130 slots on 11-17) failed plain qsub's
+            # verification; with check=True a failed collector qsub after a successful array qsub would leave no
+            # SUBMITTED marker and a re-run would double-submit.
             def acq(k):
-                return _qsub(["qsub", "-terse", "-wd", root, "-v", f"ARM={arm},SEED={s},BO_ROUND={k}",
+                return _qsub(["qsub", "-terse", "-w", "n", "-wd", root, "-v", f"ARM={arm},SEED={s},BO_ROUND={k}",
                               "-N", f"methods_E_{arm}_s{s}_acq_r{k + 1}", "-pe", "smp", "4", "-r", "n",
                               "-o", os.path.join(ldir, "logs"), "-e", os.path.join(ldir, "logs"),
                               os.path.join(HERE, "acquire_E_job.sh")], execute, out)
 
             def array(wave, hold_on=None):
-                cmd = ["qsub", "-terse", "-wd", waves_dir, "-v", f"WAVE={wave}", "-t", f"1-{q}", "-r", "n",
+                cmd = ["qsub", "-terse", "-w", "n", "-wd", waves_dir, "-v", f"WAVE={wave}", "-t", f"1-{q}", "-r", "n",
                        "-N", f"{wave}_array"]
                 if hold_on:
                     cmd += ["-hold_jid", str(hold_on)]
                 return _qsub(cmd + [os.path.join(HERE, "methods_E_array.sh")], execute, out)
 
             def collector(wave, hold_on):
-                return _qsub(["qsub", "-terse", "-wd", waves_dir, "-v", f"WAVE={wave}", "-hold_jid", str(hold_on),
+                return _qsub(["qsub", "-terse", "-w", "n", "-wd", waves_dir, "-v", f"WAVE={wave}", "-hold_jid", str(hold_on),
                               "-r", "n", "-N", f"collect_{wave}", "-M", EMAIL, "-m", "ea",
                               os.path.join(HERE, "methods_E_collect.sh")], execute, out)
 

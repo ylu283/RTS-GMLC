@@ -1,5 +1,68 @@
 # ERCOT PROGRESS (prompts 26 → 36, 52, 53–55, 57, 58)
 
+## Prompt 72 — 55 Part B machinery, PHASE 1 (code + tests only; v1.1, 2026-11-30; executor; no PCM, no CRC, no init-all)
+
+Branch `ercot/72-real-round1` (worktree `RTS-GMLC-e72`) on tx123 240fc95. Scope: §1.1 / §1.2 and §7 items
+1, 3, 9, 10, 11, 13, 14 of prompt 72 as code under `analysis/methods_E/` + `tests/`; nothing initialised,
+nothing proposed, `arms_E.json["part"]` still `"A"`, q still 8, seed_ids untouched, E-D7 untouched, no plan
+amendment (all phase 2: q from prompt 70, the track-B files from 69/71, D1, D2, the amendment, init-all).
+
+- [x] §1.1 per-arm overrides: `common_E.arm_cfg` resolves `arms.<arm>.objectives / committed_configs / design_space`
+  with the top-level fallback (`_override_source` recorded in the ledger); `design_space_path / load_design_space /
+  committed_configs` take the arm; `Lane` reads every one of the three through the arm; `status` prints the arm's
+  objectives. The emulator (`emu_cfg`, no arm keys) runs unchanged on the fallback.
+- [x] §1.2 Part B asserts at init for every arm: real loader, the ARM's real configs, landing_R, exact cov, E-D7
+  decided (32 / 48), and the §7 item 13 pre-flight (`part_b_preflight`: each objective in the arm's design space
+  with a status, in `landing_R["R"]`, in `ercot_noise_exact_cov.csv`, a `pool_row` column — printed, asserted,
+  in the ledger). Verified on the live V1 / E1 files inside the real-loader test.
+- [x] §7 item 1 (D3): `load_config` asserts `1 <= q <= 16` (int); "of 8" texts -> "of q" (README, docstrings,
+  runbook, arms_E.json); a q = 12 lane round-trips (wave rows, C1 count, README, gates) in the test.
+- [x] §7 item 9 (D11): `arms_E.json["calibration"]["C2"|"C3"]["threshold_by_q"]` for q = 1..16, read by
+  `_calibration` via `common_E.calibration_thresholds` and asserted equal to the binomial rule
+  (`calibration_rule`): q = 8 -> 4 / 3 exactly; 4: 0 / 3, 12: 7 / 4, 16: 10 / 4.
+- [x] §7 items 10–11 (D4, D5, D6, D10): `propose_round` re-optimises any slot within `reproposal.radius_u` = 0.05
+  of an evaluated design or of another batch design ONCE (`qnehvi_E.reoptimize_slot`: `optimize_acqf(q = 1,
+  X_pending = the other q − 1)`, seed + 1000 + slot, acq before / after on the same X_pending; `reopt_slots`);
+  what stays within the radius is a replicate (`replicate_slots`; exact duplicates fill `replicate_of`;
+  `n_replicate_slots > q / 2` -> `replicate_review`); the pre-72 asserts ("duplicate designs in batch",
+  "re-proposed an evaluated design") are gone from both `propose_round` and `build_round_wave` (in-batch exact
+  duplicates -> `replicate_of = <wave>:<earlier index>`, manifest `replicate_rows`). D5: `replicate_c2` (C2 fired
+  AND ≥ 1 replicate slot; cov95 split new / replicate in the calibration record). D6: `incumbents` in the proposal
+  record + ROUND_LOG table = posterior-MEAN non-dominated subset of the HV-eligible evaluated designs + K1 / K2 (68)
+  + `n_replicates`. D10: `hold_after_round` (set to 1) -> `s<seed>/HOLD_FOR_KAY_r<k+1>.md` +
+  `waves/<wave>/HOLD_FOR_KAY`; `submit_state_E.lane_state` = `HOLD_FOR_KAY` while either exists (a half release
+  still holds); the generated array template exits 1 on the wave marker before the smoke gate; `status` lists it.
+- [x] §7 item 3: `-w n` on the acq / array / collector qsub lists; `-t 1-{q}` was already config-driven.
+- [x] §7 item 14: `grade_round` refuses a round already in the ledger (SystemExit "already graded"; `run_round`
+  turns it into a FAILED_r<k>.md guard, nothing new); D9: R3 / N3 / N1_off(a) round flags per run from
+  `pool_full_metrics.json` when it carries R3 / N3 / N1 / N4, else `pool_objectives.pool_row` on the slim tables
+  (stub: `stub_pool_row.json`); recorded in the entry (`flags`), ledger `flag_rounds`, never halt; N1_off (b) / (c)
+  recorded as not evaluated (per-line data). **Finding:** the live `pool_full_metrics.json` carries E8 / E9 / N5 /
+  R7 / R8 / H_* but NOT R3 / N3 / N1 / N4 — the reviewer's "read from pool_full_metrics.json" would have found
+  nothing; the fallback to `pool_row` (0.01 s / run, the loader's own source) is what runs tonight. D8: `tau_res`
+  (report-only) in the ledger at init from `noise_sigma_c` (`ercot_noise_seed_sigma_c.csv`, the arm's block);
+  `gain_tau_res` per entry.
+- [x] D7 (deferred per §7 items 2 / 12): `cross_arm_duplicates` REPORT in every proposal record + manifest (count,
+  index pairs, u, per other lane of the same round); both arms run in full.
+- [x] Checklist 1 / 11: `test_real_loader_ingest_fake_all_wave_from_one_n0_run` builds a mirror of the live tree
+  (symlinks; real `waves/`, `extracts/`, `methods_E/`), writes a fake `__ALL__` wave of q copies of n0_E:1 with
+  `replicate_of` filled, copies the n0_E run_index_1 slim extract under each row, and runs the REAL 54 loader
+  through `ingest_gate`, `_load`, `accumulated`, `round_flags` (pool_row path) and `_calibration` in a subprocess:
+  PASS (Y of the copies == n0_E:1, R1 = 0, 48 + q unique keys). Checklist 10: Part B refusals (stub loader, stub
+  configs, missing landing_R, provisional tier), injected loader recorded; `dry_round_E.py` aligned ("sets differ",
+  n0 + q − 1, D4 / D9 / D10 report lines) — not re-run (25 min; the same code paths are the tests').
+- [x] Item 9 stale text: README (M general, lanes from config, C2(q) / C3(q), E-D5 moot line under cap-only, HALT
+  rename text, D4 / D6 / D7 / D9 / D10 sections), runbook (q, two arms, HOLD, −w n, D9, "sets differ", R2 312.16),
+  `submit_ready_E.sh` header ("five lanes (40 slots)" gone), array / collector templates regenerated.
+- [x] Tests: 54 -> 64 green (`tests/test_methods_E_{tau,hv,wave,acquire,partb}.py`,
+  `analysis/emulator_E/test_{emulator,knee}_E.py`): 10 new in `test_methods_E_partb.py` (incl. the real-botorch
+  `reoptimize_slot` path); `test_methods_E_wave.py` duplicate-assert test rewritten to the replicate_of fill + HOLD
+  exit of the array template.
+- [ ] PHASE 2 (after the strategy session's q + track-B SHA): rebase onto tx123, `q`, `arms.qnehvi_B` (objectives =
+  vector B, `analysis/rts_rule_E/committed_configs_trackB.json`, `design_space_E_trackB.json`, dir / lane / wave
+  patterns, env), `part = "B"`, seed_ids [0] per arm, D1 (E-D7 = 48 in both config files, PROVISIONAL), the plan
+  AMENDMENT 2026-11-30 (D1–D11, tau / R / tau_res per arm, core-h at q, D3 no-op note if q = 8, E-D5 line),
+  init-all both arms, design tables, D7 duplicate report, commit, STOP.
 ## Prompt 70 — EMULATOR batch-size study: how many PCM runs per BO round (v1.1, 2026-11-30; executor; no PCM, no CRC)
 
 EMULATOR — a finding for prompt 72's first real round, not a decision row. Branch `ercot/70-batch-size` (worktree `RTS-GMLC-e70`)

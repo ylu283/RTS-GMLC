@@ -70,8 +70,20 @@ def test_round_wave_schema_dicts_and_precision(root, ds):
     assert os.path.isfile(os.path.join(wdir, "README.md"))
     with pytest.raises(RuntimeError, match="REFUSED"):                   # collision check
         ww.build_round_wave(root, ds, "methods_E_qnehvi_s9_r1", U)
-    with pytest.raises(AssertionError, match="duplicate"):
-        ww.build_round_wave(root, ds, "methods_E_qnehvi_s9_r2", np.vstack([U[:7], U[6]]))
+    assert man["replicate_rows"] == {}
+    # 72 D4 (§7 item 2): an in-batch exact duplicate is no longer an assert — row 8 == row 7 gets replicate_of
+    # "<wave>:7" (same wave, earlier index), the key stays unique, and the manifest records it
+    w2 = ww.build_round_wave(root, ds, "methods_E_qnehvi_s9_r2", np.vstack([U[:7], U[6]]))
+    dm2 = pd.read_csv(os.path.join(w2, "design_matrix.csv"), dtype={"replicate_of": str})
+    assert len(dm2) == 8 and dm2["replicate_of"].isna().sum() == 7 and dm2.loc[7, "replicate_of"] == "methods_E_qnehvi_s9_r2:7"
+    man2 = json.load(open(os.path.join(w2, "manifest.json")))
+    assert man2["replicate_rows"] == {"8": "methods_E_qnehvi_s9_r2:7"}
+    assert "Replicate rows" in open(os.path.join(w2, "README.md")).read()
+    assert po.design_row("methods_E_qnehvi_s9_r2", 8, waves=os.path.join(root, "waves"))["replicate_of"] == "methods_E_qnehvi_s9_r2:7"
+    # a caller-given replicate_of (an evaluated design's key) is kept
+    w3 = ww.build_round_wave(root, ds, "methods_E_qnehvi_s9_r3", U, replicate_of=["n0_E:3"] + [""] * 7)
+    dm3 = pd.read_csv(os.path.join(w3, "design_matrix.csv"), dtype={"replicate_of": str})
+    assert dm3.loc[0, "replicate_of"] == "n0_E:3" and dm3["replicate_of"].isna().sum() == 7
 
 
 def test_gitignore_line_required(root, ds, tmp_path):
@@ -89,8 +101,16 @@ def test_templates_carry_the_native_blocks(root):
     for p in paths.values():
         subprocess.run(["bash", "-n", p], check=True)
     for s in ("GAP_DECISION.json", "ruc_mipgap", "ruc_time_limit", "SMOKE_PASS", "METHODS_E_START", "METHODS_E_END",
-              "get_row.py", "retrofit_gen_dict_${SGE_TASK_ID}", "design_matrix.csv is absent" if False else "design_matrix.csv"):
+              "get_row.py", "retrofit_gen_dict_${SGE_TASK_ID}", "design_matrix.csv", 'HOLD_FOR_KAY" ]]', "-w n"):
         assert s in arr, s
+    # 72 D10: the HOLD_FOR_KAY wave marker makes a task exit 1 before the smoke gate / conda activate
+    wdir = os.path.join(root, "waves", "methods_E_hold_s0_r1")
+    os.makedirs(wdir, exist_ok=True)
+    open(os.path.join(wdir, "design_matrix.csv"), "w").write("index\n1\n")
+    open(os.path.join(wdir, "HOLD_FOR_KAY"), "w").write("hold\n")
+    r = subprocess.run(["bash", paths["methods_E_array.sh"]], cwd=os.path.join(root, "waves"), capture_output=True, text=True,
+                       env={**os.environ, "WAVE": "methods_E_hold_s0_r1", "SGE_TASK_ID": "1"})
+    assert r.returncode == 1 and "HOLD_FOR_KAY" in r.stderr and "SMOKE" not in r.stdout + r.stderr
     for s in ("--full", "pool_full_metrics.json", "COLLECTED", "csv\\.gz", "identity.txt", "wallclock.csv", "runtimes.csv",
               "push_with_retries", "ercot-bot", "FAILED_$WAVE.md", "methods_E.flock"):
         assert s in col, s
