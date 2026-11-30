@@ -1,0 +1,67 @@
+{
+ "rtol": 1e-09,
+ "lanes": [
+  {
+   "variant": "committed",
+   "seed": 0,
+   "rounds_compared": 4,
+   "max_rel_hv_true": 0.0,
+   "max_rel_hv_obs": 0.0,
+   "max_abs_u": 0.0,
+   "max_rel_frac_csv": 3.833546961375496e-11,
+   "ok": true
+  },
+  {
+   "variant": "committed",
+   "seed": 1,
+   "rounds_compared": 4,
+   "max_rel_hv_true": 0.0,
+   "max_rel_hv_obs": 0.0,
+   "max_abs_u": 0.0,
+   "max_rel_frac_csv": 4.737787275032457e-11,
+   "ok": true
+  },
+  {
+   "variant": "committed",
+   "seed": 2,
+   "rounds_compared": 4,
+   "max_rel_hv_true": 0.0,
+   "max_rel_hv_obs": 0.0,
+   "max_abs_u": 0.0,
+   "max_rel_frac_csv": 4.843543756367832e-11,
+   "ok": true
+  },
+  {
+   "variant": "committed",
+   "seed": 3,
+   "rounds_compared": 4,
+   "max_rel_hv_true": 0.0,
+   "max_rel_hv_obs": 0.0,
+   "max_abs_u": 0.0,
+   "max_rel_frac_csv": 4.892521700146743e-11,
+   "ok": true
+  },
+  {
+   "variant": "committed",
+   "seed": 4,
+   "rounds_compared": 4,
+   "max_rel_hv_true": 0.0,
+   "max_rel_hv_obs": 0.0,
+   "max_abs_u": 0.0,
+   "max_rel_frac_csv": 4.07757661745294e-11,
+   "ok": true
+  },
+  {
+   "variant": "mmB",
+   "seed": 0,
+   "rounds_compared": 4,
+   "max_rel_hv_true": 0.0,
+   "max_rel_hv_obs": 0.0,
+   "max_abs_u": 0.0,
+   "max_rel_frac_csv": 0.0,
+   "ok": true
+  }
+ ],
+ "pass": true,
+ "n_committed_lanes": 5
+}

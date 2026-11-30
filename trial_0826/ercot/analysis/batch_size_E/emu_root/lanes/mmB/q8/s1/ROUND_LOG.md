@@ -1,0 +1,346 @@
+# methods_E arm qnehvi seed_id 1 — ROUND_LOG (prompt 55; acq = qnehvi, base = ['n0_E'] nav prefix n0 = 48, objectives = ['V1', 'E1'])
+
+Ledger: `lanes/mmB/q8/s1/ledger.json`. stop_rule = record_only: gain_k and
+would_stop_k = (gain_k < tau) AND (gain_{k-1} < tau) are graded and logged under tau_joint
+(headline) and tau_marginal (recorded) with the joint-vs-marginal sensitivity column; the
+rule never halts; every lane runs to hard_cap = 6. tau_joint = 0, tau_marginal = 0 — ZERO: the stop rule is budget-cap-only and the cap governs (plan 3).
+E-D5 OPEN: see README.md for the two readings of a fire. Halts ONLY per plan 1.2/1.3
+(HALT_FOR_DECISION.md). Acquisition jobs never submit; Kay submits via submit_ready_E.sh.
+Stop NOW: `touch lanes/mmB/q8/s1/STOP` on the CRC clone, then qdel the lane's JIDs.
+
+<!-- BEGIN r1 -->
+## Round 1 (methods_E_BS_mmB_q8_s1_r1)
+- proposed_at: "2026-11-30T18:58:54+00:00"
+- wave: "methods_E_BS_mmB_q8_s1_r1"
+- acq: "qnehvi"
+- acq_seed: 20261107
+- guardrail_mode: "monitor"
+- settings: {"mc_samples": 128, "num_restarts": 20, "raw_samples": 512, "alpha": 0.0, "prune_baseline": true, "sequential": true, "fast_mode": false, "constraint": "none", "guardrail_mode": "monitor", "seed": 20261107, "dtype": "float64", "bound_snaps": {"to_0": 0, "to_1": 0, "tol": 1e-12, "note": "bound cleanup after x * sx + mx; not lattice snapping"}}
+- botorch: "0.16.1"
+- bo_gp_sha: "60e6328236e745b3d34dc8cd704bb72888ae5d15"
+- loo_rms_z: {"V1": 0.5942, "E1": 0.8267}
+- noise_raw: {"V1": 16640.430282987367, "E1": 174965.13916944584}
+- predictions: "waves/methods_E_BS_mmB_q8_s1_r1/predictions.csv"
+- graded_at: "2026-11-30T18:58:55+00:00"
+- n_train: 56
+- n_hv: 56
+- cumulative_hv: 142744104889288.28
+- gain: 42210548444125.31
+- gain_tau_joint: null
+- would_stop_joint: false
+- gain_tau_marginal: null
+- would_stop_marginal: false
+- joint_vs_marginal: {"ratio_joint_over_marginal": null, "agree": true, "fires": {"joint": false, "marginal": false}}
+- first_fire_round: {"tau_joint": null, "tau_marginal": null}
+- n_outside_ref: 0
+- violations: []
+- suspects: []
+- r2_flag: false
+- r2_max_mwh: 178.934851390051
+- calibration: {"V1": {"mean_z": -0.037, "rms_z": 0.819, "cov95": 8, "n_abs_z_gt3": 0, "transform": "std"}, "E1": {"mean_z": 0.012, "rms_z": 0.24, "cov95": 8, "n_abs_z_gt3": 0, "transform": "std"}}
+- C2_review: false
+- C3_review: false
+- halt: null
+- decision: "graded (record_only)"
+- fit_info: {"V1": {"fit_definition": "house"}, "E1": {"fit_definition": "v2", "converged": true, "mode_gap_nats": 53.68406410300448, "gap_second_nats": 2.884701544303425e-07, "n_within_tol": 13, "n_failed": 0, "map_total": -19.200766147217088, "noise_sd_raw": 174965.1391694458, "noise_over_sigma_c": 0.5600269029701294}}
+- qnehvi_seconds: 9.4
+- r1_shared_designs_with_seed: {"0": 4}
+- designs (MW per site ['110', '140', '146', '163', '270', '274']):
+    - [0.000, 0.000, 0.000, 185.400, 0.000, 746.400]
+    - [0.000, 250.600, 158.938, 185.400, 579.000, 746.400]
+    - [0.000, 0.000, 0.000, 185.400, 579.000, 611.303]
+    - [0.000, 0.000, 0.000, 185.400, 579.000, 0.000]
+    - [338.600, 0.000, 0.000, 185.400, 579.000, 0.000]
+    - [0.000, 250.600, 0.000, 185.400, 579.000, 746.400]
+    - [79.856, 250.600, 209.170, 185.400, 579.000, 746.400]
+    - [0.000, 250.600, 0.000, 185.400, 0.000, 746.400]
+- realized Y (['V1', 'E1']):
+    - [3.07662e+06, 8.09761e+09]
+    - [1.39137e+06, 8.13682e+09]
+    - [2.19711e+06, 8.11386e+09]
+    - [3.55052e+06, 8.086e+09]
+    - [2.75466e+06, 8.10524e+09]
+    - [1.64584e+06, 8.12515e+09]
+    - [1.2074e+06, 8.14996e+09]
+    - [2.5829e+06, 8.10835e+09]
+<!-- END r1 -->
+
+<!-- BEGIN r2 -->
+## Round 2 (methods_E_BS_mmB_q8_s1_r2)
+- proposed_at: "2026-11-30T18:59:07+00:00"
+- wave: "methods_E_BS_mmB_q8_s1_r2"
+- acq: "qnehvi"
+- acq_seed: 20261108
+- guardrail_mode: "monitor"
+- settings: {"mc_samples": 128, "num_restarts": 20, "raw_samples": 512, "alpha": 0.0, "prune_baseline": true, "sequential": true, "fast_mode": false, "constraint": "none", "guardrail_mode": "monitor", "seed": 20261108, "dtype": "float64", "bound_snaps": {"to_0": 5, "to_1": 0, "tol": 1e-12, "note": "bound cleanup after x * sx + mx; not lattice snapping"}}
+- botorch: "0.16.1"
+- bo_gp_sha: "60e6328236e745b3d34dc8cd704bb72888ae5d15"
+- loo_rms_z: {"V1": 0.5705, "E1": 0.7841}
+- noise_raw: {"V1": 16664.21079860696, "E1": 169342.69625445813}
+- predictions: "waves/methods_E_BS_mmB_q8_s1_r2/predictions.csv"
+- graded_at: "2026-11-30T18:59:08+00:00"
+- n_train: 64
+- n_hv: 64
+- cumulative_hv: 147227331857094.47
+- gain: 4483226967806.1875
+- gain_tau_joint: null
+- would_stop_joint: false
+- gain_tau_marginal: null
+- would_stop_marginal: false
+- joint_vs_marginal: {"ratio_joint_over_marginal": null, "agree": true, "fires": {"joint": false, "marginal": false}}
+- first_fire_round: {"tau_joint": null, "tau_marginal": null}
+- n_outside_ref: 0
+- violations: []
+- suspects: []
+- r2_flag: false
+- r2_max_mwh: 172.0136237961944
+- calibration: {"V1": {"mean_z": 0.065, "rms_z": 0.614, "cov95": 8, "n_abs_z_gt3": 0, "transform": "std"}, "E1": {"mean_z": -0.032, "rms_z": 0.973, "cov95": 7, "n_abs_z_gt3": 0, "transform": "std"}}
+- C2_review: false
+- C3_review: false
+- halt: null
+- decision: "graded (record_only)"
+- fit_info: {"V1": {"fit_definition": "house"}, "E1": {"fit_definition": "v2", "converged": true, "mode_gap_nats": NaN, "gap_second_nats": 6.383901940409942e-08, "n_within_tol": 16, "n_failed": 0, "map_total": -6.759130143321078, "noise_sd_raw": 169342.6962544581, "noise_over_sigma_c": 0.5420306363552266}}
+- qnehvi_seconds: 8.6
+- designs (MW per site ['110', '140', '146', '163', '270', '274']):
+    - [0.000, 29.097, 0.000, 185.400, 579.000, 746.400]
+    - [0.000, 0.000, 0.000, 0.000, 0.000, 746.400]
+    - [0.000, 250.600, 72.708, 185.400, 579.000, 746.400]
+    - [149.656, 250.600, 202.211, 185.400, 579.000, 746.400]
+    - [0.000, 250.600, 0.000, 0.000, 579.000, 0.000]
+    - [31.990, 250.600, 193.568, 185.400, 579.000, 746.400]
+    - [338.600, 250.600, 129.070, 185.400, 579.000, 746.400]
+    - [0.000, 0.000, 0.000, 185.400, 579.000, 720.212]
+- realized Y (['V1', 'E1']):
+    - [1.98456e+06, 8.11839e+09]
+    - [3.51314e+06, 8.09177e+09]
+    - [1.51738e+06, 8.13115e+09]
+    - [1.13277e+06, 8.15675e+09]
+    - [3.42986e+06, 8.09206e+09]
+    - [1.29284e+06, 8.14259e+09]
+    - [1.04272e+06, 8.16169e+09]
+    - [2.06688e+06, 8.11681e+09]
+<!-- END r2 -->
+
+<!-- BEGIN r3 -->
+## Round 3 (methods_E_BS_mmB_q8_s1_r3)
+- proposed_at: "2026-11-30T18:59:21+00:00"
+- wave: "methods_E_BS_mmB_q8_s1_r3"
+- acq: "qnehvi"
+- acq_seed: 20261109
+- guardrail_mode: "monitor"
+- settings: {"mc_samples": 128, "num_restarts": 20, "raw_samples": 512, "alpha": 0.0, "prune_baseline": true, "sequential": true, "fast_mode": false, "constraint": "none", "guardrail_mode": "monitor", "seed": 20261109, "dtype": "float64", "bound_snaps": {"to_0": 6, "to_1": 0, "tol": 1e-12, "note": "bound cleanup after x * sx + mx; not lattice snapping"}}
+- botorch: "0.16.1"
+- bo_gp_sha: "60e6328236e745b3d34dc8cd704bb72888ae5d15"
+- loo_rms_z: {"V1": 0.5643, "E1": 0.8956}
+- noise_raw: {"V1": 18144.05421014902, "E1": 248002.47937092427}
+- predictions: "waves/methods_E_BS_mmB_q8_s1_r3/predictions.csv"
+- graded_at: "2026-11-30T18:59:22+00:00"
+- n_train: 72
+- n_hv: 72
+- cumulative_hv: 149347249386295.3
+- gain: 2119917529200.8438
+- gain_tau_joint: null
+- would_stop_joint: false
+- gain_tau_marginal: null
+- would_stop_marginal: false
+- joint_vs_marginal: {"ratio_joint_over_marginal": null, "agree": true, "fires": {"joint": false, "marginal": false}}
+- first_fire_round: {"tau_joint": null, "tau_marginal": null}
+- n_outside_ref: 0
+- violations: []
+- suspects: []
+- r2_flag: false
+- r2_max_mwh: 212.063023163255
+- calibration: {"V1": {"mean_z": -0.148, "rms_z": 0.475, "cov95": 8, "n_abs_z_gt3": 0, "transform": "std"}, "E1": {"mean_z": -0.014, "rms_z": 0.753, "cov95": 8, "n_abs_z_gt3": 0, "transform": "std"}}
+- C2_review: false
+- C3_review: false
+- halt: null
+- decision: "graded (record_only)"
+- fit_info: {"V1": {"fit_definition": "house"}, "E1": {"fit_definition": "v2", "converged": true, "mode_gap_nats": NaN, "gap_second_nats": 8.813325180767606e-08, "n_within_tol": 16, "n_failed": 0, "map_total": 8.49479002736106, "noise_sd_raw": 248002.47937092424, "noise_over_sigma_c": 0.7938041892819878}}
+- qnehvi_seconds: 9.1
+- designs (MW per site ['110', '140', '146', '163', '270', '274']):
+    - [0.000, 0.000, 0.000, 185.400, 579.000, 499.848]
+    - [100.679, 0.000, 0.000, 185.400, 579.000, 0.000]
+    - [0.000, 250.600, 25.339, 185.400, 579.000, 0.000]
+    - [124.623, 250.600, 185.533, 185.400, 579.000, 746.400]
+    - [0.000, 250.600, 0.000, 0.000, 0.000, 746.400]
+    - [338.600, 250.600, 0.000, 185.400, 579.000, 746.400]
+    - [0.000, 250.600, 0.000, 38.178, 579.000, 746.400]
+    - [0.000, 79.619, 0.000, 185.400, 0.000, 746.400]
+- realized Y (['V1', 'E1']):
+    - [2.37962e+06, 8.11169e+09]
+    - [3.28498e+06, 8.09206e+09]
+    - [2.94598e+06, 8.10128e+09]
+    - [1.17868e+06, 8.15287e+09]
+    - [2.96726e+06, 8.10278e+09]
+    - [1.22464e+06, 8.15048e+09]
+    - [1.84927e+06, 8.12369e+09]
+    - [2.91048e+06, 8.10394e+09]
+<!-- END r3 -->
+
+<!-- BEGIN r4 -->
+## Round 4 (methods_E_BS_mmB_q8_s1_r4)
+- proposed_at: "2026-11-30T18:59:37+00:00"
+- wave: "methods_E_BS_mmB_q8_s1_r4"
+- acq: "qnehvi"
+- acq_seed: 20261110
+- guardrail_mode: "monitor"
+- settings: {"mc_samples": 128, "num_restarts": 20, "raw_samples": 512, "alpha": 0.0, "prune_baseline": true, "sequential": true, "fast_mode": false, "constraint": "none", "guardrail_mode": "monitor", "seed": 20261110, "dtype": "float64", "bound_snaps": {"to_0": 0, "to_1": 0, "tol": 1e-12, "note": "bound cleanup after x * sx + mx; not lattice snapping"}}
+- botorch: "0.16.1"
+- bo_gp_sha: "60e6328236e745b3d34dc8cd704bb72888ae5d15"
+- loo_rms_z: {"V1": 0.5334, "E1": 0.9428}
+- noise_raw: {"V1": 18223.225511309578, "E1": 276922.1599538588}
+- predictions: "waves/methods_E_BS_mmB_q8_s1_r4/predictions.csv"
+- graded_at: "2026-11-30T18:59:38+00:00"
+- n_train: 80
+- n_hv: 80
+- cumulative_hv: 150013211788227.94
+- gain: 665962401932.625
+- gain_tau_joint: null
+- would_stop_joint: false
+- gain_tau_marginal: null
+- would_stop_marginal: false
+- joint_vs_marginal: {"ratio_joint_over_marginal": null, "agree": true, "fires": {"joint": false, "marginal": false}}
+- first_fire_round: {"tau_joint": null, "tau_marginal": null}
+- n_outside_ref: 0
+- violations: []
+- suspects: []
+- r2_flag: false
+- r2_max_mwh: 172.29699516664272
+- calibration: {"V1": {"mean_z": 0.065, "rms_z": 0.401, "cov95": 8, "n_abs_z_gt3": 0, "transform": "std"}, "E1": {"mean_z": 0.229, "rms_z": 0.581, "cov95": 8, "n_abs_z_gt3": 0, "transform": "std"}}
+- C2_review: false
+- C3_review: false
+- halt: null
+- decision: "graded (record_only)"
+- fit_info: {"V1": {"fit_definition": "house"}, "E1": {"fit_definition": "v2", "converged": true, "mode_gap_nats": 142.87993964459113, "gap_second_nats": 6.550635589519516e-10, "n_within_tol": 15, "n_failed": 0, "map_total": 22.445382896548526, "noise_sd_raw": 276922.1599538588, "noise_over_sigma_c": 0.8863700525655379}}
+- qnehvi_seconds: 11.7
+- designs (MW per site ['110', '140', '146', '163', '270', '274']):
+    - [0.000, 0.000, 106.019, 185.400, 0.000, 746.400]
+    - [0.000, 93.512, 0.000, 185.400, 579.000, 746.400]
+    - [0.000, 156.030, 0.000, 185.400, 579.000, 0.000]
+    - [338.600, 250.600, 93.948, 185.400, 579.000, 746.400]
+    - [338.600, 0.000, 0.000, 185.400, 579.000, 16.283]
+    - [161.009, 250.600, 161.630, 185.400, 579.000, 746.400]
+    - [17.118, 9.559, 1.839, 140.801, 511.066, 544.601]
+    - [338.600, 0.000, 0.000, 0.000, 0.000, 746.400]
+- realized Y (['V1', 'E1']):
+    - [2.85603e+06, 8.10493e+09]
+    - [1.87247e+06, 8.12189e+09]
+    - [3.1846e+06, 8.09517e+09]
+    - [1.08853e+06, 8.15912e+09]
+    - [2.71698e+06, 8.10668e+09]
+    - [1.16156e+06, 8.15517e+09]
+    - [2.39867e+06, 8.11638e+09]
+    - [2.82613e+06, 8.10577e+09]
+<!-- END r4 -->
+
+<!-- BEGIN r5 -->
+## Round 5 (methods_E_BS_mmB_q8_s1_r5)
+- proposed_at: "2026-11-30T18:59:57+00:00"
+- wave: "methods_E_BS_mmB_q8_s1_r5"
+- acq: "qnehvi"
+- acq_seed: 20261111
+- guardrail_mode: "monitor"
+- settings: {"mc_samples": 128, "num_restarts": 20, "raw_samples": 512, "alpha": 0.0, "prune_baseline": true, "sequential": true, "fast_mode": false, "constraint": "none", "guardrail_mode": "monitor", "seed": 20261111, "dtype": "float64", "bound_snaps": {"to_0": 2, "to_1": 0, "tol": 1e-12, "note": "bound cleanup after x * sx + mx; not lattice snapping"}}
+- botorch: "0.16.1"
+- bo_gp_sha: "60e6328236e745b3d34dc8cd704bb72888ae5d15"
+- loo_rms_z: {"V1": 0.5116, "E1": 0.9441}
+- noise_raw: {"V1": 18309.232835146377, "E1": 264617.7547410952}
+- predictions: "waves/methods_E_BS_mmB_q8_s1_r5/predictions.csv"
+- graded_at: "2026-11-30T18:59:59+00:00"
+- n_train: 88
+- n_hv: 88
+- cumulative_hv: 150881522184771.38
+- gain: 868310396543.4375
+- gain_tau_joint: null
+- would_stop_joint: false
+- gain_tau_marginal: null
+- would_stop_marginal: false
+- joint_vs_marginal: {"ratio_joint_over_marginal": null, "agree": true, "fires": {"joint": false, "marginal": false}}
+- first_fire_round: {"tau_joint": null, "tau_marginal": null}
+- n_outside_ref: 0
+- violations: []
+- suspects: []
+- r2_flag: false
+- r2_max_mwh: 191.96800584774485
+- calibration: {"V1": {"mean_z": 0.059, "rms_z": 0.455, "cov95": 8, "n_abs_z_gt3": 0, "transform": "std"}, "E1": {"mean_z": 0.687, "rms_z": 1.632, "cov95": 6, "n_abs_z_gt3": 0, "transform": "std"}}
+- C2_review: false
+- C3_review: false
+- halt: null
+- decision: "graded (record_only)"
+- fit_info: {"V1": {"fit_definition": "house"}, "E1": {"fit_definition": "v2", "converged": true, "mode_gap_nats": NaN, "gap_second_nats": 1.792123782706767e-08, "n_within_tol": 16, "n_failed": 0, "map_total": 41.05803090971418, "noise_sd_raw": 264617.7547410951, "noise_over_sigma_c": 0.8469862188664137}}
+- qnehvi_seconds: 14.8
+- designs (MW per site ['110', '140', '146', '163', '270', '274']):
+    - [338.600, 250.600, 0.000, 94.969, 579.000, 746.400]
+    - [338.600, 130.566, 102.533, 185.400, 579.000, 746.400]
+    - [0.000, 250.600, 209.269, 185.400, 579.000, 746.400]
+    - [0.000, 250.600, 34.979, 185.400, 579.000, 746.400]
+    - [154.914, 238.830, 134.275, 183.097, 552.940, 686.767]
+    - [338.600, 250.600, 110.900, 185.400, 579.000, 746.400]
+    - [49.936, 0.000, 0.000, 185.400, 579.000, 0.000]
+    - [45.235, 250.600, 220.548, 185.400, 579.000, 746.400]
+- realized Y (['V1', 'E1']):
+    - [1.30388e+06, 8.14861e+09]
+    - [1.1832e+06, 8.15523e+09]
+    - [1.32208e+06, 8.14043e+09]
+    - [1.58426e+06, 8.12904e+09]
+    - [1.26089e+06, 8.15304e+09]
+    - [1.06941e+06, 8.16046e+09]
+    - [3.41964e+06, 8.08853e+09]
+    - [1.25344e+06, 8.14705e+09]
+<!-- END r5 -->
+
+<!-- BEGIN r6 -->
+## Round 6 (methods_E_BS_mmB_q8_s1_r6)
+- proposed_at: "2026-11-30T19:00:22+00:00"
+- wave: "methods_E_BS_mmB_q8_s1_r6"
+- acq: "qnehvi"
+- acq_seed: 20261112
+- guardrail_mode: "monitor"
+- settings: {"mc_samples": 128, "num_restarts": 20, "raw_samples": 512, "alpha": 0.0, "prune_baseline": true, "sequential": true, "fast_mode": false, "constraint": "none", "guardrail_mode": "monitor", "seed": 20261112, "dtype": "float64", "bound_snaps": {"to_0": 0, "to_1": 0, "tol": 1e-12, "note": "bound cleanup after x * sx + mx; not lattice snapping"}}
+- botorch: "0.16.1"
+- bo_gp_sha: "60e6328236e745b3d34dc8cd704bb72888ae5d15"
+- loo_rms_z: {"V1": 0.4754, "E1": 0.935}
+- noise_raw: {"V1": 19201.67076204053, "E1": 352701.51360399084}
+- predictions: "waves/methods_E_BS_mmB_q8_s1_r6/predictions.csv"
+- graded_at: "2026-11-30T19:00:23+00:00"
+- n_train: 96
+- n_hv: 96
+- cumulative_hv: 151158099167657.38
+- gain: 276576982886.0
+- gain_tau_joint: null
+- would_stop_joint: false
+- gain_tau_marginal: null
+- would_stop_marginal: false
+- joint_vs_marginal: {"ratio_joint_over_marginal": null, "agree": true, "fires": {"joint": false, "marginal": false}}
+- first_fire_round: {"tau_joint": null, "tau_marginal": null}
+- n_outside_ref: 0
+- violations: []
+- suspects: []
+- r2_flag: false
+- r2_max_mwh: 198.43511484830722
+- calibration: {"V1": {"mean_z": -0.356, "rms_z": 0.801, "cov95": 8, "n_abs_z_gt3": 0, "transform": "std"}, "E1": {"mean_z": -0.308, "rms_z": 0.715, "cov95": 8, "n_abs_z_gt3": 0, "transform": "std"}}
+- C2_review: false
+- C3_review: false
+- halt: null
+- decision: "graded (record_only)"
+- fit_info: {"V1": {"fit_definition": "house"}, "E1": {"fit_definition": "v2", "converged": true, "mode_gap_nats": NaN, "gap_second_nats": 1.4577345552879706e-08, "n_within_tol": 16, "n_failed": 0, "map_total": 56.51508940814479, "noise_sd_raw": 352701.51360399066, "noise_over_sigma_c": 1.1289239517892098}}
+- qnehvi_seconds: 17.5
+- designs (MW per site ['110', '140', '146', '163', '270', '274']):
+    - [151.241, 227.968, 150.793, 179.993, 548.451, 737.100]
+    - [338.600, 0.000, 222.785, 185.400, 579.000, 746.400]
+    - [202.880, 4.231, 181.061, 134.520, 538.587, 202.979]
+    - [27.296, 250.600, 227.368, 185.400, 579.000, 746.400]
+    - [338.600, 0.000, 0.000, 185.400, 0.000, 746.400]
+    - [338.600, 250.600, 76.578, 185.400, 579.000, 746.400]
+    - [0.000, 250.600, 113.745, 185.400, 579.000, 746.400]
+    - [338.600, 0.000, 184.617, 185.400, 579.000, 746.400]
+- realized Y (['V1', 'E1']):
+    - [1.22886e+06, 8.1538e+09]
+    - [1.20304e+06, 8.152e+09]
+    - [2.33573e+06, 8.13403e+09]
+    - [1.27157e+06, 8.14497e+09]
+    - [2.44551e+06, 8.11349e+09]
+    - [1.1136e+06, 8.15693e+09]
+    - [1.447e+06, 8.1342e+09]
+    - [1.23797e+06, 8.14984e+09]
+<!-- END r6 -->

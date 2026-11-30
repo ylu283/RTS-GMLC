@@ -1,0 +1,5 @@
+q,C2_threshold_cov95_le,C2_false_alarm_at_threshold,C2_false_alarm_q8_rule_cov_le_4,C3_threshold_n3_ge,C3_false_alarm_at_threshold,C3_false_alarm_q8_rule_n3_ge_3,cov95_band_5pct,cov95_band_95pct,cov95_expected
+4,0,6.25e-06,1,3,7.85726e-08,7.85726e-08,3,4,3.8
+8,4,0.000371751,0.000371751,3,1.09114e-06,1.09114e-06,6,8,7.6
+12,7,0.000183946,1.61235e-08,4,2.58553e-08,4.25202e-06,10,12,11.4
+16,10,8.08995e-05,3.67842e-13,4,9.4246e-08,1.0736e-05,14,16,15.2

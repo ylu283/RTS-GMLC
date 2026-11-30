@@ -1,0 +1,2250 @@
+{
+  "1": {
+    "round": 1,
+    "proposed_at": "2026-11-30T19:03:00+00:00",
+    "wave": "methods_E_BS_committed_q4_s2_r1",
+    "acq": "qnehvi",
+    "acq_seed": 20261207,
+    "guardrail_mode": "monitor",
+    "settings": {
+      "mc_samples": 128,
+      "num_restarts": 20,
+      "raw_samples": 512,
+      "alpha": 0.0,
+      "prune_baseline": true,
+      "sequential": true,
+      "fast_mode": false,
+      "constraint": "none",
+      "guardrail_mode": "monitor",
+      "seed": 20261207,
+      "dtype": "float64",
+      "bound_snaps": {
+        "to_0": 0,
+        "to_1": 0,
+        "tol": 1e-12,
+        "note": "bound cleanup after x * sx + mx; not lattice snapping"
+      }
+    },
+    "botorch": "0.16.1",
+    "bo_gp_sha": "60e6328236e745b3d34dc8cd704bb72888ae5d15",
+    "n_train": 52,
+    "loo_rms_z": {
+      "V1": 0.4268,
+      "E1": 0.8267
+    },
+    "noise_raw": {
+      "V1": 14949.051609849952,
+      "E1": 174965.13916944584
+    },
+    "fit_info": {
+      "V1": {
+        "fit_definition": "house"
+      },
+      "E1": {
+        "fit_definition": "v2",
+        "converged": true,
+        "mode_gap_nats": 53.68406410300448,
+        "gap_second_nats": 2.884701544303425e-07,
+        "n_within_tol": 13,
+        "n_failed": 0,
+        "map_total": -19.200766147217088,
+        "noise_sd_raw": 174965.1391694458,
+        "noise_over_sigma_c": 0.5600269029701294
+      }
+    },
+    "qnehvi_seconds": 6.5,
+    "designs_u": [
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.8245437428713145
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.6029000834740152,
+        1.0,
+        1.0,
+        1.0
+      ]
+    ],
+    "designs_mw": [
+      [
+        0.0,
+        0.0,
+        0.0,
+        185.3999876467921,
+        0.0,
+        746.3999877635443
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        185.3999876467921,
+        578.9999877407346,
+        615.4394395896562
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        185.3999876467921,
+        578.9999877407346,
+        0.0
+      ],
+      [
+        0.0,
+        250.5999989428539,
+        161.57722188336373,
+        185.3999876467921,
+        578.9999877407346,
+        746.3999877635443
+      ]
+    ],
+    "predictions": "waves/methods_E_BS_committed_q4_s2_r1/predictions.csv",
+    "r1_shared_designs_with_seed": {
+      "0": 0,
+      "1": 2
+    },
+    "decision": "graded (record_only)",
+    "graded_at": "2026-11-30T19:03:01+00:00",
+    "n_hv": 52,
+    "cumulative_hv": 132853278974353.83,
+    "gain": 32330003574134.094,
+    "gain_tau_joint": null,
+    "would_stop_joint": false,
+    "gain_tau_marginal": null,
+    "would_stop_marginal": false,
+    "joint_vs_marginal": {
+      "ratio_joint_over_marginal": null,
+      "agree": true,
+      "fires": {
+        "joint": false,
+        "marginal": false
+      }
+    },
+    "first_fire_round": {
+      "tau_joint": null,
+      "tau_marginal": null
+    },
+    "n_outside_ref": 0,
+    "violations": [],
+    "suspects": [],
+    "r2_flag": false,
+    "r2_max_mwh": 194.78626280162212,
+    "calibration": {
+      "V1": {
+        "mean_z": 0.065,
+        "rms_z": 0.185,
+        "cov95": 4,
+        "n_abs_z_gt3": 0,
+        "transform": "std"
+      },
+      "E1": {
+        "mean_z": 0.159,
+        "rms_z": 0.242,
+        "cov95": 4,
+        "n_abs_z_gt3": 0,
+        "transform": "std"
+      }
+    },
+    "C2_review": true,
+    "C3_review": false,
+    "halt": null,
+    "realized": [
+      [
+        2999993.0508583514,
+        8098632097.884343
+      ],
+      [
+        2178193.6471192855,
+        8115273287.519427
+      ],
+      [
+        3440410.8800829737,
+        8085147745.39239
+      ],
+      [
+        1450301.3785676158,
+        8136915024.187747
+      ]
+    ]
+  },
+  "2": {
+    "round": 2,
+    "proposed_at": "2026-11-30T19:03:09+00:00",
+    "wave": "methods_E_BS_committed_q4_s2_r2",
+    "acq": "qnehvi",
+    "acq_seed": 20261208,
+    "guardrail_mode": "monitor",
+    "settings": {
+      "mc_samples": 128,
+      "num_restarts": 20,
+      "raw_samples": 512,
+      "alpha": 0.0,
+      "prune_baseline": true,
+      "sequential": true,
+      "fast_mode": false,
+      "constraint": "none",
+      "guardrail_mode": "monitor",
+      "seed": 20261208,
+      "dtype": "float64",
+      "bound_snaps": {
+        "to_0": 0,
+        "to_1": 0,
+        "tol": 1e-12,
+        "note": "bound cleanup after x * sx + mx; not lattice snapping"
+      }
+    },
+    "botorch": "0.16.1",
+    "bo_gp_sha": "60e6328236e745b3d34dc8cd704bb72888ae5d15",
+    "n_train": 56,
+    "loo_rms_z": {
+      "V1": 0.391,
+      "E1": 0.8041
+    },
+    "noise_raw": {
+      "V1": 14561.707558835857,
+      "E1": 173142.21434802524
+    },
+    "fit_info": {
+      "V1": {
+        "fit_definition": "house"
+      },
+      "E1": {
+        "fit_definition": "v2",
+        "converged": true,
+        "mode_gap_nats": NaN,
+        "gap_second_nats": 6.893056792023344e-09,
+        "n_within_tol": 16,
+        "n_failed": 0,
+        "map_total": -10.745899257377985,
+        "noise_sd_raw": 173142.2143480253,
+        "noise_over_sigma_c": 0.5541921009808095
+      }
+    },
+    "qnehvi_seconds": 5.7,
+    "designs_u": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      [
+        0.2520210501886334,
+        1.0,
+        0.7795616452411829,
+        1.0,
+        1.0,
+        1.0
+      ],
+      [
+        0.0,
+        0.11065001681570075,
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    ],
+    "designs_mw": [
+      [
+        338.599998942999,
+        0.0,
+        0.0,
+        185.3999876467921,
+        578.9999877407346,
+        0.0
+      ],
+      [
+        0.0,
+        250.5999989428539,
+        0.0,
+        185.3999876467921,
+        578.9999877407346,
+        746.3999877635443
+      ],
+      [
+        85.33432732748477,
+        250.5999989428539,
+        208.92252029406706,
+        185.3999876467921,
+        578.9999877407346,
+        746.3999877635443
+      ],
+      [
+        0.0,
+        27.728894097041373,
+        0.0,
+        185.3999876467921,
+        578.9999877407346,
+        746.3999877635443
+      ]
+    ],
+    "predictions": "waves/methods_E_BS_committed_q4_s2_r2/predictions.csv",
+    "decision": "graded (record_only)",
+    "graded_at": "2026-11-30T19:03:10+00:00",
+    "n_hv": 56,
+    "cumulative_hv": 142043407735371.1,
+    "gain": 9190128761017.266,
+    "gain_tau_joint": null,
+    "would_stop_joint": false,
+    "gain_tau_marginal": null,
+    "would_stop_marginal": false,
+    "joint_vs_marginal": {
+      "ratio_joint_over_marginal": null,
+      "agree": true,
+      "fires": {
+        "joint": false,
+        "marginal": false
+      }
+    },
+    "first_fire_round": {
+      "tau_joint": null,
+      "tau_marginal": null
+    },
+    "n_outside_ref": 0,
+    "violations": [],
+    "suspects": [],
+    "r2_flag": false,
+    "r2_max_mwh": 168.50356307051075,
+    "calibration": {
+      "V1": {
+        "mean_z": 0.092,
+        "rms_z": 0.155,
+        "cov95": 4,
+        "n_abs_z_gt3": 0,
+        "transform": "std"
+      },
+      "E1": {
+        "mean_z": 0.069,
+        "rms_z": 0.306,
+        "cov95": 4,
+        "n_abs_z_gt3": 0,
+        "transform": "std"
+      }
+    },
+    "C2_review": true,
+    "C3_review": false,
+    "halt": null,
+    "realized": [
+      [
+        2720738.4819176667,
+        8104352599.78006
+      ],
+      [
+        1710012.3746046347,
+        8125926674.333696
+      ],
+      [
+        1277520.264395881,
+        8150509834.924401
+      ],
+      [
+        1991904.161913525,
+        8118647749.664476
+      ]
+    ]
+  },
+  "3": {
+    "round": 3,
+    "proposed_at": "2026-11-30T19:03:18+00:00",
+    "wave": "methods_E_BS_committed_q4_s2_r3",
+    "acq": "qnehvi",
+    "acq_seed": 20261209,
+    "guardrail_mode": "monitor",
+    "settings": {
+      "mc_samples": 128,
+      "num_restarts": 20,
+      "raw_samples": 512,
+      "alpha": 0.0,
+      "prune_baseline": true,
+      "sequential": true,
+      "fast_mode": false,
+      "constraint": "none",
+      "guardrail_mode": "monitor",
+      "seed": 20261209,
+      "dtype": "float64",
+      "bound_snaps": {
+        "to_0": 0,
+        "to_1": 0,
+        "tol": 1e-12,
+        "note": "bound cleanup after x * sx + mx; not lattice snapping"
+      }
+    },
+    "botorch": "0.16.1",
+    "bo_gp_sha": "60e6328236e745b3d34dc8cd704bb72888ae5d15",
+    "n_train": 60,
+    "loo_rms_z": {
+      "V1": 0.3691,
+      "E1": 0.7985
+    },
+    "noise_raw": {
+      "V1": 14947.69098755756,
+      "E1": 169773.4610635327
+    },
+    "fit_info": {
+      "V1": {
+        "fit_definition": "house"
+      },
+      "E1": {
+        "fit_definition": "v2",
+        "converged": true,
+        "mode_gap_nats": NaN,
+        "gap_second_nats": 3.821869043463266e-08,
+        "n_within_tol": 16,
+        "n_failed": 0,
+        "map_total": -6.549164989781929,
+        "noise_sd_raw": 169773.4610635327,
+        "noise_over_sigma_c": 0.5434094246274489
+      }
+    },
+    "qnehvi_seconds": 5.3,
+    "designs_u": [
+      [
+        0.27208678692524063,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.5845933784740989
+      ],
+      [
+        0.0,
+        1.0,
+        0.2763800697733235,
+        1.0,
+        1.0,
+        1.0
+      ],
+      [
+        0.4438262461373208,
+        1.0,
+        0.762793785458369,
+        1.0,
+        1.0,
+        1.0
+      ]
+    ],
+    "designs_mw": [
+      [
+        92.12858576529047,
+        0.0,
+        0.0,
+        185.3999876467921,
+        578.9999877407346,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        185.3999876467921,
+        578.9999877407346,
+        436.3404905397164
+      ],
+      [
+        0.0,
+        250.5999989428539,
+        74.06985847569305,
+        185.3999876467921,
+        578.9999877407346,
+        746.3999877635443
+      ],
+      [
+        150.27956647297202,
+        250.5999989428539,
+        204.4287338858361,
+        185.3999876467921,
+        578.9999877407346,
+        746.3999877635443
+      ]
+    ],
+    "predictions": "waves/methods_E_BS_committed_q4_s2_r3/predictions.csv",
+    "decision": "graded (record_only)",
+    "graded_at": "2026-11-30T19:03:19+00:00",
+    "n_hv": 60,
+    "cumulative_hv": 145848985372328.22,
+    "gain": 3805577636957.125,
+    "gain_tau_joint": null,
+    "would_stop_joint": false,
+    "gain_tau_marginal": null,
+    "would_stop_marginal": false,
+    "joint_vs_marginal": {
+      "ratio_joint_over_marginal": null,
+      "agree": true,
+      "fires": {
+        "joint": false,
+        "marginal": false
+      }
+    },
+    "first_fire_round": {
+      "tau_joint": null,
+      "tau_marginal": null
+    },
+    "n_outside_ref": 0,
+    "violations": [],
+    "suspects": [],
+    "r2_flag": false,
+    "r2_max_mwh": 150.0279617473864,
+    "calibration": {
+      "V1": {
+        "mean_z": -0.044,
+        "rms_z": 0.185,
+        "cov95": 4,
+        "n_abs_z_gt3": 0,
+        "transform": "std"
+      },
+      "E1": {
+        "mean_z": -0.304,
+        "rms_z": 0.35,
+        "cov95": 4,
+        "n_abs_z_gt3": 0,
+        "transform": "std"
+      }
+    },
+    "C2_review": true,
+    "C3_review": false,
+    "halt": null,
+    "realized": [
+      [
+        3231988.609618942,
+        8091848657.967947
+      ],
+      [
+        2471391.5469703604,
+        8111217276.683711
+      ],
+      [
+        1570061.8156860482,
+        8131201002.212369
+      ],
+      [
+        1195218.0795290885,
+        8156671659.674624
+      ]
+    ]
+  },
+  "4": {
+    "round": 4,
+    "proposed_at": "2026-11-30T19:03:26+00:00",
+    "wave": "methods_E_BS_committed_q4_s2_r4",
+    "acq": "qnehvi",
+    "acq_seed": 20261210,
+    "guardrail_mode": "monitor",
+    "settings": {
+      "mc_samples": 128,
+      "num_restarts": 20,
+      "raw_samples": 512,
+      "alpha": 0.0,
+      "prune_baseline": true,
+      "sequential": true,
+      "fast_mode": false,
+      "constraint": "none",
+      "guardrail_mode": "monitor",
+      "seed": 20261210,
+      "dtype": "float64",
+      "bound_snaps": {
+        "to_0": 0,
+        "to_1": 0,
+        "tol": 1e-12,
+        "note": "bound cleanup after x * sx + mx; not lattice snapping"
+      }
+    },
+    "botorch": "0.16.1",
+    "bo_gp_sha": "60e6328236e745b3d34dc8cd704bb72888ae5d15",
+    "n_train": 64,
+    "loo_rms_z": {
+      "V1": 0.3613,
+      "E1": 0.8027
+    },
+    "noise_raw": {
+      "V1": 15519.114576464932,
+      "E1": 150536.75873719124
+    },
+    "fit_info": {
+      "V1": {
+        "fit_definition": "house"
+      },
+      "E1": {
+        "fit_definition": "v2",
+        "converged": true,
+        "mode_gap_nats": NaN,
+        "gap_second_nats": 4.94856280397471e-08,
+        "n_within_tol": 16,
+        "n_failed": 0,
+        "map_total": 4.824368711170713,
+        "noise_sd_raw": 150536.75873719124,
+        "noise_over_sigma_c": 0.48183675433256196
+      }
+    },
+    "qnehvi_seconds": 5.1,
+    "designs_u": [
+      [
+        0.09072304191295372,
+        1.0,
+        0.7529699998534232,
+        1.0,
+        1.0,
+        1.0
+      ],
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      [
+        0.0,
+        0.4109530531396119,
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      [
+        0.010424702818209675,
+        1.0,
+        0.759478393048598,
+        1.0,
+        1.0,
+        1.0
+      ]
+    ],
+    "designs_mw": [
+      [
+        30.71882189583178,
+        250.5999989428539,
+        201.79595935165685,
+        185.3999876467921,
+        578.9999877407346,
+        746.3999877635443
+      ],
+      [
+        338.599998942999,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        746.3999877635443
+      ],
+      [
+        0.0,
+        102.98483468234932,
+        0.0,
+        185.3999876467921,
+        578.9999877407346,
+        746.3999877635443
+      ],
+      [
+        3.5298043632268743,
+        250.5999989428539,
+        203.54020872269922,
+        185.3999876467921,
+        578.9999877407346,
+        746.3999877635443
+      ]
+    ],
+    "predictions": "waves/methods_E_BS_committed_q4_s2_r4/predictions.csv",
+    "decision": "graded (record_only)",
+    "graded_at": "2026-11-30T19:03:27+00:00",
+    "n_hv": 64,
+    "cumulative_hv": 147014776823907.3,
+    "gain": 1165791451579.0938,
+    "gain_tau_joint": null,
+    "would_stop_joint": false,
+    "gain_tau_marginal": null,
+    "would_stop_marginal": false,
+    "joint_vs_marginal": {
+      "ratio_joint_over_marginal": null,
+      "agree": true,
+      "fires": {
+        "joint": false,
+        "marginal": false
+      }
+    },
+    "first_fire_round": {
+      "tau_joint": null,
+      "tau_marginal": null
+    },
+    "n_outside_ref": 0,
+    "violations": [],
+    "suspects": [],
+    "r2_flag": false,
+    "r2_max_mwh": 154.62622659857303,
+    "calibration": {
+      "V1": {
+        "mean_z": -0.079,
+        "rms_z": 0.16,
+        "cov95": 4,
+        "n_abs_z_gt3": 0,
+        "transform": "std"
+      },
+      "E1": {
+        "mean_z": 1.021,
+        "rms_z": 1.43,
+        "cov95": 3,
+        "n_abs_z_gt3": 0,
+        "transform": "std"
+      }
+    },
+    "C2_review": true,
+    "C3_review": false,
+    "halt": null,
+    "realized": [
+      [
+        1362397.3214611232,
+        8143959576.07912
+      ],
+      [
+        2768179.8311323617,
+        8105744247.686591
+      ],
+      [
+        1861722.9310424232,
+        8122486042.315036
+      ],
+      [
+        1408808.090581421,
+        8140535132.760367
+      ]
+    ]
+  },
+  "5": {
+    "round": 5,
+    "proposed_at": "2026-11-30T19:03:35+00:00",
+    "wave": "methods_E_BS_committed_q4_s2_r5",
+    "acq": "qnehvi",
+    "acq_seed": 20261211,
+    "guardrail_mode": "monitor",
+    "settings": {
+      "mc_samples": 128,
+      "num_restarts": 20,
+      "raw_samples": 512,
+      "alpha": 0.0,
+      "prune_baseline": true,
+      "sequential": true,
+      "fast_mode": false,
+      "constraint": "none",
+      "guardrail_mode": "monitor",
+      "seed": 20261211,
+      "dtype": "float64",
+      "bound_snaps": {
+        "to_0": 2,
+        "to_1": 0,
+        "tol": 1e-12,
+        "note": "bound cleanup after x * sx + mx; not lattice snapping"
+      }
+    },
+    "botorch": "0.16.1",
+    "bo_gp_sha": "60e6328236e745b3d34dc8cd704bb72888ae5d15",
+    "n_train": 68,
+    "loo_rms_z": {
+      "V1": 0.3501,
+      "E1": 0.8263
+    },
+    "noise_raw": {
+      "V1": 15894.402013813346,
+      "E1": 187383.59375689825
+    },
+    "fit_info": {
+      "V1": {
+        "fit_definition": "house"
+      },
+      "E1": {
+        "fit_definition": "v2",
+        "converged": true,
+        "mode_gap_nats": NaN,
+        "gap_second_nats": 1.5248673435053206e-08,
+        "n_within_tol": 16,
+        "n_failed": 0,
+        "map_total": 11.277147513968274,
+        "noise_sd_raw": 187383.59375689825,
+        "noise_over_sigma_c": 0.5997757849205555
+      }
+    },
+    "qnehvi_seconds": 5.2,
+    "designs_u": [
+      [
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.8592779878154342,
+        0.4940180648072494,
+        0.9640300575324561,
+        1.0,
+        1.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      [
+        0.21398731459078502,
+        1.0,
+        0.6697702157020384,
+        1.0,
+        1.0,
+        1.0
+      ]
+    ],
+    "designs_mw": [
+      [
+        0.0,
+        250.5999989428539,
+        0.0,
+        185.3999876467921,
+        578.9999877407346,
+        0.0
+      ],
+      [
+        338.599998942999,
+        215.3350628381654,
+        132.3968409687427,
+        178.73116075765364,
+        578.9999877407346,
+        746.3999877635443
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        185.3999876467921,
+        578.9999877407346,
+        746.3999877635443
+      ],
+      [
+        72.456104494255,
+        250.5999989428539,
+        179.4984172663842,
+        185.3999876467921,
+        578.9999877407346,
+        746.3999877635443
+      ]
+    ],
+    "predictions": "waves/methods_E_BS_committed_q4_s2_r5/predictions.csv",
+    "decision": "graded (record_only)",
+    "graded_at": "2026-11-30T19:03:36+00:00",
+    "n_hv": 68,
+    "cumulative_hv": 147720264631215.78,
+    "gain": 705487807308.4688,
+    "gain_tau_joint": null,
+    "would_stop_joint": false,
+    "gain_tau_marginal": null,
+    "would_stop_marginal": false,
+    "joint_vs_marginal": {
+      "ratio_joint_over_marginal": null,
+      "agree": true,
+      "fires": {
+        "joint": false,
+        "marginal": false
+      }
+    },
+    "first_fire_round": {
+      "tau_joint": null,
+      "tau_marginal": null
+    },
+    "n_outside_ref": 0,
+    "violations": [],
+    "suspects": [],
+    "r2_flag": false,
+    "r2_max_mwh": 173.82208027283437,
+    "calibration": {
+      "V1": {
+        "mean_z": -0.036,
+        "rms_z": 0.138,
+        "cov95": 4,
+        "n_abs_z_gt3": 0,
+        "transform": "std"
+      },
+      "E1": {
+        "mean_z": -0.728,
+        "rms_z": 1.158,
+        "cov95": 4,
+        "n_abs_z_gt3": 0,
+        "transform": "std"
+      }
+    },
+    "C2_review": true,
+    "C3_review": false,
+    "halt": null,
+    "realized": [
+      [
+        2973763.4726366824,
+        8099384902.649275
+      ],
+      [
+        1168848.9778594186,
+        8161611042.592472
+      ],
+      [
+        2037353.6052763301,
+        8116234568.133883
+      ],
+      [
+        1315208.6926389465,
+        8146705917.6984825
+      ]
+    ]
+  },
+  "6": {
+    "round": 6,
+    "proposed_at": "2026-11-30T19:03:45+00:00",
+    "wave": "methods_E_BS_committed_q4_s2_r6",
+    "acq": "qnehvi",
+    "acq_seed": 20261212,
+    "guardrail_mode": "monitor",
+    "settings": {
+      "mc_samples": 128,
+      "num_restarts": 20,
+      "raw_samples": 512,
+      "alpha": 0.0,
+      "prune_baseline": true,
+      "sequential": true,
+      "fast_mode": false,
+      "constraint": "none",
+      "guardrail_mode": "monitor",
+      "seed": 20261212,
+      "dtype": "float64",
+      "bound_snaps": {
+        "to_0": 0,
+        "to_1": 0,
+        "tol": 1e-12,
+        "note": "bound cleanup after x * sx + mx; not lattice snapping"
+      }
+    },
+    "botorch": "0.16.1",
+    "bo_gp_sha": "60e6328236e745b3d34dc8cd704bb72888ae5d15",
+    "n_train": 72,
+    "loo_rms_z": {
+      "V1": 0.3342,
+      "E1": 0.8715
+    },
+    "noise_raw": {
+      "V1": 16061.092745725748,
+      "E1": 210479.80366209382
+    },
+    "fit_info": {
+      "V1": {
+        "fit_definition": "house"
+      },
+      "E1": {
+        "fit_definition": "v2",
+        "converged": true,
+        "mode_gap_nats": NaN,
+        "gap_second_nats": 1.5352956239667037e-08,
+        "n_within_tol": 16,
+        "n_failed": 0,
+        "map_total": 18.78447682428096,
+        "noise_sd_raw": 210479.80366209385,
+        "noise_over_sigma_c": 0.6737019336662678
+      }
+    },
+    "qnehvi_seconds": 6.6,
+    "designs_u": [
+      [
+        0.0,
+        1.0,
+        0.43228120181435764,
+        1.0,
+        1.0,
+        1.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        0.4276108809708666,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.40599965345150685,
+        1.0,
+        0.6614366595686367,
+        1.0,
+        1.0,
+        1.0
+      ]
+    ],
+    "designs_mw": [
+      [
+        0.0,
+        250.5999989428539,
+        115.85136173658528,
+        185.3999876467921,
+        578.9999877407346,
+        746.3999877635443
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        578.9999877407346,
+        746.3999877635443
+      ],
+      [
+        144.7890438447503,
+        0.0,
+        0.0,
+        185.3999876467921,
+        578.9999877407346,
+        0.0
+      ],
+      [
+        137.47148222953817,
+        250.5999989428539,
+        177.26502422937335,
+        185.3999876467921,
+        578.9999877407346,
+        746.3999877635443
+      ]
+    ],
+    "predictions": "waves/methods_E_BS_committed_q4_s2_r6/predictions.csv",
+    "decision": "graded (record_only)",
+    "graded_at": "2026-11-30T19:03:46+00:00",
+    "n_hv": 72,
+    "cumulative_hv": 148681068893032.75,
+    "gain": 960804261816.9688,
+    "gain_tau_joint": null,
+    "would_stop_joint": false,
+    "gain_tau_marginal": null,
+    "would_stop_marginal": false,
+    "joint_vs_marginal": {
+      "ratio_joint_over_marginal": null,
+      "agree": true,
+      "fires": {
+        "joint": false,
+        "marginal": false
+      }
+    },
+    "first_fire_round": {
+      "tau_joint": null,
+      "tau_marginal": null
+    },
+    "n_outside_ref": 0,
+    "violations": [],
+    "suspects": [],
+    "r2_flag": false,
+    "r2_max_mwh": 175.51600963130812,
+    "calibration": {
+      "V1": {
+        "mean_z": 0.03,
+        "rms_z": 0.184,
+        "cov95": 4,
+        "n_abs_z_gt3": 0,
+        "transform": "std"
+      },
+      "E1": {
+        "mean_z": -0.655,
+        "rms_z": 1.485,
+        "cov95": 3,
+        "n_abs_z_gt3": 0,
+        "transform": "std"
+      }
+    },
+    "C2_review": true,
+    "C3_review": false,
+    "halt": null,
+    "realized": [
+      [
+        1514585.9045637401,
+        8133287472.104165
+      ],
+      [
+        2331850.8722723722,
+        8113929934.949197
+      ],
+      [
+        3113634.6769920443,
+        8094929285.8494425
+      ],
+      [
+        1232724.8808445625,
+        8153683230.865497
+      ]
+    ]
+  },
+  "7": {
+    "round": 7,
+    "proposed_at": "2026-11-30T19:03:55+00:00",
+    "wave": "methods_E_BS_committed_q4_s2_r7",
+    "acq": "qnehvi",
+    "acq_seed": 20261213,
+    "guardrail_mode": "monitor",
+    "settings": {
+      "mc_samples": 128,
+      "num_restarts": 20,
+      "raw_samples": 512,
+      "alpha": 0.0,
+      "prune_baseline": true,
+      "sequential": true,
+      "fast_mode": false,
+      "constraint": "none",
+      "guardrail_mode": "monitor",
+      "seed": 20261213,
+      "dtype": "float64",
+      "bound_snaps": {
+        "to_0": 0,
+        "to_1": 0,
+        "tol": 1e-12,
+        "note": "bound cleanup after x * sx + mx; not lattice snapping"
+      }
+    },
+    "botorch": "0.16.1",
+    "bo_gp_sha": "60e6328236e745b3d34dc8cd704bb72888ae5d15",
+    "n_train": 76,
+    "loo_rms_z": {
+      "V1": 0.3254,
+      "E1": 0.8913
+    },
+    "noise_raw": {
+      "V1": 16312.318457199159,
+      "E1": 253861.12871025104
+    },
+    "fit_info": {
+      "V1": {
+        "fit_definition": "house"
+      },
+      "E1": {
+        "fit_definition": "v2",
+        "converged": true,
+        "mode_gap_nats": 145.4361966549908,
+        "gap_second_nats": 2.6024444821359793e-08,
+        "n_within_tol": 15,
+        "n_failed": 0,
+        "map_total": 26.263660030280803,
+        "noise_sd_raw": 253861.12871025104,
+        "noise_over_sigma_c": 0.8125565033753323
+      }
+    },
+    "qnehvi_seconds": 6.1,
+    "designs_u": [
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.3064634185007535,
+        1.0
+      ],
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.42585441438397814,
+        0.0,
+        1.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0,
+        1.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.3409914192708687,
+        1.0,
+        1.0
+      ]
+    ],
+    "designs_mw": [
+      [
+        0.0,
+        0.0,
+        0.0,
+        185.3999876467921,
+        177.44231555491987,
+        746.3999877635443
+      ],
+      [
+        338.599998942999,
+        0.0,
+        0.0,
+        78.95340316612143,
+        0.0,
+        746.3999877635443
+      ],
+      [
+        0.0,
+        0.0,
+        267.9999991911224,
+        185.3999876467921,
+        0.0,
+        746.3999877635443
+      ],
+      [
+        0.0,
+        250.5999989428539,
+        0.0,
+        63.21980492048116,
+        578.9999877407346,
+        746.3999877635443
+      ]
+    ],
+    "predictions": "waves/methods_E_BS_committed_q4_s2_r7/predictions.csv",
+    "decision": "graded (record_only)",
+    "graded_at": "2026-11-30T19:03:56+00:00",
+    "n_hv": 76,
+    "cumulative_hv": 148907833249182.88,
+    "gain": 226764356150.125,
+    "gain_tau_joint": null,
+    "would_stop_joint": false,
+    "gain_tau_marginal": null,
+    "would_stop_marginal": false,
+    "joint_vs_marginal": {
+      "ratio_joint_over_marginal": null,
+      "agree": true,
+      "fires": {
+        "joint": false,
+        "marginal": false
+      }
+    },
+    "first_fire_round": {
+      "tau_joint": null,
+      "tau_marginal": null
+    },
+    "n_outside_ref": 0,
+    "violations": [],
+    "suspects": [],
+    "r2_flag": false,
+    "r2_max_mwh": 189.3167035357051,
+    "calibration": {
+      "V1": {
+        "mean_z": 0.07,
+        "rms_z": 0.149,
+        "cov95": 4,
+        "n_abs_z_gt3": 0,
+        "transform": "std"
+      },
+      "E1": {
+        "mean_z": -0.11,
+        "rms_z": 0.307,
+        "cov95": 4,
+        "n_abs_z_gt3": 0,
+        "transform": "std"
+      }
+    },
+    "C2_review": true,
+    "C3_review": false,
+    "halt": null,
+    "realized": [
+      [
+        2624561.5527892276,
+        8109488557.440609
+      ],
+      [
+        2618337.3358864426,
+        8110843399.610364
+      ],
+      [
+        2589969.117184095,
+        8112429063.053829
+      ],
+      [
+        1831664.9607863182,
+        8123991268.997668
+      ]
+    ]
+  },
+  "8": {
+    "round": 8,
+    "proposed_at": "2026-11-30T19:04:06+00:00",
+    "wave": "methods_E_BS_committed_q4_s2_r8",
+    "acq": "qnehvi",
+    "acq_seed": 20261214,
+    "guardrail_mode": "monitor",
+    "settings": {
+      "mc_samples": 128,
+      "num_restarts": 20,
+      "raw_samples": 512,
+      "alpha": 0.0,
+      "prune_baseline": true,
+      "sequential": true,
+      "fast_mode": false,
+      "constraint": "none",
+      "guardrail_mode": "monitor",
+      "seed": 20261214,
+      "dtype": "float64",
+      "bound_snaps": {
+        "to_0": 2,
+        "to_1": 0,
+        "tol": 1e-12,
+        "note": "bound cleanup after x * sx + mx; not lattice snapping"
+      }
+    },
+    "botorch": "0.16.1",
+    "bo_gp_sha": "60e6328236e745b3d34dc8cd704bb72888ae5d15",
+    "n_train": 80,
+    "loo_rms_z": {
+      "V1": 0.3212,
+      "E1": 0.8753
+    },
+    "noise_raw": {
+      "V1": 15909.871117779176,
+      "E1": 253988.60144517804
+    },
+    "fit_info": {
+      "V1": {
+        "fit_definition": "house"
+      },
+      "E1": {
+        "fit_definition": "v2",
+        "converged": true,
+        "mode_gap_nats": NaN,
+        "gap_second_nats": 3.9674922902577237e-08,
+        "n_within_tol": 16,
+        "n_failed": 0,
+        "map_total": 30.500431517603616,
+        "noise_sd_raw": 253988.60144517798,
+        "noise_over_sigma_c": 0.8129645170018932
+      }
+    },
+    "qnehvi_seconds": 7.4,
+    "designs_u": [
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.08069104539187588,
+        1.0
+      ],
+      [
+        1.0,
+        0.0,
+        0.6526044642734156,
+        1.0,
+        1.0,
+        1.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0
+      ],
+      [
+        0.5710650559328646,
+        1.0,
+        0.7280265312648923,
+        0.9737023033084897,
+        1.0,
+        1.0
+      ]
+    ],
+    "designs_mw": [
+      [
+        0.0,
+        0.0,
+        0.0,
+        185.3999876467921,
+        46.72011429268319,
+        746.3999877635443
+      ],
+      [
+        338.599998942999,
+        0.0,
+        174.89799589739826,
+        185.3999876467921,
+        578.9999877407346,
+        746.3999877635443
+      ],
+      [
+        0.0,
+        250.5999989428539,
+        0.0,
+        185.3999876467921,
+        0.0,
+        746.3999877635443
+      ],
+      [
+        193.3626273352516,
+        250.5999989428539,
+        195.11110979010678,
+        180.524395005047,
+        578.9999877407346,
+        746.3999877635443
+      ]
+    ],
+    "predictions": "waves/methods_E_BS_committed_q4_s2_r8/predictions.csv",
+    "decision": "graded (record_only)",
+    "graded_at": "2026-11-30T19:04:07+00:00",
+    "n_hv": 80,
+    "cumulative_hv": 149219314439584.94,
+    "gain": 311481190402.0625,
+    "gain_tau_joint": null,
+    "would_stop_joint": false,
+    "gain_tau_marginal": null,
+    "would_stop_marginal": false,
+    "joint_vs_marginal": {
+      "ratio_joint_over_marginal": null,
+      "agree": true,
+      "fires": {
+        "joint": false,
+        "marginal": false
+      }
+    },
+    "first_fire_round": {
+      "tau_joint": null,
+      "tau_marginal": null
+    },
+    "n_outside_ref": 0,
+    "violations": [],
+    "suspects": [],
+    "r2_flag": false,
+    "r2_max_mwh": 172.51156934348757,
+    "calibration": {
+      "V1": {
+        "mean_z": -0.102,
+        "rms_z": 0.118,
+        "cov95": 4,
+        "n_abs_z_gt3": 0,
+        "transform": "std"
+      },
+      "E1": {
+        "mean_z": 0.009,
+        "rms_z": 0.625,
+        "cov95": 4,
+        "n_abs_z_gt3": 0,
+        "transform": "std"
+      }
+    },
+    "C2_review": true,
+    "C3_review": false,
+    "halt": null,
+    "realized": [
+      [
+        2896916.854973592,
+        8101869423.346631
+      ],
+      [
+        1363499.4449370985,
+        8149085445.81126
+      ],
+      [
+        2589365.588044596,
+        8109610055.7595825
+      ],
+      [
+        1160390.0608359647,
+        8160218121.190623
+      ]
+    ]
+  },
+  "9": {
+    "round": 9,
+    "proposed_at": "2026-11-30T19:04:17+00:00",
+    "wave": "methods_E_BS_committed_q4_s2_r9",
+    "acq": "qnehvi",
+    "acq_seed": 20261215,
+    "guardrail_mode": "monitor",
+    "settings": {
+      "mc_samples": 128,
+      "num_restarts": 20,
+      "raw_samples": 512,
+      "alpha": 0.0,
+      "prune_baseline": true,
+      "sequential": true,
+      "fast_mode": false,
+      "constraint": "none",
+      "guardrail_mode": "monitor",
+      "seed": 20261215,
+      "dtype": "float64",
+      "bound_snaps": {
+        "to_0": 0,
+        "to_1": 0,
+        "tol": 1e-12,
+        "note": "bound cleanup after x * sx + mx; not lattice snapping"
+      }
+    },
+    "botorch": "0.16.1",
+    "bo_gp_sha": "60e6328236e745b3d34dc8cd704bb72888ae5d15",
+    "n_train": 84,
+    "loo_rms_z": {
+      "V1": 0.311,
+      "E1": 0.8747
+    },
+    "noise_raw": {
+      "V1": 16014.823888670127,
+      "E1": 246783.19350559538
+    },
+    "fit_info": {
+      "V1": {
+        "fit_definition": "house"
+      },
+      "E1": {
+        "fit_definition": "v2",
+        "converged": true,
+        "mode_gap_nats": NaN,
+        "gap_second_nats": 1.3857707870101876e-08,
+        "n_within_tol": 16,
+        "n_failed": 0,
+        "map_total": 39.15881784825803,
+        "noise_sd_raw": 246783.19350559532,
+        "noise_over_sigma_c": 0.7899015096382782
+      }
+    },
+    "qnehvi_seconds": 7.0,
+    "designs_u": [
+      [
+        0.0,
+        1.0,
+        0.5154871860367266,
+        1.0,
+        1.0,
+        1.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.17348584918703538,
+        1.0,
+        0.6620912572892034,
+        1.0,
+        1.0,
+        1.0
+      ],
+      [
+        0.5241195435958457,
+        1.0,
+        0.7180124294537198,
+        1.0,
+        1.0,
+        1.0
+      ]
+    ],
+    "designs_mw": [
+      [
+        0.0,
+        250.5999989428539,
+        138.1505654408767,
+        185.3999876467921,
+        578.9999877407346,
+        746.3999877635443
+      ],
+      [
+        0.0,
+        250.5999989428539,
+        0.0,
+        0.0,
+        578.9999877407346,
+        0.0
+      ],
+      [
+        58.74230835135546,
+        250.5999989428539,
+        177.44045641795572,
+        185.3999876467921,
+        578.9999877407346,
+        746.3999877635443
+      ],
+      [
+        177.46687690755846,
+        250.5999989428539,
+        192.42733051281274,
+        185.3999876467921,
+        578.9999877407346,
+        746.3999877635443
+      ]
+    ],
+    "predictions": "waves/methods_E_BS_committed_q4_s2_r9/predictions.csv",
+    "decision": "graded (record_only)",
+    "graded_at": "2026-11-30T19:04:18+00:00",
+    "n_hv": 84,
+    "cumulative_hv": 149307880477808.28,
+    "gain": 88566038223.34375,
+    "gain_tau_joint": null,
+    "would_stop_joint": false,
+    "gain_tau_marginal": null,
+    "would_stop_marginal": false,
+    "joint_vs_marginal": {
+      "ratio_joint_over_marginal": null,
+      "agree": true,
+      "fires": {
+        "joint": false,
+        "marginal": false
+      }
+    },
+    "first_fire_round": {
+      "tau_joint": null,
+      "tau_marginal": null
+    },
+    "n_outside_ref": 0,
+    "violations": [],
+    "suspects": [],
+    "r2_flag": false,
+    "r2_max_mwh": 189.22610409866974,
+    "calibration": {
+      "V1": {
+        "mean_z": -0.054,
+        "rms_z": 0.1,
+        "cov95": 4,
+        "n_abs_z_gt3": 0,
+        "transform": "std"
+      },
+      "E1": {
+        "mean_z": 1.094,
+        "rms_z": 1.73,
+        "cov95": 3,
+        "n_abs_z_gt3": 1,
+        "transform": "std"
+      }
+    },
+    "C2_review": true,
+    "C3_review": false,
+    "halt": null,
+    "realized": [
+      [
+        1481242.0625211564,
+        8136287148.050382
+      ],
+      [
+        3350451.1514973207,
+        8092804834.741342
+      ],
+      [
+        1336643.8548327086,
+        8145324389.14188
+      ],
+      [
+        1176863.1828925542,
+        8158471933.972426
+      ]
+    ]
+  },
+  "10": {
+    "round": 10,
+    "proposed_at": "2026-11-30T19:04:30+00:00",
+    "wave": "methods_E_BS_committed_q4_s2_r10",
+    "acq": "qnehvi",
+    "acq_seed": 20261216,
+    "guardrail_mode": "monitor",
+    "settings": {
+      "mc_samples": 128,
+      "num_restarts": 20,
+      "raw_samples": 512,
+      "alpha": 0.0,
+      "prune_baseline": true,
+      "sequential": true,
+      "fast_mode": false,
+      "constraint": "none",
+      "guardrail_mode": "monitor",
+      "seed": 20261216,
+      "dtype": "float64",
+      "bound_snaps": {
+        "to_0": 3,
+        "to_1": 0,
+        "tol": 1e-12,
+        "note": "bound cleanup after x * sx + mx; not lattice snapping"
+      }
+    },
+    "botorch": "0.16.1",
+    "bo_gp_sha": "60e6328236e745b3d34dc8cd704bb72888ae5d15",
+    "n_train": 88,
+    "loo_rms_z": {
+      "V1": 0.2932,
+      "E1": 0.8792
+    },
+    "noise_raw": {
+      "V1": 16484.667114350996,
+      "E1": 309555.14356598887
+    },
+    "fit_info": {
+      "V1": {
+        "fit_definition": "house"
+      },
+      "E1": {
+        "fit_definition": "v2",
+        "converged": true,
+        "mode_gap_nats": NaN,
+        "gap_second_nats": 2.8374380178775027e-08,
+        "n_within_tol": 16,
+        "n_failed": 0,
+        "map_total": 46.69783090709242,
+        "noise_sd_raw": 309555.1435659888,
+        "noise_over_sigma_c": 0.9908214240429
+      }
+    },
+    "qnehvi_seconds": 8.4,
+    "designs_u": [
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.6960803780258112,
+        0.0,
+        1.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.35272238718452575,
+        1.0,
+        1.0,
+        1.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.134617909194661,
+        1.0,
+        1.0,
+        1.0
+      ],
+      [
+        0.33658729238351826,
+        1.0,
+        0.6971267312386158,
+        1.0,
+        1.0,
+        1.0
+      ]
+    ],
+    "designs_mw": [
+      [
+        0.0,
+        250.5999989428539,
+        0.0,
+        129.05329348715978,
+        0.0,
+        746.3999877635443
+      ],
+      [
+        0.0,
+        250.5999989428539,
+        94.52959948014367,
+        185.3999876467921,
+        578.9999877407346,
+        746.3999877635443
+      ],
+      [
+        0.0,
+        250.5999989428539,
+        36.07759955527973,
+        185.3999876467921,
+        578.9999877407346,
+        746.3999877635443
+      ],
+      [
+        113.96845684528617,
+        250.5999989428539,
+        186.82996340805883,
+        185.3999876467921,
+        578.9999877407346,
+        746.3999877635443
+      ]
+    ],
+    "predictions": "waves/methods_E_BS_committed_q4_s2_r10/predictions.csv",
+    "decision": "graded (record_only)",
+    "graded_at": "2026-11-30T19:04:30+00:00",
+    "n_hv": 88,
+    "cumulative_hv": 149717176884061.7,
+    "gain": 409296406253.40625,
+    "gain_tau_joint": null,
+    "would_stop_joint": false,
+    "gain_tau_marginal": null,
+    "would_stop_marginal": false,
+    "joint_vs_marginal": {
+      "ratio_joint_over_marginal": null,
+      "agree": true,
+      "fires": {
+        "joint": false,
+        "marginal": false
+      }
+    },
+    "first_fire_round": {
+      "tau_joint": null,
+      "tau_marginal": null
+    },
+    "n_outside_ref": 0,
+    "violations": [],
+    "suspects": [],
+    "r2_flag": false,
+    "r2_max_mwh": 160.6731273932307,
+    "calibration": {
+      "V1": {
+        "mean_z": -0.161,
+        "rms_z": 0.217,
+        "cov95": 4,
+        "n_abs_z_gt3": 0,
+        "transform": "std"
+      },
+      "E1": {
+        "mean_z": -0.932,
+        "rms_z": 1.467,
+        "cov95": 3,
+        "n_abs_z_gt3": 0,
+        "transform": "std"
+      }
+    },
+    "C2_review": true,
+    "C3_review": false,
+    "halt": null,
+    "realized": [
+      [
+        2660838.477738821,
+        8108651055.912594
+      ],
+      [
+        1538345.3621754686,
+        8132382995.27031
+      ],
+      [
+        1635423.834138131,
+        8127330427.5093355
+      ],
+      [
+        1253932.326165214,
+        8151913565.984271
+      ]
+    ]
+  },
+  "11": {
+    "round": 11,
+    "proposed_at": "2026-11-30T19:04:42+00:00",
+    "wave": "methods_E_BS_committed_q4_s2_r11",
+    "acq": "qnehvi",
+    "acq_seed": 20261217,
+    "guardrail_mode": "monitor",
+    "settings": {
+      "mc_samples": 128,
+      "num_restarts": 20,
+      "raw_samples": 512,
+      "alpha": 0.0,
+      "prune_baseline": true,
+      "sequential": true,
+      "fast_mode": false,
+      "constraint": "none",
+      "guardrail_mode": "monitor",
+      "seed": 20261217,
+      "dtype": "float64",
+      "bound_snaps": {
+        "to_0": 0,
+        "to_1": 0,
+        "tol": 1e-12,
+        "note": "bound cleanup after x * sx + mx; not lattice snapping"
+      }
+    },
+    "botorch": "0.16.1",
+    "bo_gp_sha": "60e6328236e745b3d34dc8cd704bb72888ae5d15",
+    "n_train": 92,
+    "loo_rms_z": {
+      "V1": 0.2934,
+      "E1": 0.8986
+    },
+    "noise_raw": {
+      "V1": 16544.080331611618,
+      "E1": 344237.50464984623
+    },
+    "fit_info": {
+      "V1": {
+        "fit_definition": "house"
+      },
+      "E1": {
+        "fit_definition": "v2",
+        "converged": true,
+        "mode_gap_nats": NaN,
+        "gap_second_nats": 2.422751776975929e-09,
+        "n_within_tol": 16,
+        "n_failed": 0,
+        "map_total": 53.00380171569985,
+        "noise_sd_raw": 344237.50464984623,
+        "noise_over_sigma_c": 1.1018324251925293
+      }
+    },
+    "qnehvi_seconds": 8.4,
+    "designs_u": [
+      [
+        0.43228317444722514,
+        1.0,
+        0.6987491914198538,
+        1.0,
+        1.0,
+        1.0
+      ],
+      [
+        0.6322185314238336,
+        1.0,
+        0.7445688940085482,
+        0.9745624679120117,
+        1.0,
+        1.0
+      ],
+      [
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      [
+        0.018589835498241725,
+        1.0,
+        0.6495505285925964,
+        1.0,
+        1.0,
+        1.0
+      ]
+    ],
+    "designs_mw": [
+      [
+        146.37108241090667,
+        250.5999989428539,
+        187.26478273531825,
+        185.3999876467921,
+        578.9999877407346,
+        746.3999877635443
+      ],
+      [
+        214.0691940718544,
+        250.5999989428539,
+        199.5444629920258,
+        180.6838695119142,
+        578.9999877407346,
+        746.3999877635443
+      ],
+      [
+        338.599998942999,
+        0.0,
+        0.0,
+        185.3999876467921,
+        578.9999877407346,
+        746.3999877635443
+      ],
+      [
+        6.294518280055173,
+        250.5999989428539,
+        174.07954113740897,
+        185.3999876467921,
+        578.9999877407346,
+        746.3999877635443
+      ]
+    ],
+    "predictions": "waves/methods_E_BS_committed_q4_s2_r11/predictions.csv",
+    "decision": "graded (record_only)",
+    "graded_at": "2026-11-30T19:04:43+00:00",
+    "n_hv": 92,
+    "cumulative_hv": 149858007512748.3,
+    "gain": 140830628686.625,
+    "gain_tau_joint": null,
+    "would_stop_joint": false,
+    "gain_tau_marginal": null,
+    "would_stop_marginal": false,
+    "joint_vs_marginal": {
+      "ratio_joint_over_marginal": null,
+      "agree": true,
+      "fires": {
+        "joint": false,
+        "marginal": false
+      }
+    },
+    "first_fire_round": {
+      "tau_joint": null,
+      "tau_marginal": null
+    },
+    "n_outside_ref": 0,
+    "violations": [],
+    "suspects": [],
+    "r2_flag": false,
+    "r2_max_mwh": 178.03036365033313,
+    "calibration": {
+      "V1": {
+        "mean_z": 0.114,
+        "rms_z": 0.408,
+        "cov95": 4,
+        "n_abs_z_gt3": 0,
+        "transform": "std"
+      },
+      "E1": {
+        "mean_z": -0.918,
+        "rms_z": 1.211,
+        "cov95": 4,
+        "n_abs_z_gt3": 0,
+        "transform": "std"
+      }
+    },
+    "C2_review": true,
+    "C3_review": false,
+    "halt": null,
+    "realized": [
+      [
+        1215821.7801442205,
+        8154505582.404242
+      ],
+      [
+        1139956.7108998185,
+        8161654436.121816
+      ],
+      [
+        1643990.198269045,
+        8134020389.508055
+      ],
+      [
+        1422383.5750293722,
+        8138319537.818091
+      ]
+    ]
+  },
+  "12": {
+    "round": 12,
+    "proposed_at": "2026-11-30T19:04:56+00:00",
+    "wave": "methods_E_BS_committed_q4_s2_r12",
+    "acq": "qnehvi",
+    "acq_seed": 20261218,
+    "guardrail_mode": "monitor",
+    "settings": {
+      "mc_samples": 128,
+      "num_restarts": 20,
+      "raw_samples": 512,
+      "alpha": 0.0,
+      "prune_baseline": true,
+      "sequential": true,
+      "fast_mode": false,
+      "constraint": "none",
+      "guardrail_mode": "monitor",
+      "seed": 20261218,
+      "dtype": "float64",
+      "bound_snaps": {
+        "to_0": 2,
+        "to_1": 0,
+        "tol": 1e-12,
+        "note": "bound cleanup after x * sx + mx; not lattice snapping"
+      }
+    },
+    "botorch": "0.16.1",
+    "bo_gp_sha": "60e6328236e745b3d34dc8cd704bb72888ae5d15",
+    "n_train": 96,
+    "loo_rms_z": {
+      "V1": 0.298,
+      "E1": 0.8962
+    },
+    "noise_raw": {
+      "V1": 16843.700105705087,
+      "E1": 362225.29390421713
+    },
+    "fit_info": {
+      "V1": {
+        "fit_definition": "house"
+      },
+      "E1": {
+        "fit_definition": "v2",
+        "converged": true,
+        "mode_gap_nats": NaN,
+        "gap_second_nats": 3.3536501575781585e-08,
+        "n_within_tol": 16,
+        "n_failed": 0,
+        "map_total": 60.799225702376205,
+        "noise_sd_raw": 362225.29390421713,
+        "noise_over_sigma_c": 1.1594075853371388
+      }
+    },
+    "qnehvi_seconds": 9.3,
+    "designs_u": [
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      [
+        0.6655975242725855,
+        1.0,
+        0.7483510748605805,
+        0.9423389950540748,
+        1.0,
+        1.0
+      ],
+      [
+        1.0,
+        1.0,
+        0.4984376937944406,
+        0.5050237499492216,
+        1.0,
+        1.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.1834391125136413,
+        1.0,
+        0.0
+      ]
+    ],
+    "designs_mw": [
+      [
+        0.0,
+        0.0,
+        267.9999991911224,
+        0.0,
+        0.0,
+        746.3999877635443
+      ],
+      [
+        225.37132101516016,
+        250.5999989428539,
+        200.55808745731116,
+        174.70963804211596,
+        578.9999877407346,
+        746.3999877635443
+      ],
+      [
+        338.599998942999,
+        250.5999989428539,
+        133.581301533735,
+        93.63139700192231,
+        578.9999877407346,
+        746.3999877635443
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        34.009609193967606,
+        578.9999877407346,
+        0.0
+      ]
+    ],
+    "predictions": "waves/methods_E_BS_committed_q4_s2_r12/predictions.csv",
+    "decision": "graded (record_only)",
+    "graded_at": "2026-11-30T19:04:57+00:00",
+    "n_hv": 96,
+    "cumulative_hv": 150155814040863.88,
+    "gain": 297806528115.5625,
+    "gain_tau_joint": null,
+    "would_stop_joint": false,
+    "gain_tau_marginal": null,
+    "would_stop_marginal": false,
+    "joint_vs_marginal": {
+      "ratio_joint_over_marginal": null,
+      "agree": true,
+      "fires": {
+        "joint": false,
+        "marginal": false
+      }
+    },
+    "first_fire_round": {
+      "tau_joint": null,
+      "tau_marginal": null
+    },
+    "n_outside_ref": 0,
+    "violations": [],
+    "suspects": [],
+    "r2_flag": false,
+    "r2_max_mwh": 160.23756020463287,
+    "calibration": {
+      "V1": {
+        "mean_z": 0.053,
+        "rms_z": 0.17,
+        "cov95": 4,
+        "n_abs_z_gt3": 0,
+        "transform": "std"
+      },
+      "E1": {
+        "mean_z": 0.014,
+        "rms_z": 0.28,
+        "cov95": 4,
+        "n_abs_z_gt3": 0,
+        "transform": "std"
+      }
+    },
+    "C2_review": true,
+    "C3_review": false,
+    "halt": null,
+    "realized": [
+      [
+        2967183.673407089,
+        8106020208.202564
+      ],
+      [
+        1132406.3225085307,
+        8162884629.000191
+      ],
+      [
+        1172869.7606473179,
+        8160951872.38638
+      ],
+      [
+        3815233.3327738764,
+        8083351585.4894905
+      ]
+    ]
+  }
+}

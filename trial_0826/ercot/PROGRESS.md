@@ -1,5 +1,35 @@
 # ERCOT PROGRESS (prompts 26 → 36, 52, 53–55, 57, 58)
 
+## Prompt 70 — EMULATOR batch-size study: how many PCM runs per BO round (v1.1, 2026-11-30; executor; no PCM, no CRC)
+
+EMULATOR — a finding for prompt 72's first real round, not a decision row. Branch `ercot/70-batch-size` (worktree `RTS-GMLC-e70`)
+on tx123 c1b1dd3. Report `analysis/batch_size_E/BATCH_SIZE_E.md`; code `batch_size_E.py` / `report_batch_size_E.py` /
+`test_batch_size_E.py` (11/11); lane root `analysis/batch_size_E/emu_root/` (nothing written under `analysis/emulator_E/` or
+`analysis/methods_E/` — write guard + mtime snapshot asserted; `arms_E.json` copied per q, never edited).
+
+- [x] Grid: q ∈ {4, 8, 12, 16} × 5 seeds × 48 new designs (12 / 6 / 4 / 3 rounds) on two truths (committed = 66's sanity truth;
+  mmB = v2-both truth with the house/v2 BO GP = the recommendation truth). 40/40 lanes reached 48; 0 lanes stopped on the
+  duplicate / re-proposal assert. Control: q = 8 at cap 6 reproduces 66's five s0 lanes bit for bit on r1–r4 (true-f HV, observed
+  HV, every design; CSV fraction to 5e-11); the mmB q = 8 seed-0 lane also equals 66's mmB lane.
+- [x] **Recommendation q = 16** (mmB): one round of 16 reaches HV fraction 0.974 vs 0.976 for two rounds of 8 at equal n
+  (Δ = −0.002 [−0.014, +0.009], 2/5 seeds positive), 16/16 unique designs; at 128 slots (two tracks) it lands ≈ 08:30 if all
+  tasks are fast (P = 0.005) and ≈ 14:48 otherwise. Fallback: < 128 free slots (`qquota -u ylu28`) → q = 12 (96 slots, 0.960)
+  or q = 8 (64 slots, 0.939); a slow queue changes nothing (any slow task → 14:48 at every q).
+- [x] HV at equal n is null across q (budget 48: 0.996 / 0.998 / 0.997 / 0.998 on mmB; largest paired Δ −0.0034 on committed
+  q = 16, inside −0.005): the refit-frequency confound costs ≤ 0.003. Per-run gain at round 1 falls with q (ΔHV₁/q ×1e-3:
+  51.8 / 34.2 / 24.5 / 19.3) while round-1 HV rises (0.872 / 0.939 / 0.960 / 0.974, 5/5 seeds above q = 8 at 12 and 16).
+- [x] Diversity: unique/q = 1 in all 250 rounds; min pairwise distance median 0.16 u at q = 16 (min 0.05), no collapse; min
+  distance to the evaluated set ≥ 0.022 u. Calibration: V1 no power at any q (house bands); E1 cov95/q 0.95 at q = 16 inside the
+  Binomial band 15/15 (mmB); q-scaled C2 0 / 250 rounds, C3 1 / 250 (committed q16 s2 r2, REVIEW). The ledger's q = 8 constants
+  do not transfer (cov95 ≤ 4 fires on 120/120 rounds at q = 4); read a q = 16 round with C2 cov95 ≤ 10 / C3 n3 ≥ 4.
+- [x] mmB V1 misfit: posterior-mean-optimum regret 1.31 B → 0.62 B after one round of 16 (0.86 B after one round of 8).
+  τ_res report-only: two-strike would first fire at n new 28–44 (q = 4), once at q = 8 (n = 48), never at q ≥ 12 within 48.
+- [x] Queue (arithmetic; assumptions flagged for Kay: 1-h start lag, per-user slot cap unknown — ~130 observed): P(all fast)
+  0.26 / 0.068 / 0.018 / 0.005; core-h per round 84 / 168 / 252 / 336 fast, 178 / 357 / 535 / 714 slow; 128 slots at q = 16 ×
+  two tracks sits at the observed ceiling — the slot cap, not wall time, is the risk of q = 16.
+- [x] Deviations from §9.13: lane root is `emu_root/` (§9.1) and the wave prefix is `methods_E_BS_` (§9.1) because
+  `wave_writer_E` asserts the `methods_E_` prefix. P(all fast) uses the exact 15/21 share (prompt's 0.71^q rounded).
+  Plug-in-spread baseline at n = 32 (0.948) differs from 66's 32-design spread (0.966) by construction (48 quantiles, prefix-spanning order).
 ## Prompt 69 — track B objective vector by the RTS-GMLC criteria (v1.1, 2026-11-30; executor; zero simulation; PROVISIONAL)
 
 Track B re-selects the ERCOT objective vector with the RTS method (clusters at 0.96, Kendall τ, drop-one front
