@@ -541,10 +541,22 @@ def write_round_section(lane: Lane, k: int, updates: dict, led: dict | None = No
 # git / qstat plumbing (flock-serialised; parallel lanes share one clone)
 # --------------------------------------------------------------------------- #
 
+def lock_path(root) -> str:
+    """`<git rev-parse --git-dir>/methods_E.flock` — the SAME file the shell scripts lock (submit_ready_E.sh,
+    acquire_E_job.sh, methods_E_collect.sh; tx123 9dfae7e / b6b34d7). The CRC clone is a git worktree whose `.git` is
+    a pointer file, so `os.path.isdir(.git)` was false there and the Python lock landed in the repo root instead.
+    Outside any git repo (scratch without git): `<repo_root>/methods_E.flock`."""
+    rr = repo_root(root)
+    r = subprocess.run(["git", "-C", rr, "rev-parse", "--git-dir"], capture_output=True, text=True)
+    if r.returncode != 0 or not r.stdout.strip():
+        return os.path.join(rr, LOCK_NAME)
+    gd = r.stdout.strip()
+    return os.path.join(gd if os.path.isabs(gd) else os.path.join(rr, gd), LOCK_NAME)
+
+
 @contextlib.contextmanager
 def repo_lock(root):
-    gitdir = os.path.join(repo_root(root), ".git")
-    path = os.path.join(gitdir if os.path.isdir(gitdir) else repo_root(root), LOCK_NAME)
+    path = lock_path(root)
     with open(path, "w") as fh:
         fcntl.flock(fh, fcntl.LOCK_EX)
         try:

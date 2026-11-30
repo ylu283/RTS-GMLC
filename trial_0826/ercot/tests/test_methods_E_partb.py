@@ -579,3 +579,33 @@ def test_emu_cfg_pins_its_own_settings():
     cfg = em.emu_cfg(next(iter(em.VARIANTS)), next(iter(em.SCEN)))
     assert cfg["q"] == 8 and cfg["hold_after_round"] is None and cfg["arms"]["qnehvi"]["seed_ids"] == [0, 1, 2, 3, 4]
     assert cfg["part"] == "EMULATOR"
+
+
+# --------------------------------------------------------------------------- #
+# tx123 9dfae7e / b6b34d7: the Python repo lock is the same file the shell scripts flock (git rev-parse --git-dir)
+# --------------------------------------------------------------------------- #
+
+def test_repo_lock_path_matches_shell_git_dir(scratch, tmp_path):
+    root, ae, cfg = scratch()
+    repo = os.path.abspath(os.path.join(root, "..", ".."))
+    shell = subprocess.run(["bash", "-c", f'echo "$(git -C {repo!r} rev-parse --git-dir)/methods_E.flock"'],
+                           capture_output=True, text=True).stdout.strip()
+    want = shell if os.path.isabs(shell) else os.path.join(repo, shell)
+    assert os.path.normpath(ae.lock_path(root)) == os.path.normpath(want) and want.endswith(".git/methods_E.flock")
+    with ae.repo_lock(root):
+        assert os.path.isfile(ae.lock_path(root))
+    # a git WORKTREE (the CRC clone): .git is a pointer file; both sides resolve into <main>/.git/worktrees/<name>/
+    wt = str(tmp_path / "wt")
+    subprocess.run(["git", "-C", repo, "worktree", "add", "-q", "--detach", wt], check=True, capture_output=True)
+    wt_root = os.path.join(wt, "trial_0826", "ercot")
+    assert os.path.isfile(os.path.join(wt, ".git"))
+    shell_wt = subprocess.run(["bash", "-c", f'echo "$(git -C {wt!r} rev-parse --git-dir)/methods_E.flock"'],
+                              capture_output=True, text=True).stdout.strip()
+    got = ae.lock_path(wt_root)
+    assert os.path.normpath(got) == os.path.normpath(shell_wt) and "/.git/worktrees/" in got.replace(os.sep, "/")
+    with ae.repo_lock(wt_root):
+        assert os.path.isfile(got)
+    # no git at all -> <repo_root>/methods_E.flock (scratch without git)
+    bare = str(tmp_path / "nogit" / "trial_0826" / "ercot")
+    os.makedirs(bare)
+    assert ae.lock_path(bare) == os.path.join(str(tmp_path / "nogit"), "methods_E.flock")
