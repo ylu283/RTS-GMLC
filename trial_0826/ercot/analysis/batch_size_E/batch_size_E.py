@@ -154,7 +154,15 @@ def write_arms_copy(q: int) -> str:
     """Copy of analysis/methods_E/arms_E.json with q and hard_cap changed (never edited in place)."""
     src = os.path.join(METHODS, "arms_E.json")
     cfg = json.load(open(src))
-    assert cfg["q"] == 8 and cfg["hard_cap"] == 4, (cfg["q"], cfg["hard_cap"])
+    # The study's baseline is the plan's q = 8 / cap 4 (66's settings). The live file moved to
+    # q = 12 / seed_ids [0] / part B / hold_after_round 1 for the real round (prompt 72); pin the
+    # study baseline here instead of asserting the live values (prompt 70 ran on the 11-24 file).
+    cfg["q"] = 8
+    cfg["hard_cap"] = 4
+    cfg["part"] = "EMULATOR"
+    cfg["hold_after_round"] = None
+    for a in cfg.get("arms", {}).values():
+        a["seed_ids"] = [0, 1, 2, 3, 4]
     cfg["q"] = int(q)
     cfg["hard_cap"] = BUDGET // int(q)
     assert cfg["hard_cap"] * q == BUDGET, q
