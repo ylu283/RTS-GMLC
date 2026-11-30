@@ -90,6 +90,31 @@ def test_vkey_canonical_order():
     assert m.vkey(["R4", "E1"]) == "E1+R4"
 
 
+def test_hypervolume_exact_2d_3d_and_monte_carlo():
+    # 2-D: staircase closed form
+    F = np.array([[1.0, 4.0], [2.0, 2.0], [4.0, 1.0], [3.0, 3.0]])   # (3,3) dominated
+    ref = np.array([5.0, 5.0])
+    exact = (5 - 1) * (5 - 4) + (5 - 2) * (4 - 2) + (5 - 4) * (2 - 1)
+    assert abs(m.hypervolume(F, ref) - exact) < 1e-12
+    # 3-D: one point -> box volume; two non-overlapping-ish points -> inclusion-exclusion
+    assert abs(m.hypervolume(np.array([[1.0, 1.0, 1.0]]), np.array([2.0, 3.0, 4.0])) - 6.0) < 1e-12
+    P = np.array([[0.0, 1.0, 1.0], [1.0, 0.0, 1.0]])
+    r = np.array([2.0, 2.0, 2.0])
+    ie = 2 * 1 * 1 + 1 * 2 * 1 - 1 * 1 * 1
+    assert abs(m.hypervolume(P, r) - ie) < 1e-12
+    # 4-D Monte Carlo cross-check
+    rng = np.random.default_rng(3)
+    Q = rng.random((15, 4))
+    r4 = np.ones(4) * 1.1
+    S = rng.random((200000, 4)) * 1.1
+    dom = np.zeros(len(S), bool)
+    for q in Q:
+        dom |= (S >= q).all(axis=1)
+    mc = dom.mean() * 1.1 ** 4
+    ex = m.hypervolume(Q, r4)
+    assert abs(ex - mc) < 0.01 * 1.1 ** 4, (ex, mc)
+
+
 def test_readable_grade_bars():
     assert m.readable_grade(np.nan, True) == "DEAD"
     assert m.readable_grade(0.49, False) == "UNREADABLE"

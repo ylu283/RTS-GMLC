@@ -93,5 +93,12 @@
   "dropone": "/Users/yilu/Documents/GitHub/RTS-GMLC-e69/trial_0826/ercot/analysis/rts_rule_E/figs/fig_dropone_overlap.png",
   "location": "/Users/yilu/Documents/GitHub/RTS-GMLC-e69/trial_0826/ercot/analysis/rts_rule_E/figs/fig_location_panel.png"
  },
- "random_E_grep": "see PASS block printed by --all"
+ "random_E_grep": "see PASS block printed by --all",
+ "stage2": {
+  "trackB_json": "/Users/yilu/Documents/GitHub/RTS-GMLC-e69/trial_0826/ercot/analysis/rts_rule_E/design_space_E_trackB.json",
+  "methods_E_check": "common_E.DesignSpace loads; objectives_json == E1+R4+N4",
+  "hv_ref": "worst + 10% of range",
+  "trackA_source": "/Users/yilu/Documents/GitHub/RTS-GMLC-e69/trial_0826/ercot/waves/design_space_E_2026-11-24.json",
+  "sha": "0bd2a55"
+ }
 }

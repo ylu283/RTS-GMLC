@@ -130,9 +130,57 @@ cluster, V1 survives by stakeholder meaning and the vector becomes
 
 (Acceptance reviews: to be quoted here by the strategy session.)
 
-## 4. Side by side with track A
+## 4. Side by side with track A (Stage 2, second commit)
 
-(Stage 2 — second commit. Not written until Stage 1 is committed.)
+Track A = `waves/design_space_E_2026-11-24.json`: **V1 · E1, M = 2**
+(rule v2, AMENDMENT 2026-11-24; N1 and N4 co-reported). Track B = **E1 ·
+R4 · N4, M = 3** (PROVISIONAL). The two share E1. Track B drops V1 to
+co-reported and seats R4 and N4. `design_space_E_trackB.json` (under
+`analysis/rts_rule_E/`, never under `waves/`) is the 11-24 json with
+`objectives` and `M` replaced, V1 and N1 in `co_reported`, the same
+top-level keys; `ercot_gp_loader.read_design_space` and
+`methods_E.common_E.DesignSpace` both load it. Numbers:
+`rts_criteria_E_trackAB.csv`.
+
+**Which rule-v2 reasons would the RTS criteria accept or reject** (one
+line each; the rule-v2 statements are quoted from POOL_N0E_STANDINGS_v2
+§3, §4 and the 11-24 json, and are not re-derived here):
+
+| rule-v2 reason (track A) | RTS criteria read |
+|---|---|
+| V1 SEATED: role OUTCOME, IDR/B 80.5, floor pass, RESOLVED | ACCEPT "readable" (Q² 0.993); REJECT the seat: V1 adds 0 flips once N4 is present (R5) and is a function of T alone (R6, Δ_loc +0.002; rule v2's own η²_T 0.978 says the same but does not demote for it) |
+| E1 SEATED: family E MUST, IDR/B 18.0 | ACCEPT: WELL-MODELLED (0.936), SENSITIVE, the one clean trade-off in the pool (E1–N4 r −0.946) |
+| N4 SUPPRESSED: REDUNDANT given V1 (raw ρ 0.966 ≥ 0.90); no ESCAPE (residual Mantel p 0.025 > 0.01); not a BORDERLINE-PAIR | REJECT: the RTS bar is 0.96 on min(r_P, r_S) = 0.957, so the pair is BORDERLINE, not redundant; RTS has no residual Mantel test and no composition-resolvability gate (§5) |
+| N1 role PROXY, REDUNDANT given V1 / E6 / N4, FLAGGED, co-reported | ACCEPT in effect: N1 adds ≤ 1 flip (R5), TILT-ONLY (R6), screening_v3 NOT LOCATIONAL; co-reported in both tracks |
+| R4 role PROXY (E2 start-up cost), NOT SEATABLE (IDR/B 1.24 < 3) | REJECT: RTS has no role table and no IDR/B bar; thermal starts is a PI-named outcome, READABLE (Q² 0.526) and carries 8 front points over E1+N4 (6 above its RMSE) |
+| X1 SUPPRESSED, REDUNDANT given E1 (0.982) | AGREE: X1 is a diagnostic column by R1 and tracks E1 (0.989 / 0.982) |
+| R2 role GUARD, NOT SEATABLE | AGREE by another route: UNREADABLE (Q² 0.064); guardrail stays |
+| one seat per family (family cap), global survivor order | NOT an RTS item; B is one seat per family by outcome (E, R, N; V empty) |
+| trade-off E1\|V1 residual −0.054 ("size-only") | NO residual test in RTS; the raw E1–V1 −0.862 is read as a trade-off and the 9-point front as real |
+| M = 2 as walked | RTS R8 targets 3–5; V1 · E1 leaves 9 of 48 rows non-dominated (0.19) |
+
+**Pareto fraction and hypervolume on the same 48 rows** (reference =
+worst observed + 10 % of the observed range per objective; HV also in
+the unit box with reference 1.1 per axis; HV is comparable only within
+one M):
+
+| vector | M | non-dominated of 48 | Pareto fraction | HV, fraction of the reference box | exact HV time |
+|---|---|---|---|---|---|
+| track A: E1 + V1 | 2 | 9 | 0.19 | 0.700 | 0.5 ms |
+| **track B: E1 + R4 + N4** | 3 | 21 | 0.44 | 0.451 | 4.1 ms |
+| alternative 1: E1 + V1 + R4 | 3 | 16 | 0.33 | 0.550 | 3.3 ms |
+| alternative 2: E1 + N4 | 2 | 13 | 0.27 | 0.549 | 0.7 ms |
+| v1 pre-registered: E1 + V1 + N1 | 3 | 11 | 0.23 | 0.492 | 1.8 ms |
+| v2 pre-read prediction: E1 + V1 + N4 | 3 | 14 | 0.29 | 0.444 | 2.4 ms |
+| all five survivors | 5 | 22 | 0.46 | 0.297 | 125 ms |
+
+HV tractability: exact HV of every vector up to M = 5 runs in under 0.2 s
+on a 22-point front, so the qNEHVI box decomposition is routine at M = 3
+(21 points) and still tractable at M = 5. The cost of M = 3 over M = 2 is
+the Pareto inflation (0.44 against 0.19), not the hypervolume arithmetic.
+Track A's front of 9 is the sharpest; track B's front of 21 is inflated
+by R4's thin surface and by N4's points that sit within one LOO RMSE of
+their dominators (§3).
 
 ## 5. What this method cannot see
 
@@ -156,7 +204,13 @@ not provided: this method does not quote them).
 ## 6. Parameters and SHAs
 
 - Base `ercot/tx123` @ c1b1dd3; branch `ercot/69-rts-criteria`; worktree
-  `RTS-GMLC-e69`. Stage-1 commit SHA: see PROGRESS.md.
+  `RTS-GMLC-e69`. Stage-1 commit 0bd2a55 (§0–§3, §5, §6, csvs, decision
+  json, figures); Stage-2 commit = the commit that adds §4,
+  `rts_criteria_E_trackAB.csv` and `design_space_E_trackB.json` (SHA in
+  PROGRESS.md / `git log`). HV reference = worst observed + 10 % of the
+  observed range per objective (the prompt's "worst + 10 %" read as 10 %
+  of range, not 10 % of the level: 10 % of E1's level would be 16 × its
+  range).
 - Interpreter `/opt/anaconda3/bin/python` 3.13.9; torch 2.10.0; gpytorch
   1.15.1; botorch not installed (not needed); numpy 2.3.5; pandas 2.3.3;
   scipy 1.16.3; matplotlib 3.10.6; seaborn 0.13.2.
@@ -179,9 +233,10 @@ not provided: this method does not quote them).
   `ercot_gp_loader.load` and `land_ercot_n0.load()` not called. `grep -n
   random_E rts_criteria_E.py` returns only the docstring and the grep
   line itself (printed by `--all`).
-- Tests: `test_rts_criteria_E.py` 8/8 (cluster rule, survivor, Fisher
+- Tests: `test_rts_criteria_E.py` 9/9 (cluster rule, survivor, Fisher
   interval, Kendall vs scipy with ties, non-dominated mask and Pareto
-  fraction, drop-one overlap and margins, vector key, readable grades).
+  fraction, drop-one overlap and margins, vector key, readable grades,
+  exact hypervolume vs closed form in 2-D / 3-D and Monte Carlo in 4-D).
 - Figures (`figs/`): `fig_clustermap_n0E.png`, `fig_clustermap_waveD.png`,
   `fig_loocv_parity.png` (Q², RMSE, cov95, range/RMSE per panel),
   `fig_dropone_overlap.png`, `fig_location_panel.png`. Bold labels and

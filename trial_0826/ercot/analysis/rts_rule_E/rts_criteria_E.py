@@ -820,10 +820,150 @@ DECISION = {
 }
 
 
+# --------------------------------------------------------------------------
+# Stage 2 (second commit): hypervolume, track-A comparison, design_space_E_trackB.json
+# --------------------------------------------------------------------------
+TRACK_A_JSON = os.path.join(WAVES, "design_space_E_2026-11-24.json")
+HV_REF_FRACTION = 0.10          # reference = worst observed + 10 % of the observed range, per objective
+
+
+def hypervolume(F, ref):
+    """Exact hypervolume of the non-dominated set of F (minimize) against `ref`
+    (every point must be <= ref). Recursive slicing on the last objective:
+    HV_d = integral over the last coordinate of HV_{d-1} of the points at or
+    beyond it. Points are first mapped to gains g = ref - f >= 0 (maximize)."""
+    F = np.asarray(F, float)
+    ref = np.asarray(ref, float)
+    assert F.ndim == 2 and (F <= ref + 1e-12).all(), "a point lies beyond the reference"
+    G = ref - F
+    G = G[nondominated_mask(-G)]
+
+    def hv(P):
+        if len(P) == 0:
+            return 0.0
+        if P.shape[1] == 1:
+            return float(P[:, 0].max())
+        order = np.argsort(-P[:, -1])
+        P = P[order]
+        total, prev_z = 0.0, None
+        for i in range(len(P)):
+            z = P[i, -1]
+            if i == 0:
+                prev_z = z
+            if i > 0 and z < prev_z:
+                sub = P[:i, :-1]
+                sub = sub[nondominated_mask(-sub)]
+                total += (prev_z - z) * hv(sub)
+                prev_z = z
+        sub = P[:, :-1]
+        sub = sub[nondominated_mask(-sub)]
+        total += prev_z * hv(sub)
+        return float(total)
+
+    return hv(G)
+
+
+def hv_table(O, vectors, labels):
+    import time
+    rows = []
+    for vec, lab in zip(vectors, labels):
+        vec = sorted(vec, key=CANDIDATES.index)
+        F = O[vec].to_numpy(float)
+        lo, hi = F.min(axis=0), F.max(axis=0)
+        ref = hi + HV_REF_FRACTION * (hi - lo)
+        t0 = time.perf_counter()
+        hv_raw = hypervolume(F, ref)
+        dt_ms = 1e3 * (time.perf_counter() - t0)
+        Fn = (F - lo) / (hi - lo)                       # unit box, ref = 1.1 per axis
+        hv_norm = hypervolume(Fn, np.full(len(vec), 1.0 + HV_REF_FRACTION))
+        box = float(np.prod(np.full(len(vec), 1.0 + HV_REF_FRACTION)))
+        nd = nondominated_mask(F)
+        rows.append({"label": lab, "vector": vkey(vec), "M": len(vec), "pareto_count": int(nd.sum()),
+                     "pareto_fraction": float(nd.mean()), "hv_raw": hv_raw,
+                     "hv_normalized": hv_norm, "hv_fraction_of_box": hv_norm / box,
+                     "ref_point": ";".join(f"{v:.6g}" for v in ref), "exact_hv_ms": dt_ms})
+    return pd.DataFrame(rows)
+
+
+def write_trackB_json(dec):
+    from analysis.ercot_gp import ercot_gp_loader as loader
+    import pool_objectives as po
+    with open(TRACK_A_JSON) as f:
+        ds = json.load(f)
+    keys_before = list(ds.keys())
+    status = "PROVISIONAL (prompt 69, RTS criteria)"
+    seat = {"V": "V", "E": "E", "X": "X", "R": "R", "N": "N"}
+    new_obj = {o: {"seat": seat[o[0]], "status": status} for o in dec["objectives"]}
+    co = {}
+    for o in ds["objectives"]:                  # displaced seats -> co_reported
+        if o not in new_obj:
+            co[o] = {"status": f"track-A seat (rule v2) displaced; co-reported under track B ({status})"}
+    for o, v in ds["co_reported"].items():
+        if o not in new_obj:
+            co[o] = dict(v)
+            co[o]["status"] = f"co-reported under track B ({status}); track A: " + str(v.get("status", ""))
+    for o in dec["co_reported"]:
+        if o not in new_obj and o not in co:
+            co[o] = {"status": f"co-reported under track B ({status})"}
+    ds["objectives"] = new_obj
+    ds["M"] = len(new_obj)
+    ds["co_reported"] = co
+    ds["objective_rule"] = "prompt 69 track B (RTS-GMLC criteria); PROVISIONAL; track A = AMENDMENT 2026-11-24"
+    assert list(ds.keys()) == keys_before, "top-level keys changed"
+    assert not (set(new_obj) & set(ds["guardrails"])), "an id is both objective and guardrail"
+    assert not (set(new_obj) & set(co)), "an id is both objective and co_reported"
+    defs = po.load_defs()["candidates"]
+    for o in new_obj:
+        assert o in defs and defs[o]["dir"] == "min", o
+    path = os.path.join(OUT, "design_space_E_trackB.json")
+    with open(path, "w") as f:
+        json.dump(ds, f, indent=2)
+    chk = loader.read_design_space(path)
+    assert list(chk["objectives"]) == dec["objectives"] and chk["M"] == len(dec["objectives"])
+    try:
+        from analysis.methods_E import common_E
+        dsp = common_E.DesignSpace(path)
+        assert dsp.objectives_json == dec["objectives"], dsp.objectives_json
+        methods_ok = "common_E.DesignSpace loads; objectives_json == " + "+".join(dsp.objectives_json)
+    except Exception as e:                     # noqa: BLE001  (report, do not hide)
+        methods_ok = f"common_E check not run: {type(e).__name__}: {e}"
+    print("trackB json:", path, "|", methods_ok)
+    return path, methods_ok
+
+
+def stage2():
+    wide, X, Y = load_n0E()
+    with open(os.path.join(OUT, "rts_criteria_E_decision.json")) as f:
+        dec = json.load(f)
+    O = oriented(Y, CANDIDATES + DIAGNOSTICS)
+    vectors = [["V1", "E1"], dec["objectives"], dec["alternatives"][0]["objectives"],
+               dec["alternatives"][1]["objectives"], ["V1", "E1", "N1"], ["V1", "E1", "N4"],
+               ["E1", "V1", "R4", "N1", "N4"]]
+    labels = ["track A (rule v2, AMENDMENT 2026-11-24)", "track B (RTS criteria, PROVISIONAL)",
+              "track B alternative 1", "track B alternative 2", "v1 pre-registered (co-reported)",
+              "v2 pre-read prediction", "all five RTS survivors"]
+    tab = hv_table(O, vectors, labels)
+    # every track-B seat is a Y column of the pool table (methods_E/common_E reads pool_row ids)
+    for o in dec["objectives"]:
+        assert o in wide.columns and np.isfinite(wide[o].astype(float)).all(), o
+    tab.to_csv(os.path.join(OUT, "rts_criteria_E_trackAB.csv"), index=False, float_format="%.6g")
+    path, methods_ok = write_trackB_json(dec)
+    with open(os.path.join(OUT, "rts_criteria_E_summary.json")) as f:
+        s = json.load(f)
+    s["stage2"] = {"trackB_json": path, "methods_E_check": methods_ok, "hv_ref": f"worst + {HV_REF_FRACTION:.0%} of range",
+                   "trackA_source": TRACK_A_JSON, "sha": git_sha()}
+    with open(os.path.join(OUT, "rts_criteria_E_summary.json"), "w") as f:
+        json.dump(s, f, indent=1, default=float)
+    print(tab.to_string())
+    return tab
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--all", action="store_true", help="run every item R2-R8 and write csvs + figures")
+    ap.add_argument("--all", action="store_true", help="Stage 1: run every item R2-R8 and write csvs + figures")
     ap.add_argument("--decision", action="store_true", help="write rts_criteria_E_decision.json from DECISION")
+    ap.add_argument("--stage2", action="store_true",
+                    help="Stage 2 (after the Stage-1 commit): HV + track-A comparison + design_space_E_trackB.json")
     a = ap.parse_args(argv)
     if a.all:
         run_all()
@@ -833,6 +973,8 @@ def main(argv=None):
         print("PASS block: grep random_E in rts_criteria_E.py ->\n" + grep)
     elif a.decision:
         write_decision()
+    elif a.stage2:
+        stage2()
     else:
         ap.print_help()
 

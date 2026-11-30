@@ -5,7 +5,7 @@
 Track B re-selects the ERCOT objective vector with the RTS method (clusters at 0.96, Kendall τ, drop-one front
 status, LOOCV Q², nested-Q² location, judgment for M); no rule-v2 statistic (no B_j, IDR/B, Mantel, role table,
 family cap). Branch `ercot/69-rts-criteria` (worktree `RTS-GMLC-e69`) on tx123 c1b1dd3. Output
-`analysis/rts_rule_E/` only: `RTS_RULE_SELECTION.md`, `rts_criteria_E.py --all`, `test_rts_criteria_E.py` (8/8),
+`analysis/rts_rule_E/` only: `RTS_RULE_SELECTION.md`, `rts_criteria_E.py --all`, `test_rts_criteria_E.py` (9/9),
 csvs (candidates / pairs / dropone / vectors / matrices), `rts_criteria_E_decision.json`, 5 figures. Python
 `/opt/anaconda3/bin/python`; house GP `ercot_gp_status.fit/loo`, seed 69 (identical to seed 0). Two commits: Stage 1
 (§0–§3, §5, §6, csvs, decision json) before the 11-24 design-space json or any POOL_N0E_STANDINGS is opened; Stage 2
@@ -20,7 +20,12 @@ adds §4 (track-A comparison, HV) and `design_space_E_trackB.json`.
 - [x] **B = (E1, R4, N4), M = 3, PROVISIONAL**; Pareto fraction 0.44 (21/48). Alternatives (V1, E1, R4) 0.33 (if the
   BORDERLINE V1–N4 pair is clustered, V1 survives by meaning — the vector changes) and (E1, N4) 0.27 (if R4 is too
   thin). Resolution caveat: 4 of N4's 5 extra front points over E1+V1+R4 lie within N4's LOO RMSE 54 line-h.
-- [ ] Stage 2: §4 vs track A (V1 · E1), HV with ref = worst + 10 % of range, `design_space_E_trackB.json`.
+- [x] Stage 1 commit 0bd2a55 (before the 11-24 json / POOL_N0E_STANDINGS were opened). Stage 2 (second commit): §4 vs
+  track A V1 · E1 (M = 2, front 9/48, 0.19) — rule-v2 reasons read one line each (V1 seat REJECTED on R5/R6; N4
+  suppression REJECTED: 0.957 < 0.96 bar, no residual test in RTS; R4 "NOT SEATABLE" REJECTED: no IDR/B bar; X1 / R2 /
+  N1 AGREE). HV (ref = worst + 10 % of range, unit box): A 0.70 (M = 2), B 0.45 (M = 3), alt 1 0.55, alt 2 0.55; exact
+  HV ≤ 125 ms up to M = 5. `design_space_E_trackB.json` (E1 / R4 / N4 seats, M = 3, V1 + N1 co-reported) loads via
+  `ercot_gp_loader.read_design_space` and `methods_E.common_E.DesignSpace`. Tests 9/9.
 - [ ] Three acceptance reviews (strategy session) → quoted in §3; Kay / PI ratify in the morning.
 
 ## Prompt 68 — EMULATOR knee point + GP uncertainty figures for the overnight report (v1, 2026-11-30; executor; no PCM, no CRC)
