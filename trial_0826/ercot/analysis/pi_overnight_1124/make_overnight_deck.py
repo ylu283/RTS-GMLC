@@ -1,7 +1,8 @@
-"""Build ercot_overnight.pptx — ERCOT overnight results (65 → 54 → 66) for the 1-on-1 (prompt 67 v1.1).
+"""Build the ERCOT overnight-results deck (65 → 54 → 66) for the 1-on-1 (prompt 67 v1.1; v1.2 adds backups B6, B7).
 
-Run:  /opt/anaconda3/bin/python make_overnight_figs.py && /opt/anaconda3/bin/python make_overnight_deck.py
-Out:  ercot_overnight.pptx, OUTLINE.md, SLIDE_TEXT.md, FIGURES_USED.md, ASSERTIONS.md, external_snippets.json
+Run:  /opt/anaconda3/bin/python make_overnight_figs.py && /opt/anaconda3/bin/python make_overnight_deck.py [--out NAME.pptx]
+Out:  ercot_overnight_v1_2.pptx (default --out; v1.1 = ercot_overnight.pptx is frozen and never rewritten),
+      OUTLINE.md, SLIDE_TEXT.md, FIGURES_USED.md, ASSERTIONS.md, external_snippets.json
 
 Every quoted number is read from its source file at build time by overnight_facts.py (F) and asserted there; this
 script only formats F's values. Slide titles: prompt 67 v1.1, with the review-round titles (coordinator, 2026-11-26)
@@ -11,12 +12,19 @@ Each slide carries a source line (footer + speaker notes). Numbers not in any so
 
 from __future__ import annotations
 
+import argparse
 import re
 import subprocess
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+_ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+_ap.add_argument("--out", default="ercot_overnight_v1_2.pptx",
+                 help="output .pptx name in this folder (default ercot_overnight_v1_2.pptx; ercot_overnight.pptx = frozen v1.1)")
+OUT_NAME = _ap.parse_args().out
+if OUT_NAME == "ercot_overnight.pptx":
+    raise SystemExit("ercot_overnight.pptx is the frozen v1.1 deck; choose another --out name")
 sys.path.insert(0, str(HERE))
 
 from lxml import etree  # noqa: E402
@@ -146,7 +154,7 @@ ed1b = F.ed1b
 P_STR = f"{F.P_CHANCE:.0e}".replace("e-05", "e-5")          # "2e-5"
 assert P_STR == "2e-5"
 SL = {"answer": 2, "math": 3, "rule": 4, "house": 5, "v2": 6, "mach": 7, "emu": 8, "calib": 9, "lanes": 10,
-      "decision": 11}                                      # main-deck slide numbers (used in cross-references)
+      "decision": 11, "knee": 20, "gpu": 21}               # slide numbers used in cross-references (B6 = 20, B7 = 21; asserted)
 
 # =============================================================================
 # 1. Title
@@ -512,16 +520,19 @@ notes(s, SRC_LINES[k] + ". The 'Recommend' lines are Kay's recommendations (no f
          "pi-agenda E-D4 (part) row. 55 B bundle: pi-agenda E-D4 row + ERCOT PROGRESS Prompt 66 'Decisions for Kay' + "
          "admin PROGRESS 11-24 (claims filters); line (5) = the proposal on slide 9. Round wall: EMULATOR_BO.md §8 "
          "runtime note. Next dataset: V1 structure in the GP; a continuous congestion metric; the fit definition "
-         "pre-registered.")
+         "pre-registered. "
+         f"v1.2 backups: B6 (slide {SL['knee']}) shows that the emulator knee is one vertex (140 + 163 + 270 + 274 at pmax) "
+         f"on all seven fronts; B7 (slide {SL['gpu']}) shows where the committed GPs extrapolate (latent sd 0.5–0.7 B inside "
+         "the data hull, 3–7 B at the vertices BO proposes). Both support the 'round 1 tests the vertices' line of slide 2.")
 
 # =============================================================================
 # Backup
 # =============================================================================
 k = nxt()
-section_slide(prs, "BACKUP", "Backup slides B0–B5 and Appendices A–D",
+section_slide(prs, "BACKUP", "Backup slides B0–B7 and Appendices A–D",
               "B0 station map · B1 training-size study under fit v2 · B2 RTS 49 V1 arm · B3 the 55 Part B checklist · "
-              "B4 house-fit emulator block · B5 figures not shown · A process log · B rule-v2 standings · "
-              "C matched-budget baselines · D fit definitions", n=k)
+              "B4 house-fit emulator block · B5 figures not shown · B6 knee point (emulator) · B7 GP uncertainty maps · "
+              "A process log · B rule-v2 standings · C matched-budget baselines · D fit definitions", n=k)
 SRC_LINES[k] = ""
 
 # B0 station map
@@ -664,6 +675,71 @@ notes(s, SRC_LINES[k] + ". Lines: ERCOT_GP_STATUS.md §13.2 (arm switch); plan A
          "EMULATOR_BO.md §1 caution + 'Limits of this test' (front ends, 1.409 TWh); §A.3 (replicate collapse).")
 
 # =============================================================================
+# B6 (v1.2) — knee point on the emulator fronts (prompt 68; EMULATOR, no PCM)
+# =============================================================================
+s, k = slide("Knee point: all seven emulator fronts share one vertex (140 + 163 + 270 + 274 at pmax), already present "
+             "in the r0 plug-in GP",
+             "knee_E_{committed,stability,corners}_committed.csv/.json; KNEE_UNCERTAINTY_E.md §1 (EMULATOR, committed truth)")
+assert k == SL["knee"], k
+figure(s, FIGS / "fig_knee_committed_panels.png", Inches(0.3), Inches(1.08), Inches(12.7), Inches(4.32), k, show_path=False)
+u_str = "(" + ", ".join(str(v) for v in F.KNEE_U) + ")"
+colw, gap = 4.1, 0.15
+cols6 = [
+    f"K1 (max distance to the chord): u = {u_str}, sites 140 + 163 + 270 + 274 at pmax ({F.KNEE_MW:,.0f} MW); "
+    f"f = {F.KNEE_V1_TWH:.3f} TWh, ${F.KNEE_E1_M:,.1f}M. The same design on the five s0 lanes and the r0 plug-in front "
+    f"(max |du| = 0); the best-known front agrees in f to {F.KNEE_DF_BK:.0e} B. The knee comes from the committed GP, not from the search.",
+    f"K2 (closest to utopia) sits {F.K2_STEP_LO}–{F.K2_STEP_HI} front points further toward low E1: site 140 at "
+    f"{F.K2_140_LO:.0f}–{F.K2_140_HI:.2f}, the other five sites unchanged; {F.K2_V1[0]:.2f}–{F.K2_V1[1]:.2f} TWh, "
+    f"${F.K2_E1[0]:,.1f}–{F.K2_E1[1]:,.1f}M. K1 and K2 differ by {F.K12_DV[0]:.1f}–{F.K12_DV[1]:.1f} B in V1 and "
+    f"{F.K12_DE[0]:.1f}–{F.K12_DE[1]:.1f} B in E1.",
+    f"Both single-objective optima lie outside the R box: the E1 optimum (u = 0) has V1 {F.OPT_E1_V1:.2f} TWh > R_V1 "
+    f"{F.R_V1 / 1e6:.2f} TWh; the V1 optimum ({F.OPT_V1_V1:.3f} TWh) has E1 ${F.OPT_V1_E1:,.1f}M > R_E1 ${F.R_E1:,.1f}M. "
+    "This is the emulator's trade-off, not ERCOT's: round 1 tests the vertices.",
+]
+for i, txt in enumerate(cols6):
+    bullets(s, Inches(0.4 + i * (colw + gap)), Inches(5.45), Inches(colw), Inches(1.55), [txt], size=13, space_after=0)
+notes(s, SRC_LINES[k] + f". K1 / K2 rows: knee_E_committed.csv (front, knee; f_V1_TWh, f_E1_musd, u_*, mw_total, order). "
+         "Stability: knee_E_stability_committed.csv (max pairwise |du| = 0 across lanes; plug-in vs lane |du| = 0; best-known "
+         f"vs lane |df| / B ≤ {F.KNEE_DF_BK:.1e}). Optima: knee_E_corners_committed.csv (in_box False for opt_V1 and opt_E1). "
+         f"Front sizes: knee_E_committed.json (best-known {F.KF['best_known']['n_raw']} points, {F.KF['best_known']['n_clipped']} "
+         f"outside R; lanes {F.KNEE_LANE_N[0]}–{F.KNEE_LANE_N[1]} points, none clipped). 'Front points' = positions on the "
+         "clipped, V1-sorted front ('# on front' in KNEE_UNCERTAINTY_E.md §1.2); the md's '2–3 chain steps' reads 2–4 on "
+         "the lanes by that column (lane 4: 4). Figure: analysis/emulator_E/figs/fig_knee_committed.png (c1b1dd3), suptitle "
+         "cropped, no pixel redrawn. EMULATOR: truth = posterior mean of the committed GPs; no PCM ran.")
+
+# =============================================================================
+# B7 (v1.2) — GP uncertainty maps (prompt 68; gp_uncertainty_E_summary.csv / .json)
+# =============================================================================
+s, k = slide("Where the committed GPs extrapolate: 0.5–0.7 B inside the data, 3–7 B where BO proposes",
+             "gp_uncertainty_E_summary.csv, gp_uncertainty_E.json; KNEE_UNCERTAINTY_E.md §2; EMULATOR_BO.md §A.0 (committed GPs)")
+assert k == SL["gpu"], k
+figure(s, FIGS / "fig_gp_uncertainty_committed_ab.png", Inches(0.3), Inches(1.08), Inches(12.7), Inches(4.32), k, show_path=False)
+cols7 = [
+    f"Latent sd / B_j, median: inside the training hull {F.GPU_HULL['V1']:.2f} (V1) / {F.GPU_HULL['E1']:.2f} (E1); "
+    f"lane-front designs {F.GPU_LANE['V1']:.2f} / {F.GPU_LANE['E1']:.2f}; 64 vertices up to {F.GPU_VMAX['V1']:.2f} / "
+    f"{F.GPU_VMAX['E1']:.2f}. The hull holds {F.GPU_NHULL} of {F.gpuj['sites']['sobol']['n']:,} Sobol points; every BO proposal to date was outside it.",
+    f"V1 house noise sd {F.GPU_NOISE['V1']:.2f} B = {F.GPU_NOISE_SIGC['V1']:.1f} σ_c, so the observation sd is above 1 B "
+    f"everywhere in the box ({100 * F.GPU_OBS1['V1']:.0f} % of Sobol). Round 1 cannot resolve a one-bar V1 difference, and "
+    f"C2 / C3 stay blind to a V1 misfit (slide {SL['calib']}). E1 v2: noise sd {F.GPU_NOISE['E1']:.2f} B = {F.GPU_NOISE_SIGC['E1']:.2f} σ_c.",
+    f"E1 at u = 0 (the E1 optimum): latent sd {F.GPU_U0['E1']:.2f} B = ${F.GPU_U0_E1_M:.1f}M, the largest of the 64 vertices. "
+    f"The '${F.E1_EXTRAP_M:.0f}M ({F.E1_EXTRAP_B:.1f} B) below the lowest observed E1' prediction is a {F.E1_EXTRAP_SD:.1f}-sd "
+    "extrapolation by the GP's own band.",
+]
+for i, txt in enumerate(cols7):
+    bullets(s, Inches(0.4 + i * (colw + gap)), Inches(5.45), Inches(colw), Inches(1.55), [txt], size=13, space_after=0)
+notes(s, SRC_LINES[k] + ". Medians and fractions: gp_uncertainty_E_summary.csv (median_latent_sd_over_B_sobol_in_hull, "
+         "_lane_front, max_latent_sd_over_B_vertices, noise_sd_over_B, sigma_c_over_B, frac_sobol_obs_sd_over_B_gt_1, "
+         "latent_sd_over_B_u0; n_sobol_in_hull). Sobol 2^12 seed 6868, hull = LP feasibility over the 48 training designs "
+         f"(gp_uncertainty_E.json). Noise / σ_c: V1 {F.GPU_NOISE_SIGC['V1']:.2f} (= ercot_gp_status.csv 3.97), E1 "
+         f"{F.GPU_NOISE_SIGC['E1']:.2f}. The $38M line: f*(E1) ${F.OPT_E1_E1:,.1f}M (knee_E_corners_committed.csv) vs the lowest "
+         f"observed E1 ${F.E1_YMIN / 1e6:,.2f}M (emulator_E_params_committed.json y_train_min) = ${F.E1_EXTRAP_M:.1f}M = "
+         f"{F.E1_EXTRAP_B:.1f} B; / {F.GPU_U0['E1']:.2f} B = {F.E1_EXTRAP_SD:.1f} sd (EMULATOR_BO.md §A.0 states $38M = 20.5 B). "
+         f"Title: in-hull medians 0.51 / 0.72 → '0.5–0.7 B'; vertex median {F.GPU_VMED['E1']:.2f} (E1) to vertex max "
+         f"{F.GPU_VMAX['V1']:.2f} (V1) → '3–7 B'. Latent sd at the K1 knee: V1 {F.GPU_KNEE['V1']:.2f} B, E1 {F.GPU_KNEE['E1']:.2f} B. "
+         "Figure: panels (a), (b) cropped from analysis/ercot_gp/figs/fig_gp_uncertainty_committed.png (c1b1dd3), no pixel "
+         "redrawn; the full figure also has the (u_270, u_274) slices, the lane-0 chain and the LOO calibration panel.")
+
+# =============================================================================
 # Appendix A — process log
 # =============================================================================
 s, k = slide("Appendix A: process log — step · SHA · author time (git log --format=%ai) · review",
@@ -776,14 +852,14 @@ notes(s, SRC_LINES[k] + ". fit_v2_spec printed verbatim from committed_configs.j
 # write
 # =============================================================================
 scripts_pass(prs)
-out = HERE / "ercot_overnight.pptx"
+out = HERE / OUT_NAME
 prs.save(out)
 F.save_frozen()
 
 copies = MF.copy_figs()
 MF.crops()
 with open(HERE / "FIGURES_USED.md", "w") as fh:
-    fh.write("# Figures used in ercot_overnight.pptx (slide → path, origin)\n\n")
+    fh.write(f"# Figures used in {OUT_NAME} (slide → path, origin)\n\n")
     for sl, p in L.FIGURES_USED:
         name = Path(p).name
         if name in MF.CROPS:
@@ -805,7 +881,7 @@ with open(HERE / "FIGURES_USED.md", "w") as fh:
         fh.write("\n## Missing at build time\n\n" + "\n".join(f"- `{m}`" for m in L.MISSING) + "\n")
 
 with open(HERE / "SLIDE_TEXT.md", "w") as fh:
-    fh.write("# ercot_overnight.pptx — slide text, source line and speaker notes\n\n")
+    fh.write(f"# {OUT_NAME} — slide text, source line and speaker notes\n\n")
     for i, sl in enumerate(prs.slides, 1):
         fh.write(f"## Slide {i}\n\n**Source line:** {SRC_LINES.get(i, '')}\n\n")
         for sh in sl.shapes:
@@ -823,10 +899,11 @@ with open(HERE / "SLIDE_TEXT.md", "w") as fh:
             fh.write("**Notes:** " + sl.notes_slide.notes_text_frame.text.strip() + "\n\n")
 
 with open(HERE / "OUTLINE.md", "w") as fh:
-    fh.write(f"# ERCOT overnight deck — outline (prompt 67 v1.1, {DATE})\n\n")
+    fh.write(f"# ERCOT overnight deck — outline (prompt 67 v1.1 + v1.2 backups B6/B7, 2026-11-30; {OUT_NAME})\n\n")
     fh.write("Built by `make_overnight_deck.py` on `deck_lib.py` (byte copy of pi_objectives') and the ND group-meeting "
              "template. Slides 1–11 = main (prompt 67 §1 without the station map); slide 12 = Backup divider; "
-             "B0 (station map), B1 (two slides), B2–B5; Appendices A–D (B takes three slides).\n\n")
+             "B0 (station map), B1 (two slides), B2–B5, B6 knee point and B7 GP uncertainty (v1.2, prompt 68); "
+             "Appendices A–D (B takes three slides).\n\n")
     fh.write(f"## Slide list (as built, {len(prs.slides)} slides)\n\n| # | Title | Figures | Source line |\n|---|---|---|---|\n")
     counts = {}
     for sl_, _ in L.FIGURES_USED:

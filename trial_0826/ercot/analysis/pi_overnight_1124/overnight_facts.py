@@ -72,6 +72,15 @@ P = {
     "sum_house": EMU / "emulator_E_summary.json",
     "x_house": EMU / "runs_compact" / "EMU_extras.json",
     "rerun": EMU / "runs_compact" / "EMU_rerun_check.json",
+    # v1.2 (prompt 68, c1b1dd3): backup B6 knee, B7 GP uncertainty
+    "kneemd": EMU / "KNEE_UNCERTAINTY_E.md",
+    "knee": EMU / "knee_E_committed.csv",
+    "kstab": EMU / "knee_E_stability_committed.csv",
+    "kcorn": EMU / "knee_E_corners_committed.csv",
+    "kjson": EMU / "knee_E_committed.json",
+    "eparams": EMU / "emulator_E_params_committed.json",
+    "gpu_sum": GP / "gp_uncertainty_E_summary.csv",
+    "gpu_json": GP / "gp_uncertainty_E.json",
 }
 
 CHECKS: list[str] = []
@@ -132,9 +141,10 @@ def jl(p):
 
 
 TX123 = git("rev-parse", "--short=7", "ercot/tx123")
-if TX123 != "de45242":
-    raise RuntimeError(f"ercot/tx123 moved: {TX123} (deck built on de45242)")
-CHECKS.append(f"git rev-parse ercot/tx123 = {TX123} == de45242")
+TX123_PIN = "c1b1dd3"      # v1.2 (2026-11-30): de45242 + prompt 68 (knee + GP uncertainty files); v1.1 was built on de45242
+if TX123 != TX123_PIN:
+    raise RuntimeError(f"ercot/tx123 moved: {TX123} (deck v1.2 built on {TX123_PIN})")
+CHECKS.append(f"git rev-parse ercot/tx123 = {TX123} == {TX123_PIN} (v1.2; v1.1 data state de45242 + prompt 68 only)")
 
 # =============================================================================
 # rule v2 standings (slides 3, 4, 5, Appendix B)
@@ -531,3 +541,134 @@ CHECKS.append(f"RTS 8ed4c01 time {RTS_AI} (git log, RTS-GMLC repo)")
 B3_DONE, B3_BLOCK, B3_OPEN_NB = (1, 3, 4), (2, 5, 6, 7, 8, 10, 11, 12, 13), (9,)
 near(len(B3_DONE) + len(B3_BLOCK) + len(B3_OPEN_NB), 13, 0, "55 Part B checklist items (EMULATOR_BO.md §8)")
 text_has(P["emumd"], "13. CRC: `acquire_E_job.sh --check-env`")
+
+# =============================================================================
+# v1.2 — backup B6: knee point (prompt 68; knee_E_*_committed.csv/json, EMULATOR, committed truth)
+# =============================================================================
+SITES = ("110", "140", "146", "163", "270", "274")
+knee = pd.read_csv(P["knee"]).set_index(["front", "knee"])
+kstab = pd.read_csv(P["kstab"]).set_index("item")
+kcorn = pd.read_csv(P["kcorn"]).set_index("point")
+kjson = jl(P["kjson"])
+KNEE_FRONTS = ["lane0", "lane1", "lane2", "lane3", "lane4", "plugin", "best_known"]
+assert sorted(knee.index.get_level_values(0).unique()) == sorted(KNEE_FRONTS) and len(knee) == 14
+near(len(KNEE_FRONTS), 7, 0, "knee fronts (5 s0 lanes + r0 plug-in + best-known)")
+near(kjson["B"]["V1"], B["V1"], 1e-3 * B["V1"], "knee_E_committed.json B_V1 == pool_ed1b_v2.csv B_j (rel 1e-3; emulator_E.B rounds)")
+near(kjson["B"]["E1"], B["E1"], 1e-3 * B["E1"], "knee_E_committed.json B_E1 == pool_ed1b_v2.csv B_j (rel 1e-3; emulator_E.B rounds)")
+near(kjson["R"][0], R_V1, 1, "knee_E_committed.json R_V1 == landing_R"); near(kjson["R"][1] / 1e6, R_E1, 0.005, "knee_E_committed.json R_E1 == landing_R")
+K1 = knee.xs("K1", level="knee")
+KNEE_V1_TWH = near(K1["f_V1_TWh"].iloc[0], 1.711, 0.0005, "K1 knee f_V1 (TWh)")
+KNEE_E1_M = near(K1["f_E1_musd"].iloc[0], 8125.5, 0.05, "K1 knee f_E1 ($M)")
+assert (K1["f_V1_TWh"] - KNEE_V1_TWH).abs().max() < 1e-9 and (K1["f_E1_musd"] - KNEE_E1_M).abs().max() < 1e-9
+CHECKS.append("K1 knee f identical on all 7 fronts (knee_E_committed.csv; max |df| < 1e-9 TWh / $M)")
+K1u = K1.drop("best_known")[[f"u_{s}" for s in SITES]].astype(float)      # best-known front carries f only
+KNEE_U = tuple(int(round(v)) for v in K1u.iloc[0])
+assert KNEE_U == (0, 1, 0, 1, 1, 1) and (K1u - K1u.iloc[0]).abs().to_numpy().max() == 0
+CHECKS.append("K1 knee u = (0, 1, 0, 1, 1, 1) on lanes 0–4 and the plug-in front (knee_E_committed.csv; max |du| = 0)")
+assert (K1.drop("best_known")["sites_at_1"] == "140+163+270+274").all() and (K1.drop("best_known")["sites_at_0"] == "110+146").all()
+CHECKS.append("K1 knee sites at 1: 140+163+270+274; at 0: 110+146 (knee_E_committed.csv)")
+KNEE_MW = near(K1.drop("best_known")["mw_total"].iloc[0], 1761, 0.5, "K1 knee PEM MW (sum of pmax at 140, 163, 270, 274)")
+near(sum(kjson["pmax"][i] for i in (1, 3, 4, 5)), KNEE_MW, 1e-6, "K1 knee MW == pmax 140 + 163 + 270 + 274 (knee_E_committed.json)")
+for it, exp in (("K1 across lanes 0-4: max pairwise |du|", 0), ("K1 across lanes 0-4: the same vertex", 1),
+                ("K1 across lanes 0-4: all exact vertices", 1), ("plug-in K1 vs lane K1: max |du|", 0),
+                ("K1 across lanes 0-4: max |df_V1| / B_V1", 0), ("K1 across lanes 0-4: max |df_E1| / B_E1", 0)):
+    near(kstab.loc[it, "value"], exp, 0, f"knee_E_stability_committed.csv '{it}'")
+KNEE_DF_BK = max(float(kstab.loc["best-known K1 vs lane K1: max |df_V1| / B_V1", "value"]),
+                 float(kstab.loc["best-known K1 vs lane K1: max |df_E1| / B_E1", "value"]),
+                 float(kstab.loc["plug-in K1 vs lane K1: max |df_V1| / B_V1", "value"]),
+                 float(kstab.loc["plug-in K1 vs lane K1: max |df_E1| / B_E1", "value"]))
+assert KNEE_DF_BK < 1e-12
+CHECKS.append(f"best-known / plug-in K1 vs lane K1: max |df| / B = {KNEE_DF_BK:.2g} (< 1e-12 B)")
+# K2 (closest to utopia): further down the chain toward low E1, site 140 fractional or absent
+K2 = knee.xs("K2", level="knee")
+lanes = [f"lane{i}" for i in range(5)]
+K2_STEPS = [int(K2.loc[l_, "order"] - K1.loc[l_, "order"]) for l_ in lanes]
+assert all(s_ > 0 for s_ in K2_STEPS)
+K2_STEP_LO, K2_STEP_HI = near(min(K2_STEPS), 2, 0, "K2 − K1 front positions, lanes (min)"), near(max(K2_STEPS), 4, 0, "K2 − K1 front positions, lanes (max)")
+K2u = K2.drop("best_known")[[f"u_{s}" for s in SITES]].astype(float)
+assert (K2u[["u_110", "u_146"]].to_numpy() == 0).all() and (K2u[["u_163", "u_270", "u_274"]].to_numpy() == 1).all()
+K2_140_LO = near(K2u.loc[lanes, "u_140"].min(), 0.0, 0, "K2 u_140 min over lanes (site 140 absent)")
+K2_140_HI = near(K2u.loc[lanes, "u_140"].max(), 0.24, 0.005, "K2 u_140 max over lanes")
+CHECKS.append("K2 on lanes 0–4 and plug-in: 110, 146 at 0; 163, 270, 274 at 1; only 140 moves (knee_E_committed.csv)")
+K2_V1 = (near(K2.loc[lanes, "f_V1_TWh"].min(), 1.93, 0.005, "K2 f_V1 min, lanes (TWh)"), near(K2.loc[lanes, "f_V1_TWh"].max(), 2.04, 0.005, "K2 f_V1 max, lanes (TWh)"))
+K2_E1 = (near(K2.loc[lanes, "f_E1_musd"].min(), 8116.7, 0.05, "K2 f_E1 min, lanes ($M)"), near(K2.loc[lanes, "f_E1_musd"].max(), 8120.3, 0.05, "K2 f_E1 max, lanes ($M)"))
+dV = ((K1.loc[lanes, "f_V1_MWh"] - K2.loc[lanes, "f_V1_MWh"]) / B["V1"]).astype(float)
+dE = ((K1.loc[lanes, "f_E1_usd"] - K2.loc[lanes, "f_E1_usd"]) / B["E1"]).astype(float)
+K12_DV = (near(-dV.max(), 11.5, 0.05, "K2 − K1 in V1 bars, lanes (min)"), near(-dV.min(), 17.5, 0.05, "K2 − K1 in V1 bars, lanes (max)"))
+K12_DE = (near(dE.min(), 2.8, 0.05, "K1 − K2 in E1 bars, lanes (min)"), near(dE.max(), 4.7, 0.05, "K1 − K2 in E1 bars, lanes (max)"))
+text_has(P["kstab"], "df (K1 - K2) in B: V1 -11.52, E1 +2.78", "df (K1 - K2) in B: V1 -17.46, E1 +4.72")
+# single-objective optima: both outside the R box
+assert not bool(kcorn.loc["opt_V1", "in_box"]) and not bool(kcorn.loc["opt_E1", "in_box"])
+assert all(float(kcorn.loc["opt_E1", f"u_{s}"]) == 0 for s in SITES)
+OPT_E1_V1 = near(kcorn.loc["opt_E1", "f_V1_MWh"] / 1e6, 5.25, 0.005, "E1 optimum (u = 0): f_V1 (TWh) > R_V1")
+OPT_E1_E1 = near(kcorn.loc["opt_E1", "f_E1_usd"] / 1e6, 8069.6, 0.05, "E1 optimum (u = 0): f_E1 ($M)")
+OPT_V1_V1 = near(kcorn.loc["opt_V1", "f_V1_MWh"] / 1e6, 1.047, 0.0005, "V1 optimum: f_V1 (TWh)")
+OPT_V1_E1 = near(kcorn.loc["opt_V1", "f_E1_usd"] / 1e6, 8171.5, 0.05, "V1 optimum: f_E1 ($M) > R_E1")
+assert OPT_E1_V1 * 1e6 > R_V1 and OPT_V1_E1 > R_E1
+CHECKS.append("knee_E_corners_committed.csv: opt_V1 and opt_E1 in_box False; E1 optimum V1 > R_V1, V1 optimum E1 > R_E1")
+KF = kjson["fronts"]
+near(KF["best_known"]["n_raw"], 233, 0, "best-known front points"); near(KF["best_known"]["n_clipped"], 28, 0, "best-known points outside R (clipped)")
+KNEE_LANE_N = (near(min(KF[l_]["n_front"] for l_ in lanes), 25, 0, "lane front size min"), near(max(KF[l_]["n_front"] for l_ in lanes), 28, 0, "lane front size max"))
+assert all(KF[l_]["n_clipped"] == 0 for l_ in lanes); CHECKS.append("lane fronts: 0 points clipped by R (knee_E_committed.json)")
+text_has(P["kneemd"], "The knee is one vertex, on every front.",
+         "the knee is a property of the committed GP, not of the BO rounds",
+         "Both optima lie outside the R box",
+         "This is the emulator's trade-off, not ERCOT's.")
+
+# =============================================================================
+# v1.2 — backup B7: GP uncertainty (prompt 68; gp_uncertainty_E_summary.csv / .json)
+# =============================================================================
+gpu = pd.read_csv(P["gpu_sum"]).set_index("objective")
+gpuj = jl(P["gpu_json"])
+assert gpu.loc["V1", "fit_definition"] == "house" and gpu.loc["E1", "fit_definition"] == "v2" and gpuj["truth"] == "committed"
+near(gpu.loc["V1", "B"], B["V1"], 1e-3 * B["V1"], "gp_uncertainty B_V1 == pool B_j (rel 1e-3)"); near(gpu.loc["E1", "B"], B["E1"], 1e-3 * B["E1"], "gp_uncertainty B_E1 == pool B_j (rel 1e-3)")
+GPU_HULL = {"V1": near(gpu.loc["V1", "median_latent_sd_over_B_sobol_in_hull"], 0.72, 0.005, "median latent sd / B in hull, V1"),
+            "E1": near(gpu.loc["E1", "median_latent_sd_over_B_sobol_in_hull"], 0.51, 0.005, "median latent sd / B in hull, E1")}
+GPU_OUT = {"V1": near(gpu.loc["V1", "median_latent_sd_over_B_sobol_out_hull"], 1.46, 0.005, "median latent sd / B out of hull, V1"),
+           "E1": near(gpu.loc["E1", "median_latent_sd_over_B_sobol_out_hull"], 0.86, 0.005, "median latent sd / B out of hull, E1")}
+GPU_NHULL = near(gpu.loc["V1", "n_sobol_in_hull"], 296, 0, "Sobol points in the training hull (of 4096)")
+near(gpuj["sites"]["sobol"]["n"], 4096, 0, "Sobol sites")
+GPU_LANE = {"V1": near(gpu.loc["V1", "median_latent_sd_over_B_lane_front"], 4.75, 0.005, "median latent sd / B, lane-front designs, V1"),
+            "E1": near(gpu.loc["E1", "median_latent_sd_over_B_lane_front"], 2.75, 0.005, "median latent sd / B, lane-front designs, E1")}
+GPU_VMED = {"V1": near(gpu.loc["V1", "median_latent_sd_over_B_vertices"], 5.06, 0.005, "median latent sd / B, 64 vertices, V1"),
+            "E1": near(gpu.loc["E1", "median_latent_sd_over_B_vertices"], 3.07, 0.005, "median latent sd / B, 64 vertices, E1")}
+GPU_VMAX = {"V1": near(gpu.loc["V1", "max_latent_sd_over_B_vertices"], 6.69, 0.005, "max latent sd / B, 64 vertices, V1"),
+            "E1": near(gpu.loc["E1", "max_latent_sd_over_B_vertices"], 3.71, 0.005, "max latent sd / B, 64 vertices, E1")}
+GPU_KNEE = {"V1": near(gpu.loc["V1", "median_latent_sd_over_B_knees_K1"], 4.62, 0.005, "latent sd / B at the K1 knee, V1"),
+            "E1": near(gpu.loc["E1", "median_latent_sd_over_B_knees_K1"], 3.03, 0.005, "latent sd / B at the K1 knee, E1")}
+GPU_TRAIN = {"V1": near(gpu.loc["V1", "median_latent_sd_over_B_train"], 0.84, 0.005, "median latent sd / B at the 48 training designs, V1"),
+             "E1": near(gpu.loc["E1", "median_latent_sd_over_B_train"], 0.10, 0.005, "median latent sd / B at the 48 training designs, E1")}
+near(min(GPU_VMED.values()), 3, 0.1, "title '3–7 B where BO proposes' low end = E1 vertex median 3.07")
+near(max(GPU_VMAX.values()), 7, 0.35, "title '3–7 B where BO proposes' high end = V1 vertex max 6.69")
+CHECKS.append("title '0.5–0.7 B inside the data' = the in-hull medians 0.51 (E1) / 0.72 (V1), rounded to one decimal")
+GPU_NOISE = {"V1": near(gpu.loc["V1", "noise_sd_over_B"], 0.93, 0.005, "fitted noise sd / B, V1 house"),
+             "E1": near(gpu.loc["E1", "noise_sd_over_B"], 0.10, 0.005, "fitted noise sd / B, E1 v2")}
+GPU_SIGC = {"V1": near(gpu.loc["V1", "sigma_c_over_B"], 0.23, 0.005, "σ_c / B, V1"), "E1": near(gpu.loc["E1", "sigma_c_over_B"], 0.17, 0.005, "σ_c / B, E1")}
+GPU_NOISE_SIGC = {"V1": near(GPU_NOISE["V1"] / GPU_SIGC["V1"], 4.0, 0.05, "V1 house noise sd / σ_c (= 0.93 / 0.23 B)"),
+                  "E1": near(GPU_NOISE["E1"] / GPU_SIGC["E1"], 0.61, 0.005, "E1 v2 noise sd / σ_c")}
+near(GPU_NOISE_SIGC["V1"], NOISE_H["V1"], 0.01, "V1 house noise / σ_c agrees with ercot_gp_status.csv (3.97)")
+near(gpuj["gps"]["V1"]["hyperparameters"]["noise_sd_raw"] / gpuj["gps"]["V1"]["sigma_c"], NOISE_H["V1"], 0.005, "gp_uncertainty_E.json V1 noise_sd_raw / sigma_c == 3.97")
+GPU_OBS1 = {"V1": near(gpu.loc["V1", "frac_sobol_obs_sd_over_B_gt_1"], 1.0, 0, "fraction of Sobol with observation sd / B > 1, V1 (= everywhere)"),
+            "E1": near(gpu.loc["E1", "frac_sobol_obs_sd_over_B_gt_1"], 0.32, 0.005, "fraction of Sobol with observation sd / B > 1, E1")}
+GPU_LAT1 = {"V1": near(gpu.loc["V1", "frac_sobol_latent_sd_over_B_gt_1"], 0.80, 0.005, "fraction of Sobol with latent sd / B > 1, V1"),
+            "E1": near(gpu.loc["E1", "frac_sobol_latent_sd_over_B_gt_1"], 0.31, 0.005, "fraction of Sobol with latent sd / B > 1, E1")}
+GPU_U0 = {"V1": near(gpu.loc["V1", "latent_sd_over_B_u0"], 6.45, 0.005, "latent sd / B at u = 0, V1"),
+          "E1": near(gpu.loc["E1", "latent_sd_over_B_u0"], 3.71, 0.005, "latent sd / B at u = 0 (E1 optimum), E1")}
+near(GPU_U0["E1"], GPU_VMAX["E1"], 1e-9, "u = 0 is the vertex with the largest E1 latent sd")
+GPU_U0_E1_M = near(GPU_U0["E1"] * B["E1"] / 1e6, 6.9, 0.05, "E1 latent sd at u = 0 ($M) = 3.71 B × $1.862M")
+# the "$38M = 20.5 B below the lowest observed E1" extrapolation (EMULATOR_BO.md §A.0) as a multiple of that sd
+eparams = jl(P["eparams"])
+E1_YMIN = eparams["objectives"]["E1"]["y_train_min"]
+near(E1_YMIN / 1e6, 8107.63, 0.005, "lowest observed E1 in the start set ($M; emulator_E_params_committed.json y_train_min)")
+E1_EXTRAP_M = near((E1_YMIN - kcorn.loc["opt_E1", "f_E1_usd"]) / 1e6, 38, 0.5, "f*(E1) below the lowest observed E1 ($M)")
+E1_EXTRAP_B = near(E1_EXTRAP_M * 1e6 / B["E1"], 20.5, 0.05, "f*(E1) below the lowest observed E1 (B)")
+E1_EXTRAP_SD = near(E1_EXTRAP_B / GPU_U0["E1"], 5.5, 0.05, "that extrapolation in units of the E1 latent sd at u = 0 (5.5 sd)")
+text_has(P["emumd"], "$38M = 20.5 B below the lowest observed E1", "lowest observed E1 ($8,107.63M)")
+text_has(P["kneemd"], "The first real round cannot resolve a one-bar V1 difference anywhere in the box.",
+         "is a 5.5-sd claim by the GP's own band",
+         "every BO proposal to date was outside it",
+         "the emulated fronts live where the model is least certain")
+GPU_LOO = {"V1": (int(gpu.loc["V1", "loo_cov95"]), float(gpu.loc["V1", "loo_rms_z"])), "E1": (int(gpu.loc["E1", "loo_cov95"]), float(gpu.loc["E1", "loo_rms_z"]))}
+assert GPU_LOO["V1"][0] == 47 and GPU_LOO["E1"][0] == 45
+near(GPU_LOO["V1"][1], 0.67, 0.005, "LOO rms z V1 (gp_uncertainty refit)"); near(GPU_LOO["E1"][1], 0.92, 0.005, "LOO rms z E1 (gp_uncertainty refit)")
+CHECKS.append("gp_uncertainty refit LOO cov95 V1 47/48, E1 45/48 == committed record (KNEE_UNCERTAINTY_E.md §2.1)")

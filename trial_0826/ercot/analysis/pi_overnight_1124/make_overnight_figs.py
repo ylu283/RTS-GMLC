@@ -35,6 +35,8 @@ COPIES = {
     "fig_EMU_multi_hv_committed.png": F.EMU / "figs" / "fig_EMU_multi_hv_committed.png",   # slide 9
     "fig_EMU_calibration_committed.png": F.EMU / "figs" / "fig_EMU_calibration_committed.png",  # slide 10
     "fig_training_size_curves_v2.png": F.GP / "figs" / "fig_training_size_curves_v2.png",  # B1
+    "fig_knee_committed.png": F.EMU / "figs" / "fig_knee_committed.png",                   # B6 (v1.2)
+    "fig_gp_uncertainty_committed.png": F.GP / "figs" / "fig_gp_uncertainty_committed.png",  # B7 (v1.2)
 }
 
 
@@ -120,6 +122,16 @@ def crops():
         out.paste(leg, ((pan.width - leg.width) // 2, pan.height + 5))
         out.save(FIGS / name)
         CROPS[name] = ("fig_training_size_curves_v2.png", f"cropped: {what} + the arm legend strip")
+    # v1.2: B6 knee figure without its suptitle (both panels kept); B7 GP-uncertainty panels (a), (b) only
+    kn = Image.open(FIGS / "fig_knee_committed.png")
+    assert kn.size == (2250, 960)
+    kn.crop((0, 62, 2250, 960)).save(FIGS / "fig_knee_committed_panels.png")
+    CROPS["fig_knee_committed_panels.png"] = ("fig_knee_committed.png", "cropped: suptitle removed, y 62–960 px; both panels")
+    gu = Image.open(FIGS / "fig_gp_uncertainty_committed.png")
+    assert gu.size == (2660, 1540)
+    gu.crop((0, 65, 1772, 795)).save(FIGS / "fig_gp_uncertainty_committed_ab.png")
+    CROPS["fig_gp_uncertainty_committed_ab.png"] = ("fig_gp_uncertainty_committed.png",
+                                                    "cropped: panels (a), (b) — latent sd / B vs distance to data; x 0–1772, y 65–795 px")
 
 
 def fig_hv5():

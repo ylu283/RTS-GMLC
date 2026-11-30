@@ -1,8 +1,8 @@
 # Build-time assertions (overnight_facts.py + make_overnight_deck.py; every one passed at build)
 
-Data state: ercot/tx123 de45242; RTS d6 8ed4c01. Steiger Z recomputed with analysis/pool/pool_n0E_v2.py `steiger` (imported): Z = -5.7372, p = 4.81e-09.
+Data state: ercot/tx123 c1b1dd3; RTS d6 8ed4c01. Steiger Z recomputed with analysis/pool/pool_n0E_v2.py `steiger` (imported): Z = -5.7372, p = 4.81e-09.
 
-- git rev-parse ercot/tx123 = de45242 == de45242
+- git rev-parse ercot/tx123 = c1b1dd3 == c1b1dd3 (v1.2; v1.1 data state de45242 + prompt 68 only)
 - pool_ed1b_v2.csv rows: 28 ≈ 28 (± 0)
 - V1 eta2_T: 0.978038 ≈ 0.978 (± 0.0005)
 - E1 eta2_T: 0.641254 ≈ 0.64 (± 0.005)
@@ -251,6 +251,104 @@ Data state: ercot/tx123 de45242; RTS d6 8ed4c01. Steiger Z recomputed with analy
 - RTS 8ed4c01 time 2026-11-24 01:16:14 -0500 (git log, RTS-GMLC repo)
 - 55 Part B checklist items (EMULATOR_BO.md §8): 13 ≈ 13 (± 0)
 - text in EMULATOR_BO.md: '13. CRC: `acquire_E_job.sh --check-env`'
+- knee fronts (5 s0 lanes + r0 plug-in + best-known): 7 ≈ 7 (± 0)
+- knee_E_committed.json B_V1 == pool_ed1b_v2.csv B_j (rel 1e-3; emulator_E.B rounds): 18739 ≈ 18739.138554258283 (± 18.739138554258282)
+- knee_E_committed.json B_E1 == pool_ed1b_v2.csv B_j (rel 1e-3; emulator_E.B rounds): 1.862e+06 ≈ 1861892.788925171 (± 1861.8927889251709)
+- knee_E_committed.json R_V1 == landing_R: 3.97749e+06 ≈ 3977491.3852933007 (± 1)
+- knee_E_committed.json R_E1 == landing_R: 8163.73 ≈ 8163.727647918913 (± 0.005)
+- K1 knee f_V1 (TWh): 1.71113 ≈ 1.711 (± 0.0005)
+- K1 knee f_E1 ($M): 8125.51 ≈ 8125.5 (± 0.05)
+- K1 knee f identical on all 7 fronts (knee_E_committed.csv; max |df| < 1e-9 TWh / $M)
+- K1 knee u = (0, 1, 0, 1, 1, 1) on lanes 0–4 and the plug-in front (knee_E_committed.csv; max |du| = 0)
+- K1 knee sites at 1: 140+163+270+274; at 0: 110+146 (knee_E_committed.csv)
+- K1 knee PEM MW (sum of pmax at 140, 163, 270, 274): 1761.4 ≈ 1761 (± 0.5)
+- K1 knee MW == pmax 140 + 163 + 270 + 274 (knee_E_committed.json): 1761.4 ≈ 1761.399962 (± 1e-06)
+- knee_E_stability_committed.csv 'K1 across lanes 0-4: max pairwise |du|': 0 ≈ 0 (± 0)
+- knee_E_stability_committed.csv 'K1 across lanes 0-4: the same vertex': 1 ≈ 1 (± 0)
+- knee_E_stability_committed.csv 'K1 across lanes 0-4: all exact vertices': 1 ≈ 1 (± 0)
+- knee_E_stability_committed.csv 'plug-in K1 vs lane K1: max |du|': 0 ≈ 0 (± 0)
+- knee_E_stability_committed.csv 'K1 across lanes 0-4: max |df_V1| / B_V1': 0 ≈ 0 (± 0)
+- knee_E_stability_committed.csv 'K1 across lanes 0-4: max |df_E1| / B_E1': 0 ≈ 0 (± 0)
+- best-known / plug-in K1 vs lane K1: max |df| / B = 5.1e-13 (< 1e-12 B)
+- K2 − K1 front positions, lanes (min): 2 ≈ 2 (± 0)
+- K2 − K1 front positions, lanes (max): 4 ≈ 4 (± 0)
+- K2 u_140 min over lanes (site 140 absent): 0 ≈ 0.0 (± 0)
+- K2 u_140 max over lanes: 0.24356 ≈ 0.24 (± 0.005)
+- K2 on lanes 0–4 and plug-in: 110, 146 at 0; 163, 270, 274 at 1; only 140 moves (knee_E_committed.csv)
+- K2 f_V1 min, lanes (TWh): 1.92708 ≈ 1.93 (± 0.005)
+- K2 f_V1 max, lanes (TWh): 2.03835 ≈ 2.04 (± 0.005)
+- K2 f_E1 min, lanes ($M): 8116.71 ≈ 8116.7 (± 0.05)
+- K2 f_E1 max, lanes ($M): 8120.33 ≈ 8120.3 (± 0.05)
+- K2 − K1 in V1 bars, lanes (min): 11.5239 ≈ 11.5 (± 0.05)
+- K2 − K1 in V1 bars, lanes (max): 17.4619 ≈ 17.5 (± 0.05)
+- K1 − K2 in E1 bars, lanes (min): 2.77858 ≈ 2.8 (± 0.05)
+- K1 − K2 in E1 bars, lanes (max): 4.72413 ≈ 4.7 (± 0.05)
+- text in knee_E_stability_committed.csv: 'df (K1 - K2) in B: V1 -11.52, E1 +2.78'
+- text in knee_E_stability_committed.csv: 'df (K1 - K2) in B: V1 -17.46, E1 +4.72'
+- E1 optimum (u = 0): f_V1 (TWh) > R_V1: 5.25353 ≈ 5.25 (± 0.005)
+- E1 optimum (u = 0): f_E1 ($M): 8069.55 ≈ 8069.6 (± 0.05)
+- V1 optimum: f_V1 (TWh): 1.04734 ≈ 1.047 (± 0.0005)
+- V1 optimum: f_E1 ($M) > R_E1: 8171.52 ≈ 8171.5 (± 0.05)
+- knee_E_corners_committed.csv: opt_V1 and opt_E1 in_box False; E1 optimum V1 > R_V1, V1 optimum E1 > R_E1
+- best-known front points: 233 ≈ 233 (± 0)
+- best-known points outside R (clipped): 28 ≈ 28 (± 0)
+- lane front size min: 25 ≈ 25 (± 0)
+- lane front size max: 28 ≈ 28 (± 0)
+- lane fronts: 0 points clipped by R (knee_E_committed.json)
+- text in KNEE_UNCERTAINTY_E.md: 'The knee is one vertex, on every front.'
+- text in KNEE_UNCERTAINTY_E.md: 'the knee is a property of the committed GP, not of the BO rounds'
+- text in KNEE_UNCERTAINTY_E.md: 'Both optima lie outside the R box'
+- text in KNEE_UNCERTAINTY_E.md: 'This is the emulator's trade-off, not ERCOT's.'
+- gp_uncertainty B_V1 == pool B_j (rel 1e-3): 18739 ≈ 18739.138554258283 (± 18.739138554258282)
+- gp_uncertainty B_E1 == pool B_j (rel 1e-3): 1.862e+06 ≈ 1861892.788925171 (± 1861.8927889251709)
+- median latent sd / B in hull, V1: 0.723416 ≈ 0.72 (± 0.005)
+- median latent sd / B in hull, E1: 0.505622 ≈ 0.51 (± 0.005)
+- median latent sd / B out of hull, V1: 1.46321 ≈ 1.46 (± 0.005)
+- median latent sd / B out of hull, E1: 0.858858 ≈ 0.86 (± 0.005)
+- Sobol points in the training hull (of 4096): 296 ≈ 296 (± 0)
+- Sobol sites: 4096 ≈ 4096 (± 0)
+- median latent sd / B, lane-front designs, V1: 4.74756 ≈ 4.75 (± 0.005)
+- median latent sd / B, lane-front designs, E1: 2.74645 ≈ 2.75 (± 0.005)
+- median latent sd / B, 64 vertices, V1: 5.06046 ≈ 5.06 (± 0.005)
+- median latent sd / B, 64 vertices, E1: 3.06612 ≈ 3.07 (± 0.005)
+- max latent sd / B, 64 vertices, V1: 6.68867 ≈ 6.69 (± 0.005)
+- max latent sd / B, 64 vertices, E1: 3.71439 ≈ 3.71 (± 0.005)
+- latent sd / B at the K1 knee, V1: 4.62091 ≈ 4.62 (± 0.005)
+- latent sd / B at the K1 knee, E1: 3.03359 ≈ 3.03 (± 0.005)
+- median latent sd / B at the 48 training designs, V1: 0.838319 ≈ 0.84 (± 0.005)
+- median latent sd / B at the 48 training designs, E1: 0.102024 ≈ 0.1 (± 0.005)
+- title '3–7 B where BO proposes' low end = E1 vertex median 3.07: 3.06612 ≈ 3 (± 0.1)
+- title '3–7 B where BO proposes' high end = V1 vertex max 6.69: 6.68867 ≈ 7 (± 0.35)
+- title '0.5–0.7 B inside the data' = the in-hull medians 0.51 (E1) / 0.72 (V1), rounded to one decimal
+- fitted noise sd / B, V1 house: 0.926863 ≈ 0.93 (± 0.005)
+- fitted noise sd / B, E1 v2: 0.102483 ≈ 0.1 (± 0.005)
+- σ_c / B, V1: 0.233536 ≈ 0.23 (± 0.005)
+- σ_c / B, E1: 0.167789 ≈ 0.17 (± 0.005)
+- V1 house noise sd / σ_c (= 0.93 / 0.23 B): 3.96882 ≈ 4.0 (± 0.05)
+- E1 v2 noise sd / σ_c: 0.610788 ≈ 0.61 (± 0.005)
+- V1 house noise / σ_c agrees with ercot_gp_status.csv (3.97): 3.96882 ≈ 3.968807135619927 (± 0.01)
+- gp_uncertainty_E.json V1 noise_sd_raw / sigma_c == 3.97: 3.96882 ≈ 3.968807135619927 (± 0.005)
+- fraction of Sobol with observation sd / B > 1, V1 (= everywhere): 1 ≈ 1.0 (± 0)
+- fraction of Sobol with observation sd / B > 1, E1: 0.319092 ≈ 0.32 (± 0.005)
+- fraction of Sobol with latent sd / B > 1, V1: 0.801514 ≈ 0.8 (± 0.005)
+- fraction of Sobol with latent sd / B > 1, E1: 0.314209 ≈ 0.31 (± 0.005)
+- latent sd / B at u = 0, V1: 6.44513 ≈ 6.45 (± 0.005)
+- latent sd / B at u = 0 (E1 optimum), E1: 3.71439 ≈ 3.71 (± 0.005)
+- u = 0 is the vertex with the largest E1 latent sd: 3.71439 ≈ 3.714387063 (± 1e-09)
+- E1 latent sd at u = 0 ($M) = 3.71 B × $1.862M: 6.91579 ≈ 6.9 (± 0.05)
+- lowest observed E1 in the start set ($M; emulator_E_params_committed.json y_train_min): 8107.63 ≈ 8107.63 (± 0.005)
+- f*(E1) below the lowest observed E1 ($M): 38.0792 ≈ 38 (± 0.5)
+- f*(E1) below the lowest observed E1 (B): 20.4519 ≈ 20.5 (± 0.05)
+- that extrapolation in units of the E1 latent sd at u = 0 (5.5 sd): 5.50612 ≈ 5.5 (± 0.05)
+- text in EMULATOR_BO.md: '$38M = 20.5 B below the lowest observed E1'
+- text in EMULATOR_BO.md: 'lowest observed E1 ($8,107.63M)'
+- text in KNEE_UNCERTAINTY_E.md: 'The first real round cannot resolve a one-bar V1 difference anywhere in the box.'
+- text in KNEE_UNCERTAINTY_E.md: 'is a 5.5-sd claim by the GP's own band'
+- text in KNEE_UNCERTAINTY_E.md: 'every BO proposal to date was outside it'
+- text in KNEE_UNCERTAINTY_E.md: 'the emulated fronts live where the model is least certain'
+- LOO rms z V1 (gp_uncertainty refit): 0.674302 ≈ 0.67 (± 0.005)
+- LOO rms z E1 (gp_uncertainty refit): 0.916121 ≈ 0.92 (± 0.005)
+- gp_uncertainty refit LOO cov95 V1 47/48, E1 45/48 == committed record (KNEE_UNCERTAINTY_E.md §2.1)
 - text in EMULATOR_BO.md: 'Both optima are still box vertices outside the data.'
 - text in ERCOT_BO_PLAN.md: 'IDR* = Q90 − Q10'
 - text in ERCOT_GP_STATUS.md: 'Pre-register in 55, report-only: log the V1 v2-m52 and v2-rbf posteriors beside the house fit every round, and report gate power per objective.'

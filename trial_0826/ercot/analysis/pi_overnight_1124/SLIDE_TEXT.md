@@ -1,4 +1,4 @@
-# ercot_overnight.pptx — slide text, source line and speaker notes
+# ercot_overnight_v1_2.pptx — slide text, source line and speaker notes
 
 ## Slide 1
 
@@ -9,7 +9,7 @@ ERCOT TX-123BT · OVERNIGHT RESULTS (prompts 65 → 54 → 66) · 1-ON-1 · 2026
 ERCOT BO overnight: two objectives, GPs that pass the holdout, machinery that runs end to end — four decisions before the first real round
 
 rule v2 (M = 2) · n* = 48 · mixed GP fit · emulator dry run · 2026-11-24
-Kay Lu · branch ercot/tx123 @ de45242
+Kay Lu · branch ercot/tx123 @ c1b1dd3
 
 
 **Notes:** Source: committed_configs.json (n_star), design_space_E_2026-11-24.json (M); git rev-parse ercot/tx123. Say: Last night the pipeline ran three steps: the objective rule (65), the GP fits (54) and an emulator test of the BO machinery (66). Today: what it proved, what it did not, and four decisions.
@@ -258,7 +258,7 @@ Changes it: a flag on any line. That line waits; the others go ahead.
 
 Launch: after the 9 blocking items (B3); date to be set by Kay. Round 1 = 8 PCM runs × 5–11 h wall per lane; acquisition < 1 % of a round.
 
-**Notes:** Source: pi-agenda 11-24 rows; pi_agenda_E-D7_draft.md; EMULATOR_BO.md §A.7, §8; PROGRESS Prompt 66. The 'Recommend' lines are Kay's recommendations (no file holds them as decisions; the strategy rows in pi-agenda carry the same E-D4 and E-D7 recommendation). E-D1b: pi-agenda E-D1b UPDATE 11-24; option (a) ratifies the §8.14 departure and the 24b §4 holdout re-open; N1 residual IDR/B_j 0.94 (pool_ed1b_v2.csv), raw ρ with V1 (pool_pairs_v2.csv); one override per campaign: plan AMENDMENT 2026-11-24 §2.5. E-D7: pi-agenda E-D7 row + pi_agenda_E-D7_draft.md; rejected alternatives: a second re-open (forbidden), V1 m52 fit v2 (re-selection after scoring), both house (discards E1's gain). E-D4: pi-agenda E-D4 (part) row. 55 B bundle: pi-agenda E-D4 row + ERCOT PROGRESS Prompt 66 'Decisions for Kay' + admin PROGRESS 11-24 (claims filters); line (5) = the proposal on slide 9. Round wall: EMULATOR_BO.md §8 runtime note. Next dataset: V1 structure in the GP; a continuous congestion metric; the fit definition pre-registered.
+**Notes:** Source: pi-agenda 11-24 rows; pi_agenda_E-D7_draft.md; EMULATOR_BO.md §A.7, §8; PROGRESS Prompt 66. The 'Recommend' lines are Kay's recommendations (no file holds them as decisions; the strategy rows in pi-agenda carry the same E-D4 and E-D7 recommendation). E-D1b: pi-agenda E-D1b UPDATE 11-24; option (a) ratifies the §8.14 departure and the 24b §4 holdout re-open; N1 residual IDR/B_j 0.94 (pool_ed1b_v2.csv), raw ρ with V1 (pool_pairs_v2.csv); one override per campaign: plan AMENDMENT 2026-11-24 §2.5. E-D7: pi-agenda E-D7 row + pi_agenda_E-D7_draft.md; rejected alternatives: a second re-open (forbidden), V1 m52 fit v2 (re-selection after scoring), both house (discards E1's gain). E-D4: pi-agenda E-D4 (part) row. 55 B bundle: pi-agenda E-D4 row + ERCOT PROGRESS Prompt 66 'Decisions for Kay' + admin PROGRESS 11-24 (claims filters); line (5) = the proposal on slide 9. Round wall: EMULATOR_BO.md §8 runtime note. Next dataset: V1 structure in the GP; a continuous congestion metric; the fit definition pre-registered. v1.2 backups: B6 (slide 20) shows that the emulator knee is one vertex (140 + 163 + 270 + 274 at pmax) on all seven fronts; B7 (slide 21) shows where the committed GPs extrapolate (latent sd 0.5–0.7 B inside the data hull, 3–7 B at the vertices BO proposes). Both support the 'round 1 tests the vertices' line of slide 2.
 
 ## Slide 12
 
@@ -266,9 +266,9 @@ Launch: after the 9 blocking items (B3); date to be set by Kay. Round 1 = 8 PCM 
 
 BACKUP
 
-Backup slides B0–B5 and Appendices A–D
+Backup slides B0–B7 and Appendices A–D
 
-B0 station map · B1 training-size study under fit v2 · B2 RTS 49 V1 arm · B3 the 55 Part B checklist · B4 house-fit emulator block · B5 figures not shown · A process log · B rule-v2 standings · C matched-budget baselines · D fit definitions
+B0 station map · B1 training-size study under fit v2 · B2 RTS 49 V1 arm · B3 the 55 Part B checklist · B4 house-fit emulator block · B5 figures not shown · B6 knee point (emulator) · B7 GP uncertainty maps · A process log · B rule-v2 standings · C matched-budget baselines · D fit definitions
 
 ## Slide 13
 
@@ -479,6 +479,36 @@ Figures not shown
 
 ## Slide 20
 
+**Source line:** Source: knee_E_{committed,stability,corners}_committed.csv/.json; KNEE_UNCERTAINTY_E.md §1 (EMULATOR, committed truth)
+
+Knee point: all seven emulator fronts share one vertex (140 + 163 + 270 + 274 at pmax), already present in the r0 plug-in GP
+
+
+•  K1 (max distance to the chord): u = (0, 1, 0, 1, 1, 1), sites 140 + 163 + 270 + 274 at pmax (1,761 MW); f = 1.711 TWh, $8,125.5M. The same design on the five s0 lanes and the r0 plug-in front (max |du| = 0); the best-known front agrees in f to 5e-13 B. The knee comes from the committed GP, not from the search.
+
+•  K2 (closest to utopia) sits 2–4 front points further toward low E1: site 140 at 0–0.24, the other five sites unchanged; 1.93–2.04 TWh, $8,116.7–8,120.3M. K1 and K2 differ by 11.5–17.5 B in V1 and 2.8–4.7 B in E1.
+
+•  Both single-objective optima lie outside the R box: the E1 optimum (u = 0) has V1 5.25 TWh > R_V1 3.98 TWh; the V1 optimum (1.047 TWh) has E1 $8,171.5M > R_E1 $8,163.7M. This is the emulator's trade-off, not ERCOT's: round 1 tests the vertices.
+
+**Notes:** Source: knee_E_{committed,stability,corners}_committed.csv/.json; KNEE_UNCERTAINTY_E.md §1 (EMULATOR, committed truth). K1 / K2 rows: knee_E_committed.csv (front, knee; f_V1_TWh, f_E1_musd, u_*, mw_total, order). Stability: knee_E_stability_committed.csv (max pairwise |du| = 0 across lanes; plug-in vs lane |du| = 0; best-known vs lane |df| / B ≤ 5.1e-13). Optima: knee_E_corners_committed.csv (in_box False for opt_V1 and opt_E1). Front sizes: knee_E_committed.json (best-known 233 points, 28 outside R; lanes 25–28 points, none clipped). 'Front points' = positions on the clipped, V1-sorted front ('# on front' in KNEE_UNCERTAINTY_E.md §1.2); the md's '2–3 chain steps' reads 2–4 on the lanes by that column (lane 4: 4). Figure: analysis/emulator_E/figs/fig_knee_committed.png (c1b1dd3), suptitle cropped, no pixel redrawn. EMULATOR: truth = posterior mean of the committed GPs; no PCM ran.
+
+## Slide 21
+
+**Source line:** Source: gp_uncertainty_E_summary.csv, gp_uncertainty_E.json; KNEE_UNCERTAINTY_E.md §2; EMULATOR_BO.md §A.0 (committed GPs)
+
+Where the committed GPs extrapolate: 0.5–0.7 B inside the data, 3–7 B where BO proposes
+
+
+•  Latent sd / Bj, median: inside the training hull 0.72 (V1) / 0.51 (E1); lane-front designs 4.75 / 2.75; 64 vertices up to 6.69 / 3.71. The hull holds 296 of 4,096 Sobol points; every BO proposal to date was outside it.
+
+•  V1 house noise sd 0.93 B = 4.0 σc, so the observation sd is above 1 B everywhere in the box (100 % of Sobol). Round 1 cannot resolve a one-bar V1 difference, and C2 / C3 stay blind to a V1 misfit (slide 9). E1 v2: noise sd 0.10 B = 0.61 σc.
+
+•  E1 at u = 0 (the E1 optimum): latent sd 3.71 B = $6.9M, the largest of the 64 vertices. The '$38M (20.5 B) below the lowest observed E1' prediction is a 5.5-sd extrapolation by the GP's own band.
+
+**Notes:** Source: gp_uncertainty_E_summary.csv, gp_uncertainty_E.json; KNEE_UNCERTAINTY_E.md §2; EMULATOR_BO.md §A.0 (committed GPs). Medians and fractions: gp_uncertainty_E_summary.csv (median_latent_sd_over_B_sobol_in_hull, _lane_front, max_latent_sd_over_B_vertices, noise_sd_over_B, sigma_c_over_B, frac_sobol_obs_sd_over_B_gt_1, latent_sd_over_B_u0; n_sobol_in_hull). Sobol 2^12 seed 6868, hull = LP feasibility over the 48 training designs (gp_uncertainty_E.json). Noise / σ_c: V1 3.97 (= ercot_gp_status.csv 3.97), E1 0.61. The $38M line: f*(E1) $8,069.6M (knee_E_corners_committed.csv) vs the lowest observed E1 $8,107.63M (emulator_E_params_committed.json y_train_min) = $38.1M = 20.5 B; / 3.71 B = 5.5 sd (EMULATOR_BO.md §A.0 states $38M = 20.5 B). Title: in-hull medians 0.51 / 0.72 → '0.5–0.7 B'; vertex median 3.07 (E1) to vertex max 6.69 (V1) → '3–7 B'. Latent sd at the K1 knee: V1 4.62 B, E1 3.03 B. Figure: panels (a), (b) cropped from analysis/ercot_gp/figs/fig_gp_uncertainty_committed.png (c1b1dd3), no pixel redrawn; the full figure also has the (u_270, u_274) slices, the lane-0 chain and the LOO calibration panel.
+
+## Slide 22
+
 **Source line:** Source: git log --format=%ai on ercot/tx123 and d6; reviews: admin PROGRESS 11-24 (acceptance reviews)
 
 Appendix A: process log — step · SHA · author time (git log --format=%ai) · review
@@ -511,7 +541,7 @@ Author time; eb8c2da rebased, committed 03:22. Times are git times, not PROGRESS
 
 **Notes:** Source: git log --format=%ai on ercot/tx123 and d6; reviews: admin PROGRESS 11-24 (acceptance reviews). All SHAs asserted as ancestors of ercot/tx123 (RTS: d6). eb8c2da committer time 2026-11-24 03:22:40 -0500.
 
-## Slide 21
+## Slide 23
 
 **Source line:** Source: analysis/pool/pool_ed1b_v2.csv · plan amendment 11-24
 
@@ -536,7 +566,7 @@ Appendix B (1/3): full rule-v2 standings, global order (28 rows)
 
 **Notes:** Source: analysis/pool/pool_ed1b_v2.csv · plan amendment 11-24. Sorted by global_order. Columns: B_j, IDR_over_B, IDR_over_B_lo90, resid_IDR_over_B, eta2_T, mantel_p_raw, mantel_p_resid, status (full strings).
 
-## Slide 22
+## Slide 24
 
 **Source line:** Source: analysis/pool/pool_ed1b_v2.csv · plan amendment 11-24
 
@@ -561,7 +591,7 @@ Appendix B (2/3): full rule-v2 standings, global order (28 rows)
 
 **Notes:** Source: analysis/pool/pool_ed1b_v2.csv · plan amendment 11-24. Sorted by global_order. Columns: B_j, IDR_over_B, IDR_over_B_lo90, resid_IDR_over_B, eta2_T, mantel_p_raw, mantel_p_resid, status (full strings).
 
-## Slide 23
+## Slide 25
 
 **Source line:** Source: plan AMENDMENT 2026-11-24 inst. 1, 5, 6; pool_ed1b_v2.csv; pool_pairs_v2.csv; pool_n0E_v2.steiger · plan amendment 11-24
 
@@ -579,7 +609,7 @@ N4 counterfactual (not a result; the rule allows no second override)
 
 **Notes:** Source: plan AMENDMENT 2026-11-24 inst. 1, 5, 6; pool_ed1b_v2.csv; pool_pairs_v2.csv; pool_n0E_v2.steiger · plan amendment 11-24. Steiger: pool_n0E_v2.steiger(ρ_res(N4,E1), ρ_res(E1,V1), ρ_res(N4,V1)) on pool_pairs_v2.csv rho_resid (logged in ASSERTIONS.md). Floors: pool_ed1b_v2.csv floor_M (disclosed as post hoc in plan AMENDMENT 2026-11-24 inst. 5). Bin sensitivity is not printed (no file).
 
-## Slide 24
+## Slide 26
 
 **Source line:** Source: EMU_extras_{committed,mmA,mmB}.json (baselines, r4); emulator_E_multi_committed.csv (s0 seed 0, r4)
 
@@ -596,7 +626,7 @@ Appendix C: emulator matched-budget baselines at r4 under three truths (committe
 
 **Notes:** Source: EMU_extras_{committed,mmA,mmB}.json (baselines, r4); emulator_E_multi_committed.csv (s0 seed 0, r4). baselines.vertices.p95[4], baselines.plugin_spread.p50[4]; BO = hv_true_frac_best, variant committed / mmA / mmB, s0, seed 0, round 4.
 
-## Slide 25
+## Slide 27
 
 **Source line:** Source: committed_configs.json (fit_v2_spec); EMULATOR_BO.md §1; arms_E.json gp.train
 
