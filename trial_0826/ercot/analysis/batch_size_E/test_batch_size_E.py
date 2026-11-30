@@ -38,9 +38,17 @@ def test_arms_copy_has_only_q_and_cap_changed(tmp_path, monkeypatch):
         p = bs.write_arms_copy(q)
         c = json.load(open(p))
         assert c["q"] == q and c["hard_cap"] == 48 // q
+        # pinned study baseline (prompt 72 moved the live file to q 12 / part B / hold 1 / seed_ids [0])
+        assert c["part"] == "EMULATOR" and c["hold_after_round"] is None
+        for a in c["arms"].values():
+            assert a["seed_ids"] == [0, 1, 2, 3, 4]
         for k in src:
-            if k not in ("q", "hard_cap"):
+            if k not in ("q", "hard_cap", "part", "hold_after_round", "arms"):
                 assert c[k] == src[k], k
+        for name, a in src["arms"].items():
+            for ak in a:
+                if ak != "seed_ids":
+                    assert c["arms"][name][ak] == a[ak], (name, ak)
         assert "batch_size_study" in c
     # the source is untouched
     assert json.load(open(os.path.join(bs.METHODS, "arms_E.json"))) == src
