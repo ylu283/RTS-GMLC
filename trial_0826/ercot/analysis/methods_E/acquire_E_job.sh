@@ -68,7 +68,7 @@ on_err() {
         echo "Recovery: never re-run an acquisition for a round that already proposed;"
         echo "held next-round jobs will fail loudly (no design_matrix) — qdel them."
     } > "$marker"
-    exec 9>"$REPO_DIR/.git/methods_E.flock"; flock 9
+    exec 9>"$(git -C "$REPO_DIR" rev-parse --git-dir)/methods_E.flock"; flock 9
     git -C "$REPO_DIR" add -- "$marker" 2>/dev/null
     git -C "$REPO_DIR" -c user.name="ercot-bot" -c user.email="ercot-bot@noreply.github.com" \
         commit -m "ercot-bot: WEDGED methods_E $ARM s$SEED r${BO_ROUND}" 2>/dev/null

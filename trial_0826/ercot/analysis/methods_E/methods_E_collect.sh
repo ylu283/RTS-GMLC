@@ -32,7 +32,7 @@ push_with_retries() {
     git -C "$REPO_DIR" push origin ercot/tx123 || { git -C "$REPO_DIR" status; exit 1; }
 }
 
-exec 9>"$REPO_DIR/.git/methods_E.flock"
+exec 9>"$(git -C "$REPO_DIR" rev-parse --git-dir)/methods_E.flock"
 if [[ ! -f "$WAVE_DIR/design_matrix.csv" ]]; then
     echo "FATAL: $WAVE_DIR has no design_matrix.csv at collection (held acquisition did not write it)"; exit 1
 fi

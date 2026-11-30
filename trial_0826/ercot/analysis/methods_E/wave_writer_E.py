@@ -303,7 +303,7 @@ def collect_template(mv) -> str:
 # `{GITIGNORE_LINE}`), 5-retry push to ercot/tx123.
 {HEADER_E % mv.V2_DATA_REL}{mv.ENV}
 {mv.PUSH}
-exec 9>"$REPO_DIR/.git/methods_E.flock"
+exec 9>"$(git -C "$REPO_DIR" rev-parse --git-dir)/methods_E.flock"
 if [[ ! -f "$WAVE_DIR/design_matrix.csv" ]]; then
     echo "FATAL: $WAVE_DIR has no design_matrix.csv at collection (held acquisition did not write it)"; exit 1
 fi
