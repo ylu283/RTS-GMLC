@@ -1,0 +1,105 @@
+{
+ "track": "B (RTS-GMLC criteria, prompt 69)",
+ "objectives": [
+  "E1",
+  "R4",
+  "N4"
+ ],
+ "co_reported": [
+  "V1",
+  "N1"
+ ],
+ "guardrails": [
+  "R1",
+  "R2"
+ ],
+ "diagnostics": [
+  "D1",
+  "X1",
+  "LENS",
+  "N1_off"
+ ],
+ "reasons": [
+  "R2: R1 DEAD (0 on 48/48); R2 UNREADABLE (Q2 0.06); E1, V1, N1, N4 WELL-MODELLED (Q2 0.94 / 0.99 / 0.91 / 0.95); R4 READABLE (Q2 0.53, above the 0.5 bar; range/RMSE 6.7).",
+  "R3: no pair reaches min(r_P, r_S) >= 0.96, so no cluster forms. V1-N4 (0.957 / 0.966), V1-N1 (0.949 / 0.951) and N1-N4 (0.957 / 0.950) are BORDERLINE (Fisher 90 % intervals contain 0.96) and are disclosed, not clustered. No middle metric (R4 correlates 0.72-0.76 with the rest).",
+  "R4: tau_b V1-N4 0.858, just under the 0.86 drop-support bar; V1-N1 0.817; N1-N4 0.821.",
+  "R5: drop-one from the five survivors (front 22 of 48): V1 flips 0 points, N1 flips 1 -> both ADD NOTHING (<= 1 flip); N4 flips 5, R4 flips 6, E1 flips 20. Removing V1 then N1 leaves E1+R4+N4 (front 21), where every member flips >= 8 points.",
+  "R6: E1 SENSITIVE (Delta_loc +0.25; S' 0.39 / 0.97 / 1.62). V1 INSENSITIVE: T alone gives Q2 0.991 (Delta_loc +0.002; S' 0.06 / 0.14 / 0.29). N4 TILT-ONLY (Delta_loc +0.05 < 0.10; S' 0.40 / 0.53 / 1.69; screening_v3 LOCATIONAL). N1 TILT-ONLY (Delta_loc -0.01; screening_v3 NOT LOCATIONAL). R4 TILT-ONLY (+0.06).",
+  "R7: N4 (L252 flowgate hours) is the planner's question; V1 is the wind owner's. Both are clear; V1 is clearer, but with no cluster formed the survivor rule does not apply and R5/R6 decide between the near-copies.",
+  "R8: M = 3 at Pareto fraction 0.44 (21 of 48). M = 4 (E1+R4+N1+N4) 0.46 with N1 adding 1 flip; M = 2 (E1+N4) 0.27.",
+  "Resolution caveat (R2's working-resolution idea, applied to R5): N4's 5 extra front points over E1+V1+R4 have margins 2-41 line-h, 4 of 5 within N4's LOO RMSE 54 line-h; V1's 7 front points in E1+V1+R4 are all resolved (margins >= 125,009 MWh vs RMSE 49,843). The V1/N4 choice therefore rests on R5 and R6, not on front size."
+ ],
+ "vector_if_borderline_clustered": {
+  "objectives": [
+   "V1",
+   "E1",
+   "R4"
+  ],
+  "note": "If V1-N4 (and by complete linkage V1-N1, N1-N4) were clustered, V1 survives by stakeholder meaning and the vector becomes V1+E1+R4 (front 16 of 48, 0.33). The vector CHANGES."
+ },
+ "alternatives": [
+  {
+   "objectives": [
+    "V1",
+    "E1",
+    "R4"
+   ],
+   "M": 3,
+   "why": "read the BORDERLINE V1-N4 pair as a cluster with V1 as survivor (clearest stakeholder meaning), or weigh the resolution caveat (N4's extra front points within one LOO RMSE); Pareto fraction 0.33 (16 of 48)",
+   "pareto_fraction_n0E": 0.3333,
+   "pareto_count_n0E": 16
+  },
+  {
+   "objectives": [
+    "E1",
+    "N4"
+   ],
+   "M": 2,
+   "why": "if R4 at Q2 0.53 (cov95 44/48, range/RMSE 6.7) is judged too thin a surface to seat; Pareto fraction 0.27 (13 of 48)",
+   "pareto_fraction_n0E": 0.2708,
+   "pareto_count_n0E": 13
+  }
+ ],
+ "pareto_fraction_n0E": 0.4375,
+ "pareto_count_n0E": 21,
+ "M": 3,
+ "status": "PROVISIONAL (prompt 69, RTS criteria)",
+ "directions": {
+  "E1": "min",
+  "R4": "min",
+  "N4": "min"
+ },
+ "readable": [
+  "E1",
+  "V1",
+  "R4",
+  "N1",
+  "N4"
+ ],
+ "clusters": [
+  [
+   "E1"
+  ],
+  [
+   "V1"
+  ],
+  [
+   "R4"
+  ],
+  [
+   "N1"
+  ],
+  [
+   "N4"
+  ]
+ ],
+ "survivors": [
+  "E1",
+  "V1",
+  "R4",
+  "N1",
+  "N4"
+ ],
+ "sha_stage1_inputs": "c1b1dd3",
+ "seed": 69
+}

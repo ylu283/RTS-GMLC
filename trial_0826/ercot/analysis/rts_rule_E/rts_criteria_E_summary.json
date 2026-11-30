@@ -1,0 +1,97 @@
+{
+ "prompt": "69 v1.1 (track B, RTS-GMLC criteria)",
+ "sha": "c1b1dd3",
+ "utc": "2026-11-30T18:58:11.791439",
+ "versions": {
+  "python": "3.13.9",
+  "torch": "2.10.0",
+  "gpytorch": "1.15.1",
+  "botorch": "not installed (not needed)",
+  "numpy": "2.3.5",
+  "pandas": "2.3.3",
+  "scipy": "1.16.3",
+  "matplotlib": "3.10.6",
+  "seaborn": "0.13.2"
+ },
+ "seed": 69,
+ "n_rows": 48,
+ "wave": "n0_E",
+ "candidates": [
+  "E1",
+  "V1",
+  "R1",
+  "R2",
+  "R4",
+  "N1",
+  "N4"
+ ],
+ "diagnostics": [
+  "D1",
+  "X1",
+  "LENS",
+  "N1_off"
+ ],
+ "readable": [
+  "E1",
+  "V1",
+  "R4",
+  "N1",
+  "N4"
+ ],
+ "clusters": [
+  [
+   "E1"
+  ],
+  [
+   "V1"
+  ],
+  [
+   "R4"
+  ],
+  [
+   "N1"
+  ],
+  [
+   "N4"
+  ]
+ ],
+ "survivors": [
+  "E1",
+  "V1",
+  "R4",
+  "N1",
+  "N4"
+ ],
+ "middle_metric": [],
+ "bars": {
+  "q2_readable": 0.5,
+  "q2_well": 0.8,
+  "r_cluster": 0.96,
+  "r_middle": 0.79,
+  "tau_drop": 0.86,
+  "fisher_level": 0.9,
+  "delta_loc": 0.1,
+  "s_prime": 0.5,
+  "flip_adds_nothing": 1,
+  "waveD_null_band": 0.47,
+  "kendall_null_se_n48": 0.09974356403197072,
+  "tau_0.86_as_rho_bivariate_normal": 0.9759167619387473
+ },
+ "lens_disclosure": {
+  "abs_40D1_range": 177775419.36976,
+  "E1_range": 50995021.00174427,
+  "r_pearson_LENS_D1": -0.9913725024765941,
+  "r_pearson_LENS_V1": 0.9959707520802635,
+  "r_pearson_LENS_N4": 0.978019911236728,
+  "r_spearman_LENS_V1": 0.9957663916630481,
+  "r_spearman_LENS_N4": 0.97818063395571
+ },
+ "figs": {
+  "clustermap_n0E": "/Users/yilu/Documents/GitHub/RTS-GMLC-e69/trial_0826/ercot/analysis/rts_rule_E/figs/fig_clustermap_n0E.png",
+  "clustermap_waveD": "/Users/yilu/Documents/GitHub/RTS-GMLC-e69/trial_0826/ercot/analysis/rts_rule_E/figs/fig_clustermap_waveD.png",
+  "parity": "/Users/yilu/Documents/GitHub/RTS-GMLC-e69/trial_0826/ercot/analysis/rts_rule_E/figs/fig_loocv_parity.png",
+  "dropone": "/Users/yilu/Documents/GitHub/RTS-GMLC-e69/trial_0826/ercot/analysis/rts_rule_E/figs/fig_dropone_overlap.png",
+  "location": "/Users/yilu/Documents/GitHub/RTS-GMLC-e69/trial_0826/ercot/analysis/rts_rule_E/figs/fig_location_panel.png"
+ },
+ "random_E_grep": "see PASS block printed by --all"
+}

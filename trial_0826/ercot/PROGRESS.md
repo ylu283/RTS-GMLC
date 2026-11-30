@@ -1,5 +1,28 @@
 # ERCOT PROGRESS (prompts 26 → 36, 52, 53–55, 57, 58)
 
+## Prompt 69 — track B objective vector by the RTS-GMLC criteria (v1.1, 2026-11-30; executor; zero simulation; PROVISIONAL)
+
+Track B re-selects the ERCOT objective vector with the RTS method (clusters at 0.96, Kendall τ, drop-one front
+status, LOOCV Q², nested-Q² location, judgment for M); no rule-v2 statistic (no B_j, IDR/B, Mantel, role table,
+family cap). Branch `ercot/69-rts-criteria` (worktree `RTS-GMLC-e69`) on tx123 c1b1dd3. Output
+`analysis/rts_rule_E/` only: `RTS_RULE_SELECTION.md`, `rts_criteria_E.py --all`, `test_rts_criteria_E.py` (8/8),
+csvs (candidates / pairs / dropone / vectors / matrices), `rts_criteria_E_decision.json`, 5 figures. Python
+`/opt/anaconda3/bin/python`; house GP `ercot_gp_status.fit/loo`, seed 69 (identical to seed 0). Two commits: Stage 1
+(§0–§3, §5, §6, csvs, decision json) before the 11-24 design-space json or any POOL_N0E_STANDINGS is opened; Stage 2
+adds §4 (track-A comparison, HV) and `design_space_E_trackB.json`.
+
+- [x] R1/R2: 7 candidates; R1 DEAD (0 on 48/48); R2 UNREADABLE (Q² 0.06); R4 READABLE (0.53); E1 0.94, N1 0.91,
+  N4 0.95, V1 0.99 WELL-MODELLED. Lens E1 − 40·D1 ≈ −40·D1 (swing $177.8M vs E1 range $51.0M), r 0.996 with V1.
+- [x] R3/R4: no pair reaches min(r_P, r_S) 0.96 → no cluster. BORDERLINE V1–N4 0.957 [0.931, 0.974], V1–N1 0.949,
+  N1–N4 0.950; τ_b V1–N4 0.858. Sanity Spearman V1–N4 0.966 / E1–X1 0.982 / N1–V1 0.950 reproduced.
+- [x] R5: from the 5 survivors (front 22/48) dropping V1 flips 0, N1 1 (add nothing), N4 5, R4 6, E1 20.
+- [x] R6: E1 SENSITIVE (Δ_loc +0.25); V1 INSENSITIVE (Q²_T 0.991, Δ_loc +0.002); N4 / N1 / R4 TILT-ONLY.
+- [x] **B = (E1, R4, N4), M = 3, PROVISIONAL**; Pareto fraction 0.44 (21/48). Alternatives (V1, E1, R4) 0.33 (if the
+  BORDERLINE V1–N4 pair is clustered, V1 survives by meaning — the vector changes) and (E1, N4) 0.27 (if R4 is too
+  thin). Resolution caveat: 4 of N4's 5 extra front points over E1+V1+R4 lie within N4's LOO RMSE 54 line-h.
+- [ ] Stage 2: §4 vs track A (V1 · E1), HV with ref = worst + 10 % of range, `design_space_E_trackB.json`.
+- [ ] Three acceptance reviews (strategy session) → quoted in §3; Kay / PI ratify in the morning.
+
 ## Prompt 68 — EMULATOR knee point + GP uncertainty figures for the overnight report (v1, 2026-11-30; executor; no PCM, no CRC)
 
 EMULATOR — figures only; nothing enters a ledger, the plan or a decision row. Branch `ercot/68-knee-uncertainty`

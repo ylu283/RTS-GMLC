@@ -1,0 +1,188 @@
+# RTS_RULE_SELECTION — track B: the ERCOT objective vector by the RTS-GMLC criteria (prompt 69 v1.1)
+
+**STATUS: PROVISIONAL.** Executor recommendation 2026-11-30. The strategy
+session's three acceptance reviewers vote on it (§4 protocol); Kay / the
+PI ratify. Nothing here enters a plan or a ledger. Zero simulation.
+Branch `ercot/69-rts-criteria`, base `ercot/tx123` @ c1b1dd3. Stage 1
+(this file §0–§3, §5, §6 + every csv) is committed BEFORE the executor
+opens `waves/design_space_E_2026-11-24.json` or any
+`POOL_N0E_STANDINGS*.md`; §4 (the track-A comparison) is a second commit.
+
+Every number below is in a csv under `analysis/rts_rule_E/`:
+`rts_criteria_E_candidates.csv` (R2, R6, drop-one from the survivor set),
+`rts_criteria_E_pairs.csv` (R3, R4), `rts_criteria_E_dropone.csv` (R5),
+`rts_criteria_E_vectors.csv` (R8), `rts_criteria_E_matrix_*.csv` (the
+full matrices), `rts_criteria_E_decision.json` (vector B).
+
+## 0. Answer (PROVISIONAL)
+
+By the RTS-GMLC criteria applied to the 48 n0_E rows, vector **B = (E1,
+R4, N4), M = 3**, all minimize: system production cost, thermal on/offs,
+and L252 pocket flowgate hours. R1 is DEAD (0 on 48/48 rows). R2 is
+UNREADABLE (LOOCV Q² 0.06). V1 (true curtailment) and N1 (ERCOT-wide
+line-hours) are READABLE but add nothing to the non-dominated set once N4
+is seated (drop-one flips 0 and 1 of 48 points), and V1 does not respond
+to where the PEM sits (T alone gives Q² 0.991); both are co-reported. The
+Pareto fraction of the 48 rows under B is 0.44 (21 of 48). The closest
+alternative is (V1, E1, R4), M = 3, Pareto fraction 0.33 (16 of 48): it is
+the vector that results if the BORDERLINE V1–N4 pair (min r 0.957, bar
+0.96) is read as one cluster with V1 as survivor, and it is the vector
+whose every seat adds front points resolved above the seat's own LOO
+RMSE. The second alternative is (E1, N4), M = 2, 0.27 (13 of 48), if R4's
+Q² 0.53 is judged too thin a surface to seat. Label: PROVISIONAL.
+
+## 1. The method, item by item, and what each item gave
+
+| # | RTS item | ERCOT application | Result |
+|---|---|---|---|
+| R1 | Candidate pool = PI-named outcomes + the 09-19 additions | 7 candidates E1, V1, R1, R2, R4, N1, N4 (all min); D1, X1, the net-cost lens E1 − 40·D1 and N1_off = N1 − N4 are diagnostic columns. N4 == N4_L252 asserted on 48/48 and 18/18 rows (congestion admitted because the ERCOT definition audit is done — a stated deviation from RTS, which kept congestion as a diagnostic). Lens disclosure: the 40·D1 swing is $177.8M against an E1 range of $51.0M, so the lens is ≈ −40·D1 (r_P lens–D1 −0.991) and clusters with V1 (0.996) and N4 (0.978). | 7 graded; 4 diagnostics printed |
+| R2 | No measured noise floor → LOOCV RMSE is the working resolution | House Matérn-2.5 ARD GP (`ercot_gp_status.fit` / `loo`, `DEFAULT_ARM` m52+std) on u_1..u_6, standardized y, identity transform, hyperparameters fitted once on all 48, exact LOO. READABLE iff Q² ≥ 0.5; WELL-MODELLED iff Q² ≥ 0.8. The RTS bar Q² ≥ 0.97 came from 2-D 81-point grids and does not transfer to a 6-D Sobol design of 48. Candidates are levels, not Δ vs base: every statistic here is shift-invariant. | R1 DEAD; R2 UNREADABLE (0.064); R4 READABLE (0.526); E1 0.936, N1 0.909, N4 0.955, V1 0.993 WELL-MODELLED |
+| R3 | Correlation clusters at r ≥ 0.96 | Oriented Pearson AND Spearman on n0_E; REDUNDANT iff min(r_P, r_S) ≥ 0.96 AND complete linkage AND sign agrees on the 18 wave-D rows; BORDERLINE iff the Fisher-z 90 % interval of min(r_P, r_S) contains 0.96 (disclosed, not clustered). Middle metric = readable candidate with \|r\| ≥ 0.79 to every other readable one. Wave-D null band at n = 18 is ±0.47. | **No pair reaches 0.96; no cluster.** BORDERLINE: V1–N4 0.957 [0.931, 0.974]; V1–N1 0.949 [0.918, 0.969]; N1–N4 0.950 [0.919, 0.969]. No middle metric. Sanity values reproduced: Spearman V1–N4 0.966, E1–X1 0.982, N1–V1 0.950 |
+| R4 | Kendall τ_b ≥ 0.86 supports dropping | τ_b on every pair. Under bivariate normality τ 0.86 ≈ ρ 0.976, slightly stricter than r 0.96; null SE at n = 48 is 0.10. | V1–N4 0.858 (just under); V1–N1 0.817; N1–N4 0.821; E1–N4 −0.770 |
+| R5 | Drop-one front sensitivity | Overlap = fraction of 48 points whose non-dominated status is unchanged when a member is dropped; "adds nothing" iff ≤ 1 point flips. Computed from the post-R3 survivor set and every 2–5 member vector. Wave D (18 OAT rows) report-only. | From E1+V1+R4+N1+N4 (front 22): V1 0 flips, N1 1 flip (add nothing); N4 5, R4 6, E1 20. From E1+R4+N4 (front 21): N4 12, R4 8, E1 19 |
+| R6 | Location sensitivity earns the seat | Δ_loc = Q²_full − Q²_T (same GP class on T = pem_mw alone). SENSITIVE iff Δ_loc ≥ 0.10 AND wave-D S′ ≥ 0.5 at ≥ 2 of 3 levels; TILT-ONLY iff exactly one; INSENSITIVE otherwise. SCREENING_V3 reads cited, not used. | E1 SENSITIVE (+0.247; S′ 0.39/0.97/1.62). V1 INSENSITIVE (+0.002; 0.06/0.14/0.29). N4 TILT-ONLY (+0.047; 0.40/0.53/1.69; screening_v3 LOCATIONAL). N1 TILT-ONLY (−0.013; screening_v3 NOT LOCATIONAL). R4 TILT-ONLY (+0.059). R2 TILT-ONLY (+0.058) |
+| R7 | Stakeholder meaning | One line per candidate (§2). | All six alive candidates name one stakeholder question |
+| R8 | M target 3–5, inflation warning | Pareto fraction of the 48 rows under every 2–5 member vector of the five survivors (26 vectors) plus the 2-D cost × each fronts. | M = 3 B: 0.44 (21/48). M = 2 E1+N4: 0.27; E1+V1: 0.19. M = 4 E1+R4+N1+N4: 0.46 (N1 adds 1 flip). M = 5: 0.46 |
+| R9 | Judgment, written reasons | §3. PROVISIONAL. | B = (E1, R4, N4) |
+| R10 | Everything stays stored | All 7 candidate columns and the diagnostics stay in the n0_E pool tables; re-selection needs no re-run. | yes |
+
+## 2. Evidence table (prompt-22 Step 4 format)
+
+| candidate | stakeholder meaning | direction | readable (Q², RMSE, range/RMSE) | cluster (r_P, r_S, τ vs closest readable) | drop-one overlap (from the 5-survivor set) | location verdict (Δ_loc; S′ L60/L120/L180) | Pareto fraction effect | recommendation |
+|---|---|---|---|---|---|---|---|---|
+| E1 | system production cost (ERCOT operator / ratepayers; E4 would be the consumer-payment view) | min | WELL-MODELLED (0.936, $3.30M, 15.4) | R4: −0.742, −0.761, τ −0.577 → DISTINCT (strongest trade-off is E1–N4 −0.946) | 0.583 (20 flip; front 22→2) | SENSITIVE (+0.247; 0.39/0.97/1.62) | in B: 0.44; without E1 (R4+N4) 0.04 | SEAT |
+| V1 | true VRE curtailment (wind owners, PUCT renewables) | min | WELL-MODELLED (0.993, 49,843 MWh, 46.8) | N4: 0.957, 0.966, τ 0.858 → BORDERLINE | 1.000 (0 flip; front 22→22) | INSENSITIVE (+0.002; 0.06/0.14/0.29) | B + V1: 0.44 (0 flip); V1 for N4: 0.33 | CO-REPORT (adds nothing with N4 seated; T-only) |
+| R1 | firm-load reliability: load shed | min | DEAD (0 on 48/48 rows; no fit) | – | – | DEAD | – | DROP (dead; guardrail stays) |
+| R2 | ancillary-service adequacy: RRS/ECRS reserve shortfall | min | UNREADABLE (0.064, 29.3 MWh, 4.3) | E1: 0.038, 0.014, τ 0.018 → n/a (unreadable) | not in survivor set | TILT-ONLY (+0.058; 3.05/1.66/1.69) | – | DROP (unreadable; guardrail stays) |
+| R4 | thermal fleet cycling O&M: `Total on/offs` counts starts AND stops (≈ 2 × RTS g5) | min | READABLE (0.526, 81.1 on/offs, 6.7) | N4: 0.763, 0.774, τ 0.586 → DISTINCT | 0.875 (6 flip; front 22→16) | TILT-ONLY (+0.059; 1.74/1.57/3.06) | B without R4 (E1+N4): 0.27 | SEAT (thin surface; see §3) |
+| N1 | ERCOT-wide congestion: line-hours ≥ 99 % over all lines | min | WELL-MODELLED (0.909, 88.6 line-h, 14.4) | N4: 0.956, 0.950, τ 0.821 → BORDERLINE | 0.979 (1 flip; front 22→21) | TILT-ONLY (−0.013; 1.46/2.83/2.67) | B + N1: 0.46 (1 flip) | CO-REPORT (adds ≤ 1 flip; screening_v3 NOT LOCATIONAL) |
+| N4 | bus-120 export (L252) relief: pocket flowgate hours (transmission planner) | min | WELL-MODELLED (0.955, 54.5 line-h, 21.3) | V1: 0.957, 0.966, τ 0.858 → BORDERLINE | 0.896 (5 flip; front 22→17) | TILT-ONLY (+0.047; 0.40/0.53/1.69) | B without N4 (E1+R4): 0.19 | SEAT (the near-copy that carries front and location tilt) |
+
+Diagnostics (not candidates): D1 Q² 0.979, X1 0.949, LENS 0.988, N1_off
+0.388. X1 tracks E1 (r_P 0.989, r_S 0.982) as RTS reported per-site NPV.
+Wave-D (18 rows) Pareto fractions are report-only (`rts_criteria_E_vectors.csv`,
+column `pareto_fraction_waveD`): OAT singles cannot show trade-offs.
+
+## 3. Recommendation and reasons (PROVISIONAL)
+
+**B = (E1, R4, N4), M = 3, all minimize.** Co-reported: V1, N1.
+Guardrails unchanged: R1, R2 (plan §1.3). Diagnostics: D1, X1, lens, N1_off.
+
+Reasons, in the order the method runs:
+
+1. **R2 removes R1 and R2.** R1 is 0 on every row. R2's GP explains 6 % of
+   its variance (cov95 45/48 with a band that spans the data): the surface
+   has no shape to optimize. Both stay as plan guardrails.
+2. **R3 forms no cluster.** The strongest pair, V1–N4, sits at min(r_P,
+   r_S) 0.957 against the 0.96 bar, with a Fisher-z 90 % interval
+   [0.931, 0.974]: BORDERLINE, disclosed. V1–N1 and N1–N4 are BORDERLINE
+   too. Under the letter of R3 all five readable candidates survive. The
+   wave-D signs agree on every one of the three pairs (V1–N4 0.77 / 0.65,
+   outside the ±0.47 null band; the N1 pairs 0.46–0.53, at the band's
+   edge).
+3. **R4 agrees with R3.** τ_b V1–N4 is 0.858, just under the 0.86 bar that
+   would support dropping one of them.
+4. **R5 decides between the near-copies.** From the five-survivor set
+   (front 22 of 48), dropping V1 flips 0 points and dropping N1 flips 1:
+   both "add nothing" by the ≤ 1-flip rule. Dropping N4 flips 5, R4 6,
+   E1 20. Removing V1 and N1 leaves E1+R4+N4, where every member flips
+   ≥ 8 points.
+5. **R6 confirms the direction of R5.** V1 is a function of total PEM MW
+   alone on the box: T gives Q² 0.991 and the six-site GP adds 0.002.
+   Wave D agrees (S′ 0.06 / 0.14 / 0.29: size-driven). N4 keeps a
+   location tilt (S′ passes at L120 and L180; SCREENING_V3 reads N4
+   LOCATIONAL and N1 NOT LOCATIONAL; LOCATION_CONTRAST_E reads N4
+   LOCATION EFFECT on 3 of 4 matched-total pairs). E1 is the one candidate
+   SENSITIVE on both reads. RTS seated curtailment because it was
+   location-sensitive 15/15 pairs; on ERCOT's box it is not.
+6. **R7 does not override.** V1 is the clearer stakeholder quantity, but
+   the survivor rule applies inside a cluster, and no cluster formed. N4
+   names one flowgate the planner can act on.
+7. **R8: M = 3 at 0.44.** The RTS M = 4 fronts were 15 / 71 / 73 of 81
+   cells (0.19 / 0.88 / 0.90). ERCOT's M = 3 vector leaves 21 of 48 rows
+   non-dominated. M = 4 adds N1 for one flip (0.46). M = 2 (E1+N4) gives
+   0.27 but loses R4's 8 front points.
+
+**R4 is the thin seat.** Q² 0.526 is 0.026 above the bar; cov95 44/48;
+range/RMSE 6.7. Of the 8 front points R4 adds to E1+N4, 6 are separated
+from their dominators by more than R4's LOO RMSE (81 on/offs). The seat is
+real at this resolution but the surface will be the hardest to drive.
+
+**Resolution caveat on V1 vs N4** (R2's working-resolution idea applied to
+R5, not an RTS item). The 5 front points N4 adds to E1+V1+R4 have margins
+2–41 line-h; 4 of 5 lie within N4's LOO RMSE (54 line-h). The 7 front
+points V1 adds to E1+R4 (without N4) have margins ≥ 125,009 MWh, all above
+V1's RMSE (49,843 MWh). Front size therefore does not separate V1 from
+N4; the seat goes to N4 on R5 (V1 adds 0 flips with N4 present) and R6
+(V1 is T-only), and the choice is a judgment Kay should ratify or reverse.
+
+**Does the vector change if the BORDERLINE pair were clustered?** Yes. If
+V1–N4 (and by complete linkage V1–N1, N1–N4, all ≥ 0.949) were one
+cluster, V1 survives by stakeholder meaning and the vector becomes
+**(V1, E1, R4)**, front 16 of 48 (0.33).
+
+**Two closest alternatives.**
+
+| alternative | M | Pareto fraction | when to prefer it |
+|---|---|---|---|
+| (V1, E1, R4) | 3 | 0.33 (16/48) | the BORDERLINE V1–N4 pair is read as a cluster with V1 as survivor; or the resolution caveat is weighed (N4's extra front points within one LOO RMSE); every seat's front points are resolved above its RMSE |
+| (E1, N4) | 2 | 0.27 (13/48) | R4 at Q² 0.53 is judged too thin a surface to seat; the E1–N4 trade-off (r −0.946) is the one clean conflict in the pool |
+
+(Acceptance reviews: to be quoted here by the strategy session.)
+
+## 4. Side by side with track A
+
+(Stage 2 — second commit. Not written until Stage 1 is committed.)
+
+## 5. What this method cannot see
+
+The RTS criteria carry no noise ruler and no residual test. "Readable"
+here means a GP explains the LOOCV variance above a bar chosen for a 6-D
+Sobol design; it does not say whether the unexplained part is PCM chatter
+or a real surface the GP misses, and it cannot say whether a front point
+separated by less than one LOO RMSE is a trade-off or a repeat of the
+same design. The cluster test compares ranks and levels across the 48
+rows; it cannot say whether two near-copies would separate after total MW
+is removed, and the BORDERLINE band (0.931–0.974 around 0.957) is wide
+at n = 48. The drop-one count depends on the 48 rows sampled; a different
+Sobol draw would move the small counts (0, 1, 5). The location read on
+n0_E is a nested-Q² difference, which is blind to a location effect
+that the ARD GP absorbs into the same lengthscales as total MW, and the
+wave-D S′ comes from six wind sites at three fixed levels. None of these
+items measures replicate noise; prompt 52's σ_c and B_j exist but are not
+used here by design (an appendix in `rts_criteria_E_candidates.csv` is
+not provided: this method does not quote them).
+
+## 6. Parameters and SHAs
+
+- Base `ercot/tx123` @ c1b1dd3; branch `ercot/69-rts-criteria`; worktree
+  `RTS-GMLC-e69`. Stage-1 commit SHA: see PROGRESS.md.
+- Interpreter `/opt/anaconda3/bin/python` 3.13.9; torch 2.10.0; gpytorch
+  1.15.1; botorch not installed (not needed); numpy 2.3.5; pandas 2.3.3;
+  scipy 1.16.3; matplotlib 3.10.6; seaborn 0.13.2.
+- GP: `analysis/ercot_gp/ercot_gp_status.fit(U, y, DEFAULT_ARM)`
+  (m52 + std, inferred noise, no prior, `FIT_IMPL is None` asserted);
+  `loo(gp, y, DEFAULT_ARM)["metrics"]` (`r2` = Q², `rmse`, `cov95`,
+  `rmse_pct_range`); `torch.manual_seed(69)` via `ercot_gp_status.SEED =
+  69`. The house default seed 0 gives identical Q² on every candidate
+  (`q2_seed0` column): the fit is deterministic.
+- Data: `pool_standings.build_wave(wave="n0_E", verbose=False)` (48 rows,
+  suspect 0); X from `waves/n0_E/design_matrix.csv` (`u_*`, `mw_*`,
+  `pem_mw`); bus-120 share s = (mw_163 + mw_270 + mw_274) / T. Wave D =
+  rows 1–18 of `analysis/pool/pool_wavedD_wide.csv`; S′ from
+  `analysis/pool/pool_standings.csv` (`S_prime_L60/L120/L180`);
+  screening reads from `analysis/pool/screening_v3_locational.csv`.
+  E1's twin-offer exclusion: POOL_N0E_v2 §2's assert, cited, not re-run.
+- Bars: Q² 0.5 / 0.8; r 0.96 (complete linkage; Fisher-z 90 %); middle
+  0.79; τ 0.86; ≤ 1 flip; Δ_loc 0.10; S′ 0.5 at ≥ 2 of 3; M 2–5.
+- Never read: `extracts/random_E`, `waves/random_E`;
+  `ercot_gp_loader.load` and `land_ercot_n0.load()` not called. `grep -n
+  random_E rts_criteria_E.py` returns only the docstring and the grep
+  line itself (printed by `--all`).
+- Tests: `test_rts_criteria_E.py` 8/8 (cluster rule, survivor, Fisher
+  interval, Kendall vs scipy with ties, non-dominated mask and Pareto
+  fraction, drop-one overlap and margins, vector key, readable grades).
+- Figures (`figs/`): `fig_clustermap_n0E.png`, `fig_clustermap_waveD.png`,
+  `fig_loocv_parity.png` (Q², RMSE, cov95, range/RMSE per panel),
+  `fig_dropone_overlap.png`, `fig_location_panel.png`. Bold labels and
+  ticks; assert-before-draw.
