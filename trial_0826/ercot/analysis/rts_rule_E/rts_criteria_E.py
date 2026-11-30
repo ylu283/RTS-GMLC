@@ -73,13 +73,33 @@ FLIP_ADDS_NOTHING = 1
 M_RANGE = (2, 5)
 WAVED_NULL_BAND = 0.47
 
+# Disclosure only (acceptance round): rule-v2 B_j (POOL_N0E_STANDINGS_v2 §3, two-run scale, pooled nu) and the
+# noise_v3 perturbation bar / sigma_hat (ercot_noise_seed.json per_candidate B_pert / sigma_hat_pert). NOT used by
+# this method; printed beside the R6 verdict and the R4 seat because the reviewers asked for the scale.
+RULE_V2_B = {"V1": 1.874e4, "E1": 1.862e6, "R4": 250.006, "N1": 216.565, "N4": 45.129, "R2": 111.791}
+STAGE_SHAS = {"stage1": "0bd2a55", "stage2": "dc5c5b9"}
+
+
+def _noise_bars():
+    p = os.path.join(ERCOT, "analysis", "noise_v3", "ercot_noise_seed.json")
+    try:
+        with open(p) as f:
+            pc = json.load(f)["per_candidate"]
+        return ({k: float(v["B_pert"]) for k, v in pc.items() if "B_pert" in v},
+                {k: float(v["sigma_hat_pert"]) for k, v in pc.items() if "sigma_hat_pert" in v})
+    except (OSError, KeyError, ValueError):
+        return {}, {}
+
+
+NOISE_B, NOISE_SIGMA = _noise_bars()
+
 DIRECTION = {c: "min" for c in CANDIDATES}
 DIRECTION.update({"D1": "-", "X1": "min", "LENS": "min", "N1_off": "min"})
 
 # R7 stakeholder meaning (prompt 69 §6 item 8)
 MEANING = {
     "E1": "system production cost (ERCOT operator / ratepayers; E4 would be the consumer-payment view)",
-    "V1": "true VRE curtailment (wind owners, PUCT renewables)",
+    "V1": "true VRE curtailment (wind owners: PTC revenue)",
     "R1": "firm-load reliability: load shed (DEAD here, 0 on every row)",
     "R2": "ancillary-service adequacy: RRS/ECRS reserve shortfall",
     "R4": "thermal fleet cycling O&M: `Total on/offs` counts starts AND stops (about 2 x RTS g5)",
@@ -365,7 +385,10 @@ def fig_clustermap(rp, rs, tag, n, title):
                     color="black")
             if a != b and min(rp.iat[ia, jb], rs.iat[ia, jb]) >= R_CLUSTER:
                 ax.add_patch(plt.Rectangle((j, i), 1, 1, fill=False, ec="green", lw=3))
-    g.fig.suptitle(f"{title}\nPearson (top) / Spearman (bottom); green = min(r_P, r_S) >= {R_CLUSTER}; n = {n}",
+    n_green = sum(1 for i in range(len(ids)) for j in range(i + 1, len(ids))
+                  if min(rp.iat[i, j], rs.iat[i, j]) >= R_CLUSTER)
+    reached = f"({n_green} pair{'s' if n_green != 1 else ''} reached)" if n_green else "(none reached)"
+    g.fig.suptitle(f"{title}\nPearson (top) / Spearman (bottom); green = min(r_P, r_S) >= {R_CLUSTER} {reached}; n = {n}",
                    fontsize=11, y=0.995)
     _bold(ax)
     for t in g.ax_cbar.get_yticklabels():
@@ -424,7 +447,8 @@ def fig_dropone(rows, vector_label):
     cols = ["C3" if a else "C0" for a in df["adds_nothing"]]
     ax.bar(df["dropped"], df["flipped"], color=cols)
     for i, (f, fs, fd) in enumerate(zip(df["flipped"], df["front_full"], df["front_drop"])):
-        ax.text(i, f + 0.3, f"{f} flip\n{fs}->{fd}", ha="center", fontsize=9, fontweight="bold")
+        y_txt = max(f + 0.3, FLIP_ADDS_NOTHING + 1.2)       # keep the label clear of the dashed bar line
+        ax.text(i, y_txt, f"{f} flip\n{fs}->{fd}", ha="center", fontsize=9, fontweight="bold")
     ax.axhline(FLIP_ADDS_NOTHING + 0.5, color="k", ls="--", lw=1)
     ax.set_xlabel("dropped objective")
     ax.set_ylabel("points whose ND status flips (of 48)")
@@ -468,7 +492,9 @@ def fig_location(X, Y, cand_tab, cands):
         cb.set_label("bus-120 share s", fontweight="bold")
         for t in cb.ax.get_yticklabels():
             t.set_fontweight("bold")
-    fig.suptitle("Location panel: level vs total MW, colour = bus-120 share; Delta_loc = Q2_full - Q2_T", fontsize=12)
+    fig.suptitle("Location panel: level vs total MW, colour = bus-120 share; Delta_loc = Q2_full - Q2_T\n"
+                 "V1 and N4 look identical in T; the R6 verdict (Delta_loc, bounded by 1 - Q2_T) is not visible here",
+                 fontsize=11)
     fig.tight_layout()
     path = os.path.join(FIGS, "fig_location_panel.png")
     fig.savefig(path, dpi=120)
@@ -522,10 +548,21 @@ def run_all():
             gp, r, m = house_gp(U, y)
             loo_res[c] = (r, m)
             rec.update(m)
-            _, _, mT = house_gp(T, y)
+            _, rT, mT = house_gp(T, y)
             rec["q2_T"] = mT["q2"]
             rec["rmse_T"] = mT["rmse"]
             rec["delta_loc"] = m["q2"] - mT["q2"]
+            # acceptance fix (power-systems vote): Delta_loc is bounded by the headroom 1 - Q2_T
+            rec["dloc_headroom"] = 1.0 - mT["q2"]
+            rec["dloc_over_headroom"] = rec["delta_loc"] / rec["dloc_headroom"] if rec["dloc_headroom"] > 0 else np.nan
+            resid_T = y - rT["mu_t"]                     # LOO residual after T alone
+            rec["resid_after_T_range"] = float(np.ptp(resid_T))
+            rec["resid_after_T_sd"] = float(resid_T.std(ddof=1))
+            for src, B in (("B_v2", RULE_V2_B.get(c)), ("B_pert", NOISE_B.get(c))):
+                rec[f"resid_after_T_range_over_{src}"] = rec["resid_after_T_range"] / B if B else np.nan
+            rec["B_v2_not_used"] = RULE_V2_B.get(c, np.nan)
+            rec["B_pert_not_used"] = NOISE_B.get(c, np.nan)
+            rec["sigma_hat_pert_not_used"] = NOISE_SIGMA.get(c, np.nan)
             _, _, m0 = house_gp(U, y, seed=0)          # house default seed, sensitivity only
             rec["q2_seed0"] = m0["q2"]
         rec["readable"] = readable_grade(rec["q2"], dead)
@@ -683,7 +720,8 @@ def run_all():
     # ---- evidence table (prompt 22 Step 4 format) ------------------------------
     lines = ["| candidate | stakeholder meaning | direction | readable (Q2, RMSE, range/RMSE) | "
              "cluster (r_P, r_S, tau vs closest readable) | drop-one overlap (from survivor set) | "
-             "location verdict (Delta_loc; S' L60/L120/L180) | Pareto fraction effect | recommendation |",
+             "location verdict (Delta_loc = share of headroom 1 - Q2_T; residual-after-T range in B units; "
+             "S' L60/L120/L180) | Pareto fraction effect | recommendation |",
              "|---|---|---|---|---|---|---|---|---|"]
     for c in CANDIDATES:
         r = cand.loc[c]
@@ -705,8 +743,10 @@ def run_all():
               if np.isfinite(r["dropone_from_survivors_overlap"]) else "not in survivor set")
         lines.append(
             f"| {c} | {MEANING[c]} | min | {r['readable']} ({r['q2']:.3f}, {r['rmse']:.3g}, {r['range_over_rmse']:.1f}) | "
-            f"{cl} -> {st} | {d1} | {r['location']} ({r['delta_loc']:+.3f}; {r['s_prime_L60']:.2f}/{r['s_prime_L120']:.2f}/"
-            f"{r['s_prime_L180']:.2f}) | see vectors csv | __REC_{c}__ |")
+            f"{cl} -> {st} | {d1} | {r['location']} ({r['delta_loc']:+.3f} = {100 * r['dloc_over_headroom']:.0f} % of "
+            f"headroom {r['dloc_headroom']:.3f}; resid-after-T range {r['resid_after_T_range']:.3g} = "
+            f"{r['resid_after_T_range_over_B_v2']:.1f} B_v2 / {r['resid_after_T_range_over_B_pert']:.1f} B_pert; "
+            f"S' {r['s_prime_L60']:.2f}/{r['s_prime_L120']:.2f}/{r['s_prime_L180']:.2f}) | see vectors csv | __REC_{c}__ |")
     with open(os.path.join(OUT, "rts_criteria_E_evidence_table.md"), "w") as f:
         f.write("\n".join(lines) + "\n")
 
@@ -741,6 +781,9 @@ def run_all():
                             "r_pearson_LENS_V1": float(rp.loc["LENS", "V1"]), "r_pearson_LENS_N4": float(rp.loc["LENS", "N4"]),
                             "r_spearman_LENS_V1": float(rs.loc["LENS", "V1"]), "r_spearman_LENS_N4": float(rs.loc["LENS", "N4"])},
         "figs": figs, "random_E_grep": "see PASS block printed by --all",
+        "stage_shas": dict(STAGE_SHAS),
+        "slate_note": "all 48 n0_E rows have all six sites nonzero (min mw per site 0.19-6.69 MW); the six sites are "
+                      "the E-D3 slate (wave-D top-6 by relief/MW); location reads are within-slate",
     }
     with open(os.path.join(OUT, "rts_criteria_E_summary.json"), "w") as f:
         json.dump(summary, f, indent=1, default=float)
@@ -817,6 +860,12 @@ DECISION = {
          "why": "if R4 at Q2 0.53 (cov95 44/48, range/RMSE 6.7) is judged too thin a surface to seat; "
                 "Pareto fraction 0.27 (13 of 48)"},
     ],
+    # acceptance round (three votes: statistics ACCEPT WITH NOTES, audience ACCEPT WITH NOTES, power systems REJECT
+    # -> (V1, E1, R4)); majority keeps B; the two readings are co-equal and Kay adjudicates one number.
+    "alternative_coequal": ["V1", "E1", "R4"],
+    "adjudication_number": "V1–N4 min(r_P,r_S) 0.957 vs bar 0.96 (Fisher-z 90 % [0.931, 0.974])",
+    "rts_1006_pattern_vector": ["V1", "E1", "R4"],
+    "preregistered_collapse": "M collapses to 2 (E1, N4) if R4's LOOCV Q2 falls below 0.5 on the next wave",
 }
 
 
@@ -909,6 +958,21 @@ def write_trackB_json(dec):
     ds["M"] = len(new_obj)
     ds["co_reported"] = co
     ds["objective_rule"] = "prompt 69 track B (RTS-GMLC criteria); PROVISIONAL; track A = AMENDMENT 2026-11-24"
+    # stale track-A text with N4 seated: keep the originals for diff, state the track-B reading beside them
+    rep = ds["reporting"]
+    rep["beside_N4_co_reported__trackA_text_kept_for_diff"] = rep.pop("beside_N4_co_reported")
+    rep["beside_N4_seated"] = ("N4 is a SEATED objective under track B: report -N5 and L252 mean flow beside it; "
+                               "assert every round N4 == N4_L252, else report the pocket sum with the split; V1 "
+                               "(displaced) and N1 are co-reported at every station")
+    rep["vectors"] = ("track B (PROVISIONAL): every station reports B = E1 · R4 · N4, the co-equal reading "
+                      "V1 · E1 · R4 as a secondary lane, and track A V1 · E1; prompt 71 consumes this file only "
+                      "after ratification. [track A text kept for diff: " + rep["vectors"] + "]")
+    ds["disclosure"] = ("Track B (prompt 69, RTS-GMLC criteria) is PROVISIONAL and post hoc to the same data as "
+                        "track A: it was selected on the 48 n0_E rows after the track-A walk was known. Three "
+                        "acceptance votes: statistics ACCEPT WITH NOTES, audience ACCEPT WITH NOTES, power systems "
+                        "REJECT (would seat V1 · E1 · R4). The majority keeps E1 · R4 · N4; (V1, E1, R4) is a "
+                        "co-equal reading; the one number Kay adjudicates is V1–N4 min(r_P, r_S) 0.957 vs the 0.96 "
+                        "bar. [track A text kept for diff: " + ds["disclosure"] + "]")
     assert list(ds.keys()) == keys_before, "top-level keys changed"
     assert not (set(new_obj) & set(ds["guardrails"])), "an id is both objective and guardrail"
     assert not (set(new_obj) & set(co)), "an id is both objective and co_reported"
@@ -951,7 +1015,7 @@ def stage2():
     with open(os.path.join(OUT, "rts_criteria_E_summary.json")) as f:
         s = json.load(f)
     s["stage2"] = {"trackB_json": path, "methods_E_check": methods_ok, "hv_ref": f"worst + {HV_REF_FRACTION:.0%} of range",
-                   "trackA_source": TRACK_A_JSON, "sha": git_sha()}
+                   "trackA_source": TRACK_A_JSON, "sha": STAGE_SHAS["stage2"], "head_at_run": git_sha()}
     with open(os.path.join(OUT, "rts_criteria_E_summary.json"), "w") as f:
         json.dump(s, f, indent=1, default=float)
     print(tab.to_string())

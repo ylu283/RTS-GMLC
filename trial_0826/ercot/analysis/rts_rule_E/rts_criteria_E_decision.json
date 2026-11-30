@@ -60,6 +60,18 @@
    "pareto_count_n0E": 13
   }
  ],
+ "alternative_coequal": [
+  "V1",
+  "E1",
+  "R4"
+ ],
+ "adjudication_number": "V1\u2013N4 min(r_P,r_S) 0.957 vs bar 0.96 (Fisher-z 90 % [0.931, 0.974])",
+ "rts_1006_pattern_vector": [
+  "V1",
+  "E1",
+  "R4"
+ ],
+ "preregistered_collapse": "M collapses to 2 (E1, N4) if R4's LOOCV Q2 falls below 0.5 on the next wave",
  "pareto_fraction_n0E": 0.4375,
  "pareto_count_n0E": 21,
  "M": 3,
@@ -100,6 +112,6 @@
   "N1",
   "N4"
  ],
- "sha_stage1_inputs": "c1b1dd3",
+ "sha_stage1_inputs": "dc5c5b9",
  "seed": 69
 }

@@ -26,7 +26,16 @@ adds §4 (track-A comparison, HV) and `design_space_E_trackB.json`.
   N1 AGREE). HV (ref = worst + 10 % of range, unit box): A 0.70 (M = 2), B 0.45 (M = 3), alt 1 0.55, alt 2 0.55; exact
   HV ≤ 125 ms up to M = 5. `design_space_E_trackB.json` (E1 / R4 / N4 seats, M = 3, V1 + N1 co-reported) loads via
   `ercot_gp_loader.read_design_space` and `methods_E.common_E.DesignSpace`. Tests 9/9.
-- [ ] Three acceptance reviews (strategy session) → quoted in §3; Kay / PI ratify in the morning.
+- [x] Acceptance round (third commit): votes statistics ACCEPT WITH NOTES, audience ACCEPT WITH NOTES, power systems
+  REJECT → (V1, E1, R4); majority keeps B = (E1, R4, N4) PROVISIONAL with (V1, E1, R4) as a CO-EQUAL reading; the one
+  number Kay adjudicates is V1–N4 min(r_P, r_S) 0.957 vs bar 0.96 (Fisher-z 90 % [0.931, 0.974]). Fixes: R6 headroom
+  bound (Δ_loc ≤ 1 − Q²_T; V1 headroom 0.009, N4 0.093 — neither can reach 0.10) printed as share of headroom + residual
+  after T in B units (V1 SD 55.6k MWh = 3.0 B_v2 / 3.4 B_pert; disclosed, not used); slate artefact (all six E-D3 sites
+  nonzero on 48/48; screening_v3 grades V1 the MOST locational); LOCATION_CONTRAST V1 4/4 read added; R4 σ̂ 49 / B 147
+  disclosed, M collapses to 2 pre-registered; votes quoted verbatim in §3; decision json gains alternative_coequal +
+  adjudication_number (vector unchanged); trackB json stale text labelled "track A text, kept for diff"; figure labels.
+  Prompt 71 consumes design_space_E_trackB.json only after ratification (majority vector + co-equal secondary lane tonight).
+- [ ] Kay / PI ratify in the morning (adjudicate 0.957 vs 0.96).
 
 ## Prompt 68 — EMULATOR knee point + GP uncertainty figures for the overnight report (v1, 2026-11-30; executor; no PCM, no CRC)
 
