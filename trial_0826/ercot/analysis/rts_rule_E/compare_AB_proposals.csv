@@ -1,0 +1,7 @@
+pair,jaccard_exact_r1,n_shared_exact,min_cross_distance_u,median_nearest_cross_distance_u,n_r1,n_unique,vertex_fraction,site_110_at0/frac/at1,site_140_at0/frac/at1,site_146_at0/frac/at1,site_163_at0/frac/at1,site_270_at0/frac/at1,site_274_at0/frac/at1,mean_total_u
+A vs B,0,0,0.156814,0.972065,,,,,,,,,,
+A vs Balt,0.0175439,1,0,0.938786,,,,,,,,,,
+B vs Balt,0,0,0.0511143,0.30308,,,,,,,,,,
+A alone,,,,,40,24,0.525,29/6/5,20/3/17,30/10/0,0/0/40,5/0/35,12/5/23,3.31698
+B alone,,,,,40,37,0.125,20/6/14,30/7/3,17/23/0,0/18/22,1/19/20,0/0/40,3.45607
+Balt alone,,,,,40,34,0.225,19/21/0,19/20/1,24/16/0,1/20/19,11/9/20,5/0/35,3.10819

@@ -1,0 +1,1 @@
+EMULATOR wave (prompt 71, track B′ = (V1, E1, R4) (prompt 69 alternative 1, PROVISIONAL)): objectives_EMULATOR.csv = f_j(u) + Sigma_c chatter from the committed track GPs; no PCM ran; never submit, never ingest into a real ledger.

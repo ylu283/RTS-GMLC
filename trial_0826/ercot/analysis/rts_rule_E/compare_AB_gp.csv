@@ -1,0 +1,9 @@
+objective,fit,committed,arm,in_A,in_B,in_Balt,loo_cov95,loo_rms_z,loo_nlpd,loo_rmse,rmse_over_range,rmse_over_sigma_c,rmse_over_B,converged,mode_gap_nats,cv6_cov95,cv6_rms_z,rule_ii,rule_iii,rule_iv,verdict,lengthscales_u,noise_over_sigma_c
+V1,house,True,rbf+std,True,False,True,47,0.67431,11.7325,30633.2,0.0131199,6.99991,1.63472,,,0.98125,0.69794,False,True,False,house,1.85/1.91/1.85/1.95/1.48/1.20,3.96881
+V1,v2,False,rbf+std,True,False,True,44,0.993907,10.7948,11879.8,0.005088,2.71461,0.633955,True,119.096,0.85625,1.33109,True,True,False,house,4.66/5.85/5.63/5.60/2.41/1.86,0.982385
+E1,house,False,m52+std,True,True,True,47,0.882387,16.2522,3.30118e+06,0.0647354,10.5664,1.77303,,,0.9625,0.888751,False,True,True,v2,1.61/1.85/1.75/1.90/1.29/0.96,2.64624
+E1,v2,True,m52+std,True,True,True,45,0.916087,15.8054,1.95641e+06,0.0383648,6.26207,1.05077,True,52.8544,0.9125,1.17793,True,True,True,v2,2.75/3.59/4.31/4.33/2.09/1.41,0.610774
+R4,house,True,m52+std,False,True,True,44,1.00945,5.80101,81.0588,0.149831,1.24539,0.324227,,,0.864583,1.32735,False,True,False,house,0.91/1.30/1.05/1.32/0.79/0.71,0.857796
+R4,v2,False,rbf+std,False,True,True,45,1.0198,5.75744,77.3387,0.142955,1.18824,0.309347,True,15.1382,0.852083,1.43507,True,True,False,house,0.74/1.23/0.84/1.23/0.63/0.58,0.85723
+N4,house,False,m52+std,False,True,False,46,0.822029,5.16489,54.4584,0.0469874,5.19063,1.20673,,,0.952083,0.889166,False,True,True,v2,1.77/1.93/1.75/1.94/1.30/1.13,1.36774
+N4,v2,True,m52+std,False,True,False,47,0.878495,4.43886,27.6801,0.0238828,2.6383,0.613357,True,97.6897,0.908333,1.19261,True,True,True,v2,5.45/7.43/5.29/6.01/2.50/2.70,0.485063

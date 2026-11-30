@@ -1,0 +1,281 @@
+{
+ "label": "EMULATOR",
+ "track": "B",
+ "objectives": [
+  "E1",
+  "R4",
+  "N4"
+ ],
+ "pass_fail": [
+  {
+   "n": 1,
+   "check": "multi: 5 lanes x 4 rounds graded (s0 clean)",
+   "result": "5/5 lanes to the cap; lanes [0, 1, 2, 3, 4]",
+   "pass": true
+  },
+  {
+   "n": 2,
+   "check": "C1 ingest ok on every emulated round",
+   "result": "20/20",
+   "pass": true
+  },
+  {
+   "n": 3,
+   "check": "C2 / C3 per objective (q = 8 constants: C2 = cov95 <= 4 of 8, C3 = >= 3 of 8 with |z| > 3); record + REVIEW only",
+   "result": "E1: multi C2 0 C3 0 in 20 cells (rms z median 0.51); single C2 0 C3 0 in 0; R4: multi C2 0 C3 0 in 20 cells (rms z median 1.04); single C2 1 C3 0 in 12; N4: multi C2 0 C3 0 in 20 cells (rms z median 0.83); single C2 0 C3 0 in 12",
+   "pass": null
+  },
+  {
+   "n": 4,
+   "check": "single-objective (new ids): best observed within 2 sigma_c of f* by r4 on >= 2 of 3 seeds",
+   "result": "R4 3/3; N4 3/3",
+   "pass": true
+  },
+  {
+   "n": 5,
+   "check": "single-objective BO beats random-8 at r4 (mean regret, every seed)",
+   "result": "R4 BO 0.714 vs random 0.79 (sigma_c units); N4 BO 0.073 vs random 37.46 (sigma_c units)",
+   "pass": false
+  },
+  {
+   "n": 6,
+   "check": "tau_exact = 0 -> cap-only; R1 / R2 / N1_off quiet; monitor to the cap",
+   "result": "cap-only True; monitors quiet True",
+   "pass": true
+  },
+  {
+   "n": 7,
+   "check": "fit v2 converged at every round fit (objectives committed v2)",
+   "result": "40/40 (E1, N4)",
+   "pass": true
+  },
+  {
+   "n": 8,
+   "check": "HV fraction of the best-known front at r4 (true f; 5 lanes)",
+   "result": "0.904\u20130.917 (mean 0.911)",
+   "pass": null
+  }
+ ],
+ "per_objective_gates": {
+  "E1": {
+   "multi_cells": 20,
+   "multi_C2": 0,
+   "multi_C3": 0,
+   "multi_rms_z_median": 0.5115000000000001,
+   "multi_cov95_min": 7,
+   "multi_cov95_batches": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    7,
+    8,
+    8,
+    8,
+    8
+   ],
+   "single_cells": 0,
+   "single_C2": 0,
+   "single_C3": 0,
+   "C2_rule": "covered <= 4 of q = 8 (95 % total band of the pre-round GP); per-objective false alarm 3.7e-4",
+   "C3_rule": ">= 3 of q = 8 with |z| > 3; per-objective false alarm 1.1e-6"
+  },
+  "R4": {
+   "multi_cells": 20,
+   "multi_C2": 0,
+   "multi_C3": 0,
+   "multi_rms_z_median": 1.044,
+   "multi_cov95_min": 6,
+   "multi_cov95_batches": [
+    7,
+    8,
+    7,
+    8,
+    8,
+    8,
+    7,
+    7,
+    8,
+    6,
+    8,
+    7,
+    8,
+    8,
+    8,
+    8,
+    8,
+    7,
+    7,
+    8
+   ],
+   "single_cells": 12,
+   "single_C2": 1,
+   "single_C3": 0,
+   "C2_rule": "covered <= 4 of q = 8 (95 % total band of the pre-round GP); per-objective false alarm 3.7e-4",
+   "C3_rule": ">= 3 of q = 8 with |z| > 3; per-objective false alarm 1.1e-6"
+  },
+  "N4": {
+   "multi_cells": 20,
+   "multi_C2": 0,
+   "multi_C3": 0,
+   "multi_rms_z_median": 0.832,
+   "multi_cov95_min": 6,
+   "multi_cov95_batches": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    7,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    6,
+    8,
+    8,
+    8,
+    8,
+    6
+   ],
+   "single_cells": 12,
+   "single_C2": 0,
+   "single_C3": 0,
+   "C2_rule": "covered <= 4 of q = 8 (95 % total band of the pre-round GP); per-objective false alarm 3.7e-4",
+   "C3_rule": ">= 3 of q = 8 with |z| > 3; per-objective false alarm 1.1e-6"
+  }
+ },
+ "within_2sigma": {
+  "R4": 3,
+  "N4": 3
+ },
+ "beats_random": {
+  "R4": {
+   "bo_mean": 0.7135719102482448,
+   "random_mean": 0.7883912921240243,
+   "per_seed": {
+    "0": true,
+    "1": false,
+    "2": true
+   }
+  },
+  "N4": {
+   "bo_mean": 0.072943643358985,
+   "random_mean": 37.45736869773042,
+   "per_seed": {
+    "0": true,
+    "1": true,
+    "2": true
+   }
+  }
+ },
+ "hv_frac_r4": {
+  "0": 0.9063140209060271,
+  "1": 0.9148088011863421,
+  "2": 0.914141527755472,
+  "3": 0.9168270911247055,
+  "4": 0.903654647640045
+ },
+ "hv_frac_by_round": {
+  "1": [
+   0.8073505975817118,
+   0.8107920432362069,
+   0.8160906807818069,
+   0.8156187235939075,
+   0.8091631057549007
+  ],
+  "2": [
+   0.8750838427372104,
+   0.8742475341271773,
+   0.8540547913142219,
+   0.8774399749543081,
+   0.8567340377710976
+  ],
+  "3": [
+   0.901420095809035,
+   0.8973780792090813,
+   0.9031000813605987,
+   0.9059965187980025,
+   0.8841640838623387
+  ],
+  "4": [
+   0.9063140209060271,
+   0.9148088011863421,
+   0.914141527755472,
+   0.9168270911247055,
+   0.903654647640045
+  ]
+ },
+ "hv0_frac": 0.5994368782450702,
+ "baselines_r4": {
+  "uniform": {
+   "p5": 0.6125209945603454,
+   "p50": 0.633421742711415,
+   "p95": 0.6625607584346914,
+   "max": 0.6871388400521479
+  },
+  "vertices": {
+   "p5": 0.72346784430725,
+   "p50": 0.7694384845455563,
+   "p95": 0.7949075959878176,
+   "max": 0.8127334172109869
+  },
+  "plugin_random": {
+   "p5": 0.7784140833724076,
+   "p50": 0.8109748462231985,
+   "p95": 0.8393590760528674,
+   "max": 0.8597745562565184
+  },
+  "plugin_spread": {
+   "p5": 0.8552565734452885,
+   "p50": 0.8552565734452885,
+   "p95": 0.8552565734452885,
+   "max": 0.8552565734452885
+  }
+ },
+ "wall_s_per_round_mean": 31.69120796918869,
+ "qnehvi_s_per_round_mean": 30.195,
+ "seed_overlap": [
+  {
+   "round": 1,
+   "n_designs": 40,
+   "n_unique": 37,
+   "frac_exact_vertex": 0.125
+  },
+  {
+   "round": 2,
+   "n_designs": 40,
+   "n_unique": 40,
+   "frac_exact_vertex": 0.025
+  },
+  {
+   "round": 3,
+   "n_designs": 40,
+   "n_unique": 38,
+   "frac_exact_vertex": 0.175
+  },
+  {
+   "round": 4,
+   "n_designs": 40,
+   "n_unique": 39,
+   "frac_exact_vertex": 0.15
+  }
+ ],
+ "r1_duplicate_runs_of_40": 3,
+ "min_dist_to_evaluated": 0.08932425416398893
+}

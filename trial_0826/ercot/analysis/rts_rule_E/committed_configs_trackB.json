@@ -1,0 +1,1173 @@
+{
+ "identity": "v3",
+ "design_space_version": "2026-11-24",
+ "design_space": "analysis/rts_rule_E/design_space_E_trackB.json",
+ "track": "B (RTS criteria, prompt 69) \u2014 PROVISIONAL",
+ "label": "PROVISIONAL",
+ "M": 3,
+ "objectives_seated": [
+  "E1",
+  "R4",
+  "N4"
+ ],
+ "co_reported": [
+  "V1",
+  "N1"
+ ],
+ "copied_from_A": [
+  "E1",
+  "V1",
+  "N1"
+ ],
+ "new_objectives": [
+  "R4",
+  "N4"
+ ],
+ "n0_tier_recommended": 48,
+ "n_star": 48,
+ "n_star_rule": "n* = the smallest n in {12, 16, ..., 44} at which, for every SEATED objective and the arm selected at that n: (1) LOO cov95 lies in binom.interval(0.90, n, 0.95); (2) LOO RMSE_n / LOO RMSE_48 <= 1.1; (3) the ARD lengthscales (u units) changed by < 10 % (max over the 6 sites, relative to the previous grid n's selected arm); if no n < 48 meets all three, n* = 48.",
+ "n_star_computed": {
+  "B_house": {
+   "n_star": 48,
+   "reason": "n* = 48. n* = the smallest n in {12, 16, ..., 44} at which, for every SEATED objective and the arm selected at that n: (1) LOO cov95 lies in binom.interval(0.90, n, 0.95); (2) LOO RMSE_n / LOO RMSE_48 <= 1.1; (3) the ARD lengthscales (u units) changed by < 10 % (max over the 6 sites, relative to the previous grid n's selected arm); if no n < 48 meets all three, n* = 48. Per n (seated E1, R4, N4): n = 12: E1 (rbf+std): RMSE ratio 2.294 > 1.1, no previous n; R4 (rbf+std): no previous n; N4 (rbf+std): RMSE ratio 1.960 > 1.1, no previous n | n = 16: E1 (m52+std): RMSE ratio 2.314 > 1.1, lengthscale change 64 % >= 10 %; R4 (rbf+std): lengthscale change 99 % >= 10 %; N4 (m52+std): RMSE ratio 2.419 > 1.1, lengthscale change 21 % >= 10 % | n = 20: E1 (m52+std): RMSE ratio 2.085 > 1.1, lengthscale change 21 % >= 10 %; R4 (m52+std): lengthscale change 118 % >= 10 %; N4 (m52+std): RMSE ratio 2.102 > 1.1 | n = 24: E1 (m52+std): RMSE ratio 1.564 > 1.1, lengthscale change 11 % >= 10 %; R4 (rbf+std): lengthscale change 44 % >= 10 %; N4 (m52+std): RMSE ratio 1.776 > 1.1 | n = 28: E1 (m52+std): RMSE ratio 1.483 > 1.1; R4 (rbf+std): lengthscale change 27 % >= 10 %; N4 (m52+std): RMSE ratio 1.520 > 1.1 | n = 32: E1 (m52+std): RMSE ratio 1.463 > 1.1, lengthscale change 11 % >= 10 %; R4 (rbf+std): lengthscale change 73 % >= 10 %; N4 (m52+std): RMSE ratio 1.400 > 1.1 | n = 36: E1 (m52+std): RMSE ratio 1.358 > 1.1; R4 (rbf+std): lengthscale change 16 % >= 10 %; N4 (m52+std): RMSE ratio 1.286 > 1.1 | n = 40: E1 (m52+std): RMSE ratio 1.259 > 1.1; R4 (rbf+std): lengthscale change 43 % >= 10 %; N4 (m52+std): RMSE ratio 1.162 > 1.1 | n = 44: E1 (m52+std): RMSE ratio 1.116 > 1.1; R4 (rbf+std): lengthscale change 21 % >= 10 % -> no n < 48 meets all three; n* = 48.",
+   "alternatives": {
+    "co_reported_included": 48,
+    "co_reported_alone": {
+     "V1": 48
+    },
+    "seated_each": {
+     "E1": 48,
+     "R4": 48,
+     "N4": 44
+    },
+    "without_lengthscale_condition": 48,
+    "lengthscale_median_not_max": 48,
+    "cov_only": 12
+   }
+  },
+  "B_v2": {
+   "n_star": 48,
+   "reason": "n* = 48. n* = the smallest n in {12, 16, ..., 44} at which, for every SEATED objective and the arm selected at that n: (1) LOO cov95 lies in binom.interval(0.90, n, 0.95); (2) LOO RMSE_n / LOO RMSE_48 <= 1.1; (3) the ARD lengthscales (u units) changed by < 10 % (max over the 6 sites, relative to the previous grid n's selected arm); if no n < 48 meets all three, n* = 48. Per n (seated E1, R4, N4): n = 12: E1 (rbf+std): RMSE ratio 3.840 > 1.1, no previous n; R4 (rbf+std): no previous n; N4 (rbf+std): RMSE ratio 3.484 > 1.1, no previous n | n = 16: E1 (rbf+std): RMSE ratio 3.429 > 1.1, lengthscale change 60 % >= 10 %; R4 (rbf+std): lengthscale change 89 % >= 10 %; N4 (rbf+std): RMSE ratio 2.415 > 1.1, lengthscale change 91 % >= 10 % | n = 20: E1 (rbf+std): RMSE ratio 1.991 > 1.1, lengthscale change 60 % >= 10 %; R4 (rbf+std): lengthscale change 251 % >= 10 %; N4 (m52+std): RMSE ratio 2.996 > 1.1, lengthscale change 115 % >= 10 % | n = 24: E1 (rbf+std): RMSE ratio 1.635 > 1.1, lengthscale change 45 % >= 10 %; R4 (rbf+std): lengthscale change 117 % >= 10 %; N4 (m52+std): RMSE ratio 2.032 > 1.1, lengthscale change 60 % >= 10 % | n = 28: E1 (m52+std): RMSE ratio 1.756 > 1.1, lengthscale change 49 % >= 10 %; R4 (rbf+std): lengthscale change 11 % >= 10 %; N4 (m52+std): RMSE ratio 1.839 > 1.1, lengthscale change 25 % >= 10 % | n = 32: E1 (m52+std): RMSE ratio 1.948 > 1.1, lengthscale change 34 % >= 10 %; R4 (rbf+std): lengthscale change 110 % >= 10 %; N4 (m52+std): RMSE ratio 1.734 > 1.1, lengthscale change 31 % >= 10 % | n = 36: E1 (m52+std): RMSE ratio 1.705 > 1.1, lengthscale change 19 % >= 10 %; R4 (rbf+std): lengthscale change 13 % >= 10 %; N4 (m52+std): RMSE ratio 1.464 > 1.1, lengthscale change 25 % >= 10 % | n = 40: E1 (m52+std): RMSE ratio 1.470 > 1.1, lengthscale change 10 % >= 10 %; R4 (rbf+std): lengthscale change 58 % >= 10 %; N4 (m52+std): RMSE ratio 1.109 > 1.1, lengthscale change 20 % >= 10 % | n = 44: E1 (m52+std): RMSE ratio 1.245 > 1.1; R4 (rbf+std): lengthscale change 26 % >= 10 %; N4 (m52+std): lengthscale change 12 % >= 10 % -> no n < 48 meets all three; n* = 48.",
+   "alternatives": {
+    "co_reported_included": 48,
+    "co_reported_alone": {
+     "V1": 48
+    },
+    "seated_each": {
+     "E1": 48,
+     "R4": 48,
+     "N4": 48
+    },
+    "without_lengthscale_condition": 48,
+    "lengthscale_median_not_max": 48,
+    "cov_only": 12
+   }
+  }
+ },
+ "n_star_note": "n_star pinned at 48 by prompt 71 \u00a71.5 (the emulator start set is the 48 grading rows); the rule's own value per fit definition is in n_star_computed",
+ "E-D7_decided": null,
+ "holdout_tiers": [],
+ "holdout_bar": [
+  43,
+  48
+ ],
+ "holdout": "RETIRED (exposure 10/24, plan AMENDMENT 2026-11-24b \u00a74); not scored; track B is graded by LOO + repeated 6-fold CV only",
+ "committed_cfg_is": "copied ids: track A's committed entry verbatim; new ids: the arm selected (plan \u00a75 rule) at n = 48 under the fit definition chosen by the prompt-71 \u00a79.3 rule",
+ "fit_definition_amendment": "plan AMENDMENT 2026-11-24b (fit v2 definition) + prompt 71 \u00a79.3 commit rule (LOO + repeated 6-fold CV; the holdout step is retired)",
+ "fit_v2_spec": "float64; MAP; lengthscale prior LogNormal(sqrt(2) + 0.5 log d, sqrt(3)) on u in [0,1]^d (no input standardization); noise prior LogNormal(log(sigma_c^2 / s_y^2), 1) on the standardized noise variance; standardized noise lower bound 1e-6 (measured-floor arm: max(1e-6, (sigma_c / s_y)^2)); L-BFGS-B via botorch fit_gpytorch_mll_scipy (maxiter 1000, ftol = gtol = 1e-7); 16 restarts (gpytorch default init + 15 prior draws, numpy default_rng(5454)); best MAP kept; converged iff >= 2 restarts within 1e-3 n nats of the best",
+ "commit_rule": "prompt 71 \u00a79.3 (pre-registered in v1.1; NOT '24b minus the holdout'): fit v2 is committed iff (i) converged (>= 2 restarts within 1e-3 n nats of the best MAP); (ii) LOO NLPD below the house fit's by > 2 paired se (ercot_gp_status.paired on the per-point LOO NLPD of the two SELECTED arms at n = 48); (iii) LOO cov95 in [43, 48]; (iv) repeated 6-fold CV (8 held out per fold, 10 random partitions, numpy default_rng(71), hyperparameters refit per fold) pooled coverage >= 0.90 and pooled rms z in [0.7, 1.3]. Else house. The holdout (random_E) is RETIRED (exposure 10/24) and was not read.",
+ "sigma_c_sources": {
+  "sigma_c": "ercot_gp_partb.seed_floor(analysis/noise_v3/ercot_noise_seed.json, id) \u2014 v2 noise prior and the measured-floor arm (df 16)",
+  "sigma_c_emulator_sd": "sqrt(diag) of emulator_E.sigma_c(ids) on analysis/noise_v3/ercot_noise_seed_sigma_c.csv (LW-shrunk, symmetrised, PSD-asserted) \u2014 the emulator chatter"
+ },
+ "provenance": "prompt 71, PROVISIONAL, LOO only",
+ "generated_utc": "2026-11-30T21:22:54+00:00",
+ "objectives": {
+  "E1": {
+   "cfg": [
+    "m52",
+    "std",
+    "inferred",
+    "none"
+   ],
+   "arm": "m52+std",
+   "fit_definition": "v2 (AMENDMENT 2026-11-24b)",
+   "fit_spec": "float64; MAP; lengthscale prior LogNormal(sqrt(2) + 0.5 log d, sqrt(3)) on u in [0,1]^d (no input standardization); noise prior LogNormal(log(sigma_c^2 / s_y^2), 1) on the standardized noise variance; standardized noise lower bound 1e-6 (measured-floor arm: max(1e-6, (sigma_c / s_y)^2)); L-BFGS-B via botorch fit_gpytorch_mll_scipy (maxiter 1000, ftol = gtol = 1e-7); 16 restarts (gpytorch default init + 15 prior draws, numpy default_rng(5454)); best MAP kept; converged iff >= 2 restarts within 1e-3 n nats of the best",
+   "seated": true,
+   "role": "seated",
+   "floor": 0.0,
+   "floor_rule": "measured iff sigma_c > 0 AND df >= 3 (sigma_c = prompt-63 chatter sd, analysis/noise_v3/ercot_noise_seed.json, df 16); else inferred-only 1e-9",
+   "measured_floor_used": false,
+   "sigma_c": 312422.73941039236,
+   "loo_nlpd_mean": 15.805354846204196,
+   "loo_rmse": 1956413.661970554,
+   "loo_cov95": [
+    45,
+    48
+   ],
+   "holdout_cov95": [
+    48,
+    48
+   ],
+   "holdout_rmse": 1169400.840284173,
+   "holdout_pass": true,
+   "holdout_v2": {
+    "cov95": 48,
+    "n": 48,
+    "pass": true,
+    "rmse": 1169400.840284173,
+    "rms_z": 0.7443113048352595,
+    "exposure_row": 10
+   },
+   "exposure_rows": [
+    3,
+    4,
+    10
+   ],
+   "n_star": 48,
+   "n_star_v2": 48,
+   "hyperparameters": {
+    "lengthscales_u": {
+     "110": 2.7511243358571242,
+     "140": 3.5879632430682564,
+     "146": 4.305124577048126,
+     "163": 4.330764146319613,
+     "270": 2.0937409564966996,
+     "274": 1.413789060854811
+    },
+    "outputscale_sd_t": 41168255.86996647,
+    "noise_sd_raw": 190819.6028288239,
+    "noise_over_sigma_c": 0.6107737330161715,
+    "noise_at_floor": false
+   },
+   "converged": true,
+   "mode_gap_nats": 52.85438687552646,
+   "house_fit_commit": {
+    "cfg": [
+     "m52",
+     "std",
+     "inferred",
+     "none"
+    ],
+    "arm": "m52+std",
+    "seated": true,
+    "role": "seated",
+    "floor": 0.0,
+    "floor_rule": "measured iff sigma_c > 0 AND df >= 3 (sigma_c = prompt-63 chatter sd, analysis/noise_v3/ercot_noise_seed.json, df 16); else inferred-only 1e-9",
+    "measured_floor_used": false,
+    "measured_arm_included": true,
+    "sigma_c": 312422.73941039236,
+    "sigma_c_df": 16,
+    "loo_nlpd_mean": 16.252188836192392,
+    "loo_rmse": 3301194.360201855,
+    "loo_cov95": [
+     47,
+     48
+    ],
+    "holdout_cov95": [
+     48,
+     48
+    ],
+    "holdout_rmse": 1759318.9777535829,
+    "holdout_pass": true,
+    "holdout_cov95_by_tier": {
+     "32": [
+      48,
+      48
+     ],
+     "48": [
+      48,
+      48
+     ]
+    },
+    "holdout_pass_by_tier": {
+     "32": true,
+     "48": true
+    },
+    "exposure_rows": [
+     3,
+     4
+    ],
+    "n_star": 48,
+    "hyperparameters": {
+     "lengthscales_u": {
+      "110": 1.6063691047684294,
+      "140": 1.8450294611755493,
+      "146": 1.74613616894643,
+      "163": 1.8987208120712664,
+      "270": 1.2858957010421481,
+      "274": 0.9574642522916066
+     },
+     "outputscale_sd_t": 18343353.4083472,
+     "noise_sd_raw": 826745.3938607664,
+     "noise_at_floor": false
+    },
+    "by_tier": {
+     "32": {
+      "arm": "m52+std",
+      "cfg": [
+       "m52",
+       "std",
+       "inferred",
+       "none"
+      ],
+      "holdout_cov95": 48,
+      "holdout_pass": true,
+      "holdout_rmse": 1984701.1131970403,
+      "hyperparameters": {
+       "lengthscales_u": {
+        "110": 1.8559347486907145,
+        "140": 1.8021290528847482,
+        "146": 1.6874879323702991,
+        "163": 1.8932230755027222,
+        "270": 1.2022694672868144,
+        "274": 1.1184533251202715
+       },
+       "outputscale_sd_t": 21200272.141928732,
+       "noise_sd_raw": 1204325.502435784
+      }
+     },
+     "48": {
+      "arm": "m52+std",
+      "cfg": [
+       "m52",
+       "std",
+       "inferred",
+       "none"
+      ],
+      "holdout_cov95": 48,
+      "holdout_pass": true,
+      "holdout_rmse": 1759318.9777535829,
+      "hyperparameters": {
+       "lengthscales_u": {
+        "110": 1.6063691047684294,
+        "140": 1.8450294611755493,
+        "146": 1.74613616894643,
+        "163": 1.8987208120712664,
+        "270": 1.2858957010421481,
+        "274": 0.9574642522916066
+       },
+       "outputscale_sd_t": 18343353.4083472,
+       "noise_sd_raw": 826745.3938607664
+      }
+     }
+    }
+   },
+   "track_role_note": "entry copied verbatim from analysis/ercot_gp/committed_configs.json (track A, 2026-11-24T08:13:34+00:00); only `seated` / `role` reflect track B (not refit; holdout numbers are A's)",
+   "sigma_c_emulator_sd": 398135.0884646604,
+   "B_j": 1861892.788925171
+  },
+  "R4": {
+   "cfg": [
+    "m52",
+    "std",
+    "inferred",
+    "none"
+   ],
+   "arm": "m52+std",
+   "seated": true,
+   "role": "seated",
+   "floor": 0.0,
+   "floor_rule": "measured iff sigma_c > 0 AND df >= 3 (sigma_c = prompt-63 chatter sd, analysis/noise_v3/ercot_noise_seed.json, df 16); else inferred-only 1e-9",
+   "measured_floor_used": false,
+   "measured_arm_included": true,
+   "sigma_c": 65.08686503435237,
+   "sigma_c_df": 16,
+   "loo_nlpd_mean": 5.801007128476332,
+   "loo_rmse": 81.05881514221903,
+   "loo_cov95": [
+    44,
+    48
+   ],
+   "loo_rms_z": 1.0094475277404156,
+   "loo_r2": 0.5260894850141189,
+   "loo_rmse_pct_range": 14.983145127951762,
+   "holdout": "RETIRED (exposure 10/24, plan AMENDMENT 2026-11-24b \u00a74); not scored; track B is graded by LOO + repeated 6-fold CV only",
+   "n_star": 48,
+   "hyperparameters": {
+    "lengthscales_u": {
+     "110": 0.9104174657315197,
+     "140": 1.3046955184510503,
+     "146": 1.0494253958188762,
+     "163": 1.3234787605137928,
+     "270": 0.7878881078682912,
+     "274": 0.7084063683082165
+    },
+    "outputscale_sd_t": 133.21278730283703,
+    "noise_sd_raw": 55.83125960165976,
+    "noise_over_sigma_c": 0.8577961094330235,
+    "noise_at_floor": false,
+    "mean_const_std": 0.7191770076751709
+   },
+   "fit_definition": "house (prompt 71 \u00a79.3 fallback; D-1025 FlexGP, bogp.train_gp Adam 700 lr 0.01, float32, torch.manual_seed(0))",
+   "fit_spec": "house: FlexGP (D-1025 common.py), Adam 700 steps lr 0.01, float32, torch.manual_seed(0), inferred noise, floor per arm",
+   "converged": null,
+   "mode_gap_nats": null,
+   "commit_rule": {
+    "i_converged": true,
+    "n_within_tol": 7,
+    "mode_gap_nats": 15.138213311816529,
+    "ii_nlpd_v2": 5.757437626533123,
+    "ii_nlpd_house": 5.801007128476332,
+    "ii_paired_diff": -0.0435695019432098,
+    "ii_paired_se": 0.020648830763523154,
+    "ii_pass": true,
+    "iii_cov95_v2": 45,
+    "iii_cov95_house": 44,
+    "iii_pass": true,
+    "iii_pass_house": true,
+    "iv_cv_v2": {
+     "n_points": 480,
+     "pooled_cov95": 0.8520833333333333,
+     "pooled_rms_z": 1.4350714590564726,
+     "pooled_mean_z": 0.0855062173569026,
+     "pooled_rmse": 97.9278297183484,
+     "n_fits": 60,
+     "n_unconverged_fits": 3,
+     "partitions": 10,
+     "folds": 6,
+     "held_out_per_fold": 8,
+     "rng": "numpy default_rng(71)",
+     "pass_cov": false,
+     "pass_rmsz": false,
+     "pass": false
+    },
+    "iv_cv_house": {
+     "n_points": 480,
+     "pooled_cov95": 0.8645833333333334,
+     "pooled_rms_z": 1.3273479612903372,
+     "pooled_mean_z": 0.07816014507116212,
+     "pooled_rmse": 94.88143629273543,
+     "n_fits": 60,
+     "n_unconverged_fits": 0,
+     "partitions": 10,
+     "folds": 6,
+     "held_out_per_fold": 8,
+     "rng": "numpy default_rng(71)",
+     "pass_cov": false,
+     "pass_rmsz": false,
+     "pass": false
+    },
+    "iv_pass": false,
+    "iv_pass_house": false,
+    "house_vs_v2_paired_diff": 0.0435695019432098,
+    "house_arm": "m52+std",
+    "v2_arm": "rbf+std",
+    "v2_pass_all": false,
+    "verdict": "house",
+    "rule": "prompt 71 \u00a79.3 (pre-registered in v1.1; NOT '24b minus the holdout'): fit v2 is committed iff (i) converged (>= 2 restarts within 1e-3 n nats of the best MAP); (ii) LOO NLPD below the house fit's by > 2 paired se (ercot_gp_status.paired on the per-point LOO NLPD of the two SELECTED arms at n = 48); (iii) LOO cov95 in [43, 48]; (iv) repeated 6-fold CV (8 held out per fold, 10 random partitions, numpy default_rng(71), hyperparameters refit per fold) pooled coverage >= 0.90 and pooled rms z in [0.7, 1.3]. Else house. The holdout (random_E) is RETIRED (exposure 10/24) and was not read."
+   },
+   "cv6": {
+    "n_points": 480,
+    "pooled_cov95": 0.8645833333333334,
+    "pooled_rms_z": 1.3273479612903372,
+    "pooled_mean_z": 0.07816014507116212,
+    "pooled_rmse": 94.88143629273543,
+    "cov95_by_partition": [
+     0.8333333333333334,
+     0.7916666666666666,
+     0.8541666666666666,
+     0.8958333333333334,
+     0.8958333333333334,
+     0.875,
+     0.8958333333333334,
+     0.8541666666666666,
+     0.875,
+     0.875
+    ],
+    "rms_z_by_partition": [
+     1.3977081918119383,
+     1.379710661387263,
+     1.448794493515726,
+     1.152964820725424,
+     1.1338245604948929,
+     1.5096508395284318,
+     1.2590999672486112,
+     1.5210383300531167,
+     1.1797115431951322,
+     1.2156436966093158
+    ],
+    "n_fits": 60,
+    "n_unconverged_fits": 0,
+    "partitions": 10,
+    "folds": 6,
+    "held_out_per_fold": 8,
+    "rng": "numpy default_rng(71)",
+    "pass_cov": false,
+    "pass_rmsz": false,
+    "pass": false
+   },
+   "v2_result": {
+    "arm": "rbf+std",
+    "cfg": [
+     "rbf",
+     "std",
+     "inferred",
+     "none"
+    ],
+    "loo_nlpd_mean": 5.757437626533123,
+    "loo_rmse": 77.33865175843793,
+    "loo_cov95": [
+     45,
+     48
+    ],
+    "loo_rms_z": 1.0198035184869474,
+    "hyperparameters": {
+     "lengthscales_u": {
+      "110": 0.7368580116263974,
+      "140": 1.2291556794709617,
+      "146": 0.8412158014901244,
+      "163": 1.234660494585585,
+      "270": 0.6326986319050814,
+      "274": 0.5753633157525766
+     },
+     "outputscale_sd_t": 132.33476400617255,
+     "noise_sd_raw": 55.79439056895943,
+     "noise_over_sigma_c": 0.8572296505525586
+    },
+    "cv6": {
+     "n_points": 480,
+     "pooled_cov95": 0.8520833333333333,
+     "pooled_rms_z": 1.4350714590564726,
+     "pooled_mean_z": 0.0855062173569026,
+     "pooled_rmse": 97.9278297183484,
+     "cov95_by_partition": [
+      0.8333333333333334,
+      0.7708333333333334,
+      0.8333333333333334,
+      0.8541666666666666,
+      0.8958333333333334,
+      0.9166666666666666,
+      0.8541666666666666,
+      0.875,
+      0.8541666666666666,
+      0.8333333333333334
+     ],
+     "rms_z_by_partition": [
+      1.465554548381558,
+      1.5134607325536833,
+      1.5771696564931745,
+      1.3475537458651694,
+      1.3203818645837373,
+      1.6278296309411913,
+      1.3939278929902157,
+      1.4982584033306627,
+      1.242460011127379,
+      1.314444563461458
+     ],
+     "n_fits": 60,
+     "n_unconverged_fits": 3,
+     "partitions": 10,
+     "folds": 6,
+     "held_out_per_fold": 8,
+     "rng": "numpy default_rng(71)",
+     "pass_cov": false,
+     "pass_rmsz": false,
+     "pass": false
+    },
+    "converged": true,
+    "mode_gap_nats": 15.138213311816529,
+    "n_within_tol": 7,
+    "fit_spec": "float64; MAP; lengthscale prior LogNormal(sqrt(2) + 0.5 log d, sqrt(3)) on u in [0,1]^d (no input standardization); noise prior LogNormal(log(sigma_c^2 / s_y^2), 1) on the standardized noise variance; standardized noise lower bound 1e-6 (measured-floor arm: max(1e-6, (sigma_c / s_y)^2)); L-BFGS-B via botorch fit_gpytorch_mll_scipy (maxiter 1000, ftol = gtol = 1e-7); 16 restarts (gpytorch default init + 15 prior draws, numpy default_rng(5454)); best MAP kept; converged iff >= 2 restarts within 1e-3 n nats of the best"
+   },
+   "sigma_c_emulator_sd": 63.05007930209129,
+   "B_j": 250.00639991808217,
+   "n_star_computed": {
+    "B_house": {
+     "n_star": 48,
+     "reason": "n* = 48. n* = the smallest n in {12, 16, ..., 44} at which, for every SEATED objective and the arm selected at that n: (1) LOO cov95 lies in binom.interval(0.90, n, 0.95); (2) LOO RMSE_n / LOO RMSE_48 <= 1.1; (3) the ARD lengthscales (u units) changed by < 10 % (max over the 6 sites, relative to the previous grid n's selected arm); if no n < 48 meets all three, n* = 48. Per n (seated E1, R4, N4): n = 12: E1 (rbf+std): RMSE ratio 2.294 > 1.1, no previous n; R4 (rbf+std): no previous n; N4 (rbf+std): RMSE ratio 1.960 > 1.1, no previous n | n = 16: E1 (m52+std): RMSE ratio 2.314 > 1.1, lengthscale change 64 % >= 10 %; R4 (rbf+std): lengthscale change 99 % >= 10 %; N4 (m52+std): RMSE ratio 2.419 > 1.1, lengthscale change 21 % >= 10 % | n = 20: E1 (m52+std): RMSE ratio 2.085 > 1.1, lengthscale change 21 % >= 10 %; R4 (m52+std): lengthscale change 118 % >= 10 %; N4 (m52+std): RMSE ratio 2.102 > 1.1 | n = 24: E1 (m52+std): RMSE ratio 1.564 > 1.1, lengthscale change 11 % >= 10 %; R4 (rbf+std): lengthscale change 44 % >= 10 %; N4 (m52+std): RMSE ratio 1.776 > 1.1 | n = 28: E1 (m52+std): RMSE ratio 1.483 > 1.1; R4 (rbf+std): lengthscale change 27 % >= 10 %; N4 (m52+std): RMSE ratio 1.520 > 1.1 | n = 32: E1 (m52+std): RMSE ratio 1.463 > 1.1, lengthscale change 11 % >= 10 %; R4 (rbf+std): lengthscale change 73 % >= 10 %; N4 (m52+std): RMSE ratio 1.400 > 1.1 | n = 36: E1 (m52+std): RMSE ratio 1.358 > 1.1; R4 (rbf+std): lengthscale change 16 % >= 10 %; N4 (m52+std): RMSE ratio 1.286 > 1.1 | n = 40: E1 (m52+std): RMSE ratio 1.259 > 1.1; R4 (rbf+std): lengthscale change 43 % >= 10 %; N4 (m52+std): RMSE ratio 1.162 > 1.1 | n = 44: E1 (m52+std): RMSE ratio 1.116 > 1.1; R4 (rbf+std): lengthscale change 21 % >= 10 % -> no n < 48 meets all three; n* = 48.",
+     "alternatives": {
+      "co_reported_included": 48,
+      "co_reported_alone": {
+       "V1": 48
+      },
+      "seated_each": {
+       "E1": 48,
+       "R4": 48,
+       "N4": 44
+      },
+      "without_lengthscale_condition": 48,
+      "lengthscale_median_not_max": 48,
+      "cov_only": 12
+     }
+    },
+    "B_v2": {
+     "n_star": 48,
+     "reason": "n* = 48. n* = the smallest n in {12, 16, ..., 44} at which, for every SEATED objective and the arm selected at that n: (1) LOO cov95 lies in binom.interval(0.90, n, 0.95); (2) LOO RMSE_n / LOO RMSE_48 <= 1.1; (3) the ARD lengthscales (u units) changed by < 10 % (max over the 6 sites, relative to the previous grid n's selected arm); if no n < 48 meets all three, n* = 48. Per n (seated E1, R4, N4): n = 12: E1 (rbf+std): RMSE ratio 3.840 > 1.1, no previous n; R4 (rbf+std): no previous n; N4 (rbf+std): RMSE ratio 3.484 > 1.1, no previous n | n = 16: E1 (rbf+std): RMSE ratio 3.429 > 1.1, lengthscale change 60 % >= 10 %; R4 (rbf+std): lengthscale change 89 % >= 10 %; N4 (rbf+std): RMSE ratio 2.415 > 1.1, lengthscale change 91 % >= 10 % | n = 20: E1 (rbf+std): RMSE ratio 1.991 > 1.1, lengthscale change 60 % >= 10 %; R4 (rbf+std): lengthscale change 251 % >= 10 %; N4 (m52+std): RMSE ratio 2.996 > 1.1, lengthscale change 115 % >= 10 % | n = 24: E1 (rbf+std): RMSE ratio 1.635 > 1.1, lengthscale change 45 % >= 10 %; R4 (rbf+std): lengthscale change 117 % >= 10 %; N4 (m52+std): RMSE ratio 2.032 > 1.1, lengthscale change 60 % >= 10 % | n = 28: E1 (m52+std): RMSE ratio 1.756 > 1.1, lengthscale change 49 % >= 10 %; R4 (rbf+std): lengthscale change 11 % >= 10 %; N4 (m52+std): RMSE ratio 1.839 > 1.1, lengthscale change 25 % >= 10 % | n = 32: E1 (m52+std): RMSE ratio 1.948 > 1.1, lengthscale change 34 % >= 10 %; R4 (rbf+std): lengthscale change 110 % >= 10 %; N4 (m52+std): RMSE ratio 1.734 > 1.1, lengthscale change 31 % >= 10 % | n = 36: E1 (m52+std): RMSE ratio 1.705 > 1.1, lengthscale change 19 % >= 10 %; R4 (rbf+std): lengthscale change 13 % >= 10 %; N4 (m52+std): RMSE ratio 1.464 > 1.1, lengthscale change 25 % >= 10 % | n = 40: E1 (m52+std): RMSE ratio 1.470 > 1.1, lengthscale change 10 % >= 10 %; R4 (rbf+std): lengthscale change 58 % >= 10 %; N4 (m52+std): RMSE ratio 1.109 > 1.1, lengthscale change 20 % >= 10 % | n = 44: E1 (m52+std): RMSE ratio 1.245 > 1.1; R4 (rbf+std): lengthscale change 26 % >= 10 %; N4 (m52+std): lengthscale change 12 % >= 10 % -> no n < 48 meets all three; n* = 48.",
+     "alternatives": {
+      "co_reported_included": 48,
+      "co_reported_alone": {
+       "V1": 48
+      },
+      "seated_each": {
+       "E1": 48,
+       "R4": 48,
+       "N4": 48
+      },
+      "without_lengthscale_condition": 48,
+      "lengthscale_median_not_max": 48,
+      "cov_only": 12
+     }
+    }
+   },
+   "provenance": "prompt 71, PROVISIONAL, LOO only (plus repeated 6-fold CV; holdout retired)"
+  },
+  "N4": {
+   "cfg": [
+    "m52",
+    "std",
+    "inferred",
+    "none"
+   ],
+   "arm": "m52+std",
+   "seated": true,
+   "role": "seated",
+   "floor": 0.0,
+   "floor_rule": "measured iff sigma_c > 0 AND df >= 3 (sigma_c = prompt-63 chatter sd, analysis/noise_v3/ercot_noise_seed.json, df 16); else inferred-only 1e-9",
+   "measured_floor_used": false,
+   "measured_arm_included": true,
+   "sigma_c": 10.491663357161247,
+   "sigma_c_df": 16,
+   "loo_nlpd_mean": 4.438859724264867,
+   "loo_rmse": 27.68013365262527,
+   "loo_cov95": [
+    47,
+    48
+   ],
+   "loo_rms_z": 0.8784946312282651,
+   "loo_r2": 0.9882657563997103,
+   "loo_rmse_pct_range": 2.3882772780522235,
+   "holdout": "RETIRED (exposure 10/24, plan AMENDMENT 2026-11-24b \u00a74); not scored; track B is graded by LOO + repeated 6-fold CV only",
+   "n_star": 48,
+   "hyperparameters": {
+    "lengthscales_u": {
+     "110": 5.450913802040465,
+     "140": 7.426692277781807,
+     "146": 5.294091500869519,
+     "163": 6.010744136272589,
+     "270": 2.5038673221302683,
+     "274": 2.7010929217835984
+    },
+    "outputscale_sd_t": 1194.0384086759625,
+    "noise_sd_raw": 5.089122810755042,
+    "noise_over_sigma_c": 0.4850634868379934,
+    "noise_at_floor": false,
+    "mean_const_std": 7.271413057718975
+   },
+   "fit_definition": "v2 (AMENDMENT 2026-11-24b fit; prompt 71 \u00a79.3 commit rule, LOO + repeated 6-fold CV)",
+   "fit_spec": "float64; MAP; lengthscale prior LogNormal(sqrt(2) + 0.5 log d, sqrt(3)) on u in [0,1]^d (no input standardization); noise prior LogNormal(log(sigma_c^2 / s_y^2), 1) on the standardized noise variance; standardized noise lower bound 1e-6 (measured-floor arm: max(1e-6, (sigma_c / s_y)^2)); L-BFGS-B via botorch fit_gpytorch_mll_scipy (maxiter 1000, ftol = gtol = 1e-7); 16 restarts (gpytorch default init + 15 prior draws, numpy default_rng(5454)); best MAP kept; converged iff >= 2 restarts within 1e-3 n nats of the best",
+   "converged": true,
+   "n_within_tol": 13,
+   "mode_gap_nats": 97.68970493140566,
+   "gap_second_nats": 3.9116418548701404e-08,
+   "commit_rule": {
+    "i_converged": true,
+    "n_within_tol": 13,
+    "mode_gap_nats": 97.68970493140566,
+    "ii_nlpd_v2": 4.438859724264867,
+    "ii_nlpd_house": 5.164886782948954,
+    "ii_paired_diff": -0.7260270586840867,
+    "ii_paired_se": 0.04867271087579033,
+    "ii_pass": true,
+    "iii_cov95_v2": 47,
+    "iii_cov95_house": 46,
+    "iii_pass": true,
+    "iii_pass_house": true,
+    "iv_cv_v2": {
+     "n_points": 480,
+     "pooled_cov95": 0.9083333333333333,
+     "pooled_rms_z": 1.1926084304579962,
+     "pooled_mean_z": -0.01573836846590144,
+     "pooled_rmse": 41.88858679114094,
+     "n_fits": 60,
+     "n_unconverged_fits": 0,
+     "partitions": 10,
+     "folds": 6,
+     "held_out_per_fold": 8,
+     "rng": "numpy default_rng(71)",
+     "pass_cov": true,
+     "pass_rmsz": true,
+     "pass": true
+    },
+    "iv_cv_house": {
+     "n_points": 480,
+     "pooled_cov95": 0.9520833333333333,
+     "pooled_rms_z": 0.8891661241094938,
+     "pooled_mean_z": -0.023404815190175135,
+     "pooled_rmse": 62.002968462948395,
+     "n_fits": 60,
+     "n_unconverged_fits": 0,
+     "partitions": 10,
+     "folds": 6,
+     "held_out_per_fold": 8,
+     "rng": "numpy default_rng(71)",
+     "pass_cov": true,
+     "pass_rmsz": true,
+     "pass": true
+    },
+    "iv_pass": true,
+    "iv_pass_house": true,
+    "house_vs_v2_paired_diff": 0.7260270586840867,
+    "house_arm": "m52+std",
+    "v2_arm": "m52+std",
+    "v2_pass_all": true,
+    "verdict": "v2",
+    "rule": "prompt 71 \u00a79.3 (pre-registered in v1.1; NOT '24b minus the holdout'): fit v2 is committed iff (i) converged (>= 2 restarts within 1e-3 n nats of the best MAP); (ii) LOO NLPD below the house fit's by > 2 paired se (ercot_gp_status.paired on the per-point LOO NLPD of the two SELECTED arms at n = 48); (iii) LOO cov95 in [43, 48]; (iv) repeated 6-fold CV (8 held out per fold, 10 random partitions, numpy default_rng(71), hyperparameters refit per fold) pooled coverage >= 0.90 and pooled rms z in [0.7, 1.3]. Else house. The holdout (random_E) is RETIRED (exposure 10/24) and was not read."
+   },
+   "cv6": {
+    "n_points": 480,
+    "pooled_cov95": 0.9083333333333333,
+    "pooled_rms_z": 1.1926084304579962,
+    "pooled_mean_z": -0.01573836846590144,
+    "pooled_rmse": 41.88858679114094,
+    "cov95_by_partition": [
+     0.8541666666666666,
+     0.9375,
+     0.9375,
+     0.9375,
+     0.9375,
+     0.875,
+     0.9166666666666666,
+     0.8958333333333334,
+     0.8958333333333334,
+     0.8958333333333334
+    ],
+    "rms_z_by_partition": [
+     1.3647113870120138,
+     1.0378391022414788,
+     1.0558875701539499,
+     1.0576845617854242,
+     1.238245002837931,
+     1.266287113978941,
+     1.2344146333718966,
+     1.152816484022283,
+     1.2112259739465805,
+     1.2623148909868405
+    ],
+    "n_fits": 60,
+    "n_unconverged_fits": 0,
+    "partitions": 10,
+    "folds": 6,
+    "held_out_per_fold": 8,
+    "rng": "numpy default_rng(71)",
+    "pass_cov": true,
+    "pass_rmsz": true,
+    "pass": true
+   },
+   "house_result": {
+    "arm": "m52+std",
+    "cfg": [
+     "m52",
+     "std",
+     "inferred",
+     "none"
+    ],
+    "loo_nlpd_mean": 5.164886782948954,
+    "loo_rmse": 54.45837832838757,
+    "loo_cov95": [
+     46,
+     48
+    ],
+    "loo_rms_z": 0.8220288445556295,
+    "hyperparameters": {
+     "lengthscales_u": {
+      "110": 1.7693413110597118,
+      "140": 1.9323178404997332,
+      "146": 1.7496735525019111,
+      "163": 1.9443528226422007,
+      "270": 1.2956256496576037,
+      "274": 1.1263579590514023
+     },
+     "outputscale_sd_t": 322.9930848663888,
+     "noise_sd_raw": 14.349871450618929,
+     "noise_over_sigma_c": 1.367740363192668
+    },
+    "cv6": {
+     "n_points": 480,
+     "pooled_cov95": 0.9520833333333333,
+     "pooled_rms_z": 0.8891661241094938,
+     "pooled_mean_z": -0.023404815190175135,
+     "pooled_rmse": 62.002968462948395,
+     "cov95_by_partition": [
+      0.9375,
+      0.9583333333333334,
+      0.9583333333333334,
+      0.9791666666666666,
+      0.9791666666666666,
+      0.9375,
+      0.9375,
+      0.9375,
+      0.9375,
+      0.9583333333333334
+     ],
+     "rms_z_by_partition": [
+      0.9276669136010476,
+      0.7758073498761098,
+      0.8011323803842,
+      0.8488902779215262,
+      0.8567975683690824,
+      0.9421438815752853,
+      1.020472639423861,
+      0.8649178725890984,
+      0.956517272605999,
+      0.8690129040434788
+     ],
+     "n_fits": 60,
+     "n_unconverged_fits": 0,
+     "partitions": 10,
+     "folds": 6,
+     "held_out_per_fold": 8,
+     "rng": "numpy default_rng(71)",
+     "pass_cov": true,
+     "pass_rmsz": true,
+     "pass": true
+    }
+   },
+   "sigma_c_emulator_sd": 10.945889639494817,
+   "B_j": 45.128906277664015,
+   "n_star_computed": {
+    "B_house": {
+     "n_star": 48,
+     "reason": "n* = 48. n* = the smallest n in {12, 16, ..., 44} at which, for every SEATED objective and the arm selected at that n: (1) LOO cov95 lies in binom.interval(0.90, n, 0.95); (2) LOO RMSE_n / LOO RMSE_48 <= 1.1; (3) the ARD lengthscales (u units) changed by < 10 % (max over the 6 sites, relative to the previous grid n's selected arm); if no n < 48 meets all three, n* = 48. Per n (seated E1, R4, N4): n = 12: E1 (rbf+std): RMSE ratio 2.294 > 1.1, no previous n; R4 (rbf+std): no previous n; N4 (rbf+std): RMSE ratio 1.960 > 1.1, no previous n | n = 16: E1 (m52+std): RMSE ratio 2.314 > 1.1, lengthscale change 64 % >= 10 %; R4 (rbf+std): lengthscale change 99 % >= 10 %; N4 (m52+std): RMSE ratio 2.419 > 1.1, lengthscale change 21 % >= 10 % | n = 20: E1 (m52+std): RMSE ratio 2.085 > 1.1, lengthscale change 21 % >= 10 %; R4 (m52+std): lengthscale change 118 % >= 10 %; N4 (m52+std): RMSE ratio 2.102 > 1.1 | n = 24: E1 (m52+std): RMSE ratio 1.564 > 1.1, lengthscale change 11 % >= 10 %; R4 (rbf+std): lengthscale change 44 % >= 10 %; N4 (m52+std): RMSE ratio 1.776 > 1.1 | n = 28: E1 (m52+std): RMSE ratio 1.483 > 1.1; R4 (rbf+std): lengthscale change 27 % >= 10 %; N4 (m52+std): RMSE ratio 1.520 > 1.1 | n = 32: E1 (m52+std): RMSE ratio 1.463 > 1.1, lengthscale change 11 % >= 10 %; R4 (rbf+std): lengthscale change 73 % >= 10 %; N4 (m52+std): RMSE ratio 1.400 > 1.1 | n = 36: E1 (m52+std): RMSE ratio 1.358 > 1.1; R4 (rbf+std): lengthscale change 16 % >= 10 %; N4 (m52+std): RMSE ratio 1.286 > 1.1 | n = 40: E1 (m52+std): RMSE ratio 1.259 > 1.1; R4 (rbf+std): lengthscale change 43 % >= 10 %; N4 (m52+std): RMSE ratio 1.162 > 1.1 | n = 44: E1 (m52+std): RMSE ratio 1.116 > 1.1; R4 (rbf+std): lengthscale change 21 % >= 10 % -> no n < 48 meets all three; n* = 48.",
+     "alternatives": {
+      "co_reported_included": 48,
+      "co_reported_alone": {
+       "V1": 48
+      },
+      "seated_each": {
+       "E1": 48,
+       "R4": 48,
+       "N4": 44
+      },
+      "without_lengthscale_condition": 48,
+      "lengthscale_median_not_max": 48,
+      "cov_only": 12
+     }
+    },
+    "B_v2": {
+     "n_star": 48,
+     "reason": "n* = 48. n* = the smallest n in {12, 16, ..., 44} at which, for every SEATED objective and the arm selected at that n: (1) LOO cov95 lies in binom.interval(0.90, n, 0.95); (2) LOO RMSE_n / LOO RMSE_48 <= 1.1; (3) the ARD lengthscales (u units) changed by < 10 % (max over the 6 sites, relative to the previous grid n's selected arm); if no n < 48 meets all three, n* = 48. Per n (seated E1, R4, N4): n = 12: E1 (rbf+std): RMSE ratio 3.840 > 1.1, no previous n; R4 (rbf+std): no previous n; N4 (rbf+std): RMSE ratio 3.484 > 1.1, no previous n | n = 16: E1 (rbf+std): RMSE ratio 3.429 > 1.1, lengthscale change 60 % >= 10 %; R4 (rbf+std): lengthscale change 89 % >= 10 %; N4 (rbf+std): RMSE ratio 2.415 > 1.1, lengthscale change 91 % >= 10 % | n = 20: E1 (rbf+std): RMSE ratio 1.991 > 1.1, lengthscale change 60 % >= 10 %; R4 (rbf+std): lengthscale change 251 % >= 10 %; N4 (m52+std): RMSE ratio 2.996 > 1.1, lengthscale change 115 % >= 10 % | n = 24: E1 (rbf+std): RMSE ratio 1.635 > 1.1, lengthscale change 45 % >= 10 %; R4 (rbf+std): lengthscale change 117 % >= 10 %; N4 (m52+std): RMSE ratio 2.032 > 1.1, lengthscale change 60 % >= 10 % | n = 28: E1 (m52+std): RMSE ratio 1.756 > 1.1, lengthscale change 49 % >= 10 %; R4 (rbf+std): lengthscale change 11 % >= 10 %; N4 (m52+std): RMSE ratio 1.839 > 1.1, lengthscale change 25 % >= 10 % | n = 32: E1 (m52+std): RMSE ratio 1.948 > 1.1, lengthscale change 34 % >= 10 %; R4 (rbf+std): lengthscale change 110 % >= 10 %; N4 (m52+std): RMSE ratio 1.734 > 1.1, lengthscale change 31 % >= 10 % | n = 36: E1 (m52+std): RMSE ratio 1.705 > 1.1, lengthscale change 19 % >= 10 %; R4 (rbf+std): lengthscale change 13 % >= 10 %; N4 (m52+std): RMSE ratio 1.464 > 1.1, lengthscale change 25 % >= 10 % | n = 40: E1 (m52+std): RMSE ratio 1.470 > 1.1, lengthscale change 10 % >= 10 %; R4 (rbf+std): lengthscale change 58 % >= 10 %; N4 (m52+std): RMSE ratio 1.109 > 1.1, lengthscale change 20 % >= 10 % | n = 44: E1 (m52+std): RMSE ratio 1.245 > 1.1; R4 (rbf+std): lengthscale change 26 % >= 10 %; N4 (m52+std): lengthscale change 12 % >= 10 % -> no n < 48 meets all three; n* = 48.",
+     "alternatives": {
+      "co_reported_included": 48,
+      "co_reported_alone": {
+       "V1": 48
+      },
+      "seated_each": {
+       "E1": 48,
+       "R4": 48,
+       "N4": 48
+      },
+      "without_lengthscale_condition": 48,
+      "lengthscale_median_not_max": 48,
+      "cov_only": 12
+     }
+    }
+   },
+   "provenance": "prompt 71, PROVISIONAL, LOO only (plus repeated 6-fold CV; holdout retired)"
+  },
+  "V1": {
+   "cfg": [
+    "rbf",
+    "std",
+    "inferred",
+    "none"
+   ],
+   "arm": "rbf+std",
+   "seated": false,
+   "role": "co-reported",
+   "floor": 0.0,
+   "floor_rule": "measured iff sigma_c > 0 AND df >= 3 (sigma_c = prompt-63 chatter sd, analysis/noise_v3/ercot_noise_seed.json, df 16); else inferred-only 1e-9",
+   "measured_floor_used": false,
+   "measured_arm_included": true,
+   "sigma_c": 4376.236113242927,
+   "sigma_c_df": 16,
+   "loo_nlpd_mean": 11.732527620857882,
+   "loo_rmse": 30633.24753496055,
+   "loo_cov95": [
+    47,
+    48
+   ],
+   "holdout_cov95": [
+    45,
+    48
+   ],
+   "holdout_rmse": 37361.256122773775,
+   "holdout_pass": true,
+   "holdout_cov95_by_tier": {
+    "32": [
+     48,
+     48
+    ],
+    "48": [
+     45,
+     48
+    ]
+   },
+   "holdout_pass_by_tier": {
+    "32": true,
+    "48": true
+   },
+   "exposure_rows": [
+    1,
+    2,
+    9
+   ],
+   "n_star": 48,
+   "hyperparameters": {
+    "lengthscales_u": {
+     "110": 1.8501072579625335,
+     "140": 1.9054433695444069,
+     "146": 1.8490798181050987,
+     "163": 1.9501828102251133,
+     "270": 1.4780295708033042,
+     "274": 1.2010379347694617
+    },
+    "outputscale_sd_t": 759013.0216440695,
+    "noise_sd_raw": 17368.437113396143,
+    "noise_at_floor": false
+   },
+   "by_tier": {
+    "32": {
+     "arm": "rbf+std",
+     "cfg": [
+      "rbf",
+      "std",
+      "inferred",
+      "none"
+     ],
+     "holdout_cov95": 48,
+     "holdout_pass": true,
+     "holdout_rmse": 38391.696007564555,
+     "hyperparameters": {
+      "lengthscales_u": {
+       "110": 1.9043538654720784,
+       "140": 1.8925477099734123,
+       "146": 1.9201689479160313,
+       "163": 1.9905348415744621,
+       "270": 1.43475236700264,
+       "274": 1.1930155742910442
+      },
+      "outputscale_sd_t": 852235.8916547041,
+      "noise_sd_raw": 24491.13204821691
+     }
+    },
+    "48": {
+     "arm": "rbf+std",
+     "cfg": [
+      "rbf",
+      "std",
+      "inferred",
+      "none"
+     ],
+     "holdout_cov95": 45,
+     "holdout_pass": true,
+     "holdout_rmse": 37361.256122773775,
+     "hyperparameters": {
+      "lengthscales_u": {
+       "110": 1.8501072579625335,
+       "140": 1.9054433695444069,
+       "146": 1.8490798181050987,
+       "163": 1.9501828102251133,
+       "270": 1.4780295708033042,
+       "274": 1.2010379347694617
+      },
+      "outputscale_sd_t": 759013.0216440695,
+      "noise_sd_raw": 17368.437113396143
+     }
+    }
+   },
+   "fit_definition": "house (fallback)",
+   "v2_result": {
+    "arm": "rbf+std",
+    "cfg": [
+     "rbf",
+     "std",
+     "inferred",
+     "none"
+    ],
+    "fit_spec": "float64; MAP; lengthscale prior LogNormal(sqrt(2) + 0.5 log d, sqrt(3)) on u in [0,1]^d (no input standardization); noise prior LogNormal(log(sigma_c^2 / s_y^2), 1) on the standardized noise variance; standardized noise lower bound 1e-6 (measured-floor arm: max(1e-6, (sigma_c / s_y)^2)); L-BFGS-B via botorch fit_gpytorch_mll_scipy (maxiter 1000, ftol = gtol = 1e-7); 16 restarts (gpytorch default init + 15 prior draws, numpy default_rng(5454)); best MAP kept; converged iff >= 2 restarts within 1e-3 n nats of the best",
+    "loo_nlpd_mean": 10.794762176734045,
+    "loo_rmse": 11879.769979270171,
+    "loo_cov95": [
+     44,
+     48
+    ],
+    "hyperparameters": {
+     "lengthscales_u": {
+      "110": 4.66065924943477,
+      "140": 5.854769316487779,
+      "146": 5.6302356828172515,
+      "163": 5.599041908401836,
+      "270": 2.4127779652419474,
+      "274": 1.8590784566995378
+     },
+     "outputscale_sd_t": 2342673.5882683904,
+     "noise_sd_raw": 4299.14954969341,
+     "noise_over_sigma_c": 0.9823851909369686,
+     "noise_at_floor": false
+    },
+    "converged": true,
+    "n_within_tol": 14,
+    "mode_gap_nats": 119.09646539977129,
+    "gap_second_nats": 3.389320823998787e-08,
+    "n_star_v2": 48,
+    "holdout": {
+     "cov95": 37,
+     "n": 48,
+     "pass": false,
+     "rmse": 16101.408895895902,
+     "rms_z": 1.637967129463812,
+     "exposure_row": 9
+    }
+   },
+   "holdout_v2": {
+    "cov95": 37,
+    "n": 48,
+    "pass": false,
+    "rmse": 16101.408895895902,
+    "rms_z": 1.637967129463812,
+    "exposure_row": 9
+   },
+   "track_role_note": "entry copied verbatim from analysis/ercot_gp/committed_configs.json (track A, 2026-11-24T08:13:34+00:00); only `seated` / `role` reflect track B (not refit; holdout numbers are A's)",
+   "sigma_c_emulator_sd": 3275.213783177645,
+   "B_j": 18739.138554258283
+  },
+  "N1": {
+   "cfg": [
+    "m52",
+    "std",
+    "inferred",
+    "none"
+   ],
+   "arm": "m52+std",
+   "seated": false,
+   "role": "co-reported",
+   "floor": 0.0,
+   "floor_rule": "measured iff sigma_c > 0 AND df >= 3 (sigma_c = prompt-63 chatter sd, analysis/noise_v3/ercot_noise_seed.json, df 16); else inferred-only 1e-9",
+   "measured_floor_used": false,
+   "measured_arm_included": true,
+   "sigma_c": 57.05961794474267,
+   "sigma_c_df": 16,
+   "loo_nlpd_mean": 5.742323461175558,
+   "loo_rmse": 88.56257172094585,
+   "loo_cov95": [
+    47,
+    48
+   ],
+   "holdout_cov95": [
+    41,
+    48
+   ],
+   "holdout_rmse": 79.83825593623038,
+   "holdout_pass": false,
+   "holdout_cov95_by_tier": {
+    "32": [
+     44,
+     48
+    ],
+    "48": [
+     41,
+     48
+    ]
+   },
+   "holdout_pass_by_tier": {
+    "32": true,
+    "48": false
+   },
+   "exposure_rows": [
+    7,
+    8
+   ],
+   "n_star": 48,
+   "hyperparameters": {
+    "lengthscales_u": {
+     "110": 1.6217053490175186,
+     "140": 1.652570699481528,
+     "146": 1.5957855168456612,
+     "163": 1.4557437561193083,
+     "270": 1.019303060922364,
+     "274": 1.0614039801875006
+    },
+    "outputscale_sd_t": 378.34594223936773,
+    "noise_sd_raw": 24.56251237049551,
+    "noise_at_floor": false
+   },
+   "by_tier": {
+    "32": {
+     "arm": "m52+std",
+     "cfg": [
+      "m52",
+      "std",
+      "inferred",
+      "none"
+     ],
+     "holdout_cov95": 44,
+     "holdout_pass": true,
+     "holdout_rmse": 76.1563857344361,
+     "hyperparameters": {
+      "lengthscales_u": {
+       "110": 1.5778184141683698,
+       "140": 1.6990241699264732,
+       "146": 1.7424621704819547,
+       "163": 1.727735382946471,
+       "270": 0.9099433705064417,
+       "274": 0.9844079363903401
+      },
+      "outputscale_sd_t": 399.5354930625803,
+      "noise_sd_raw": 30.22425180676918
+     }
+    },
+    "48": {
+     "arm": "m52+std",
+     "cfg": [
+      "m52",
+      "std",
+      "inferred",
+      "none"
+     ],
+     "holdout_cov95": 41,
+     "holdout_pass": false,
+     "holdout_rmse": 79.83825593623038,
+     "hyperparameters": {
+      "lengthscales_u": {
+       "110": 1.6217053490175186,
+       "140": 1.652570699481528,
+       "146": 1.5957855168456612,
+       "163": 1.4557437561193083,
+       "270": 1.019303060922364,
+       "274": 1.0614039801875006
+      },
+      "outputscale_sd_t": 378.34594223936773,
+      "noise_sd_raw": 24.56251237049551
+     }
+    }
+   },
+   "fit_definition": "house (co-reported; v2 LOO-only, not holdout-scored)",
+   "v2_result": {
+    "arm": "m52+std",
+    "cfg": [
+     "m52",
+     "std",
+     "inferred",
+     "none"
+    ],
+    "fit_spec": "float64; MAP; lengthscale prior LogNormal(sqrt(2) + 0.5 log d, sqrt(3)) on u in [0,1]^d (no input standardization); noise prior LogNormal(log(sigma_c^2 / s_y^2), 1) on the standardized noise variance; standardized noise lower bound 1e-6 (measured-floor arm: max(1e-6, (sigma_c / s_y)^2)); L-BFGS-B via botorch fit_gpytorch_mll_scipy (maxiter 1000, ftol = gtol = 1e-7); 16 restarts (gpytorch default init + 15 prior draws, numpy default_rng(5454)); best MAP kept; converged iff >= 2 restarts within 1e-3 n nats of the best",
+    "loo_nlpd_mean": 5.657663002766149,
+    "loo_rmse": 78.95833087793743,
+    "loo_cov95": [
+     45,
+     48
+    ],
+    "hyperparameters": {
+     "lengthscales_u": {
+      "110": 3.2396095201265274,
+      "140": 2.91742245728607,
+      "146": 3.555247046055823,
+      "163": 1.6443665790660391,
+      "270": 1.3627308012643176,
+      "274": 1.6920161703834888
+     },
+     "outputscale_sd_t": 640.8793851106883,
+     "noise_sd_raw": 30.045032729558738,
+     "noise_over_sigma_c": 0.5265550981896648,
+     "noise_at_floor": false
+    },
+    "converged": true,
+    "n_within_tol": 12,
+    "mode_gap_nats": 44.39292353178425,
+    "gap_second_nats": 3.145497373679973e-08,
+    "n_star_v2": 48
+   },
+   "track_role_note": "entry copied verbatim from analysis/ercot_gp/committed_configs.json (track A, 2026-11-24T08:13:34+00:00); only `seated` / `role` reflect track B (not refit; holdout numbers are A's)",
+   "sigma_c_emulator_sd": 49.542279923313984,
+   "B_j": 216.56516970019143
+  }
+ },
+ "reproduces_A": {
+  "V1_house": {
+   "ls_u_max_rel_diff": 0.0,
+   "loo_rmse_rel_diff": 0.0,
+   "loo_cov95": 47
+  },
+  "E1_v2": {
+   "ls_u_max_rel_diff": 0.0,
+   "loo_rmse_rel_diff": 0.0,
+   "loo_cov95": 45
+  },
+  "V1_v2": {
+   "ls_u_max_rel_diff": 0.0,
+   "loo_rmse_rel_diff": 0.0,
+   "loo_cov95": 44
+  },
+  "E1_house": {
+   "ls_u_max_rel_diff": 6.44752669698434e-07,
+   "loo_rmse_rel_diff": 3.335471362775344e-06,
+   "loo_cov95": 47
+  },
+  "N4_house": {
+   "ls_u_max_rel_diff": 2.4358843286886867e-07,
+   "loo_rmse_rel_diff": 4.332808725138193e-07,
+   "loo_cov95": 46
+  },
+  "N4_v2": {
+   "ls_u_max_rel_diff": 0.0,
+   "loo_rmse_rel_diff": 0.0,
+   "loo_cov95": 47
+  }
+ },
+ "sigma_c_emulator": {
+  "ids": [
+   "V1",
+   "E1",
+   "R4",
+   "N4",
+   "N1"
+  ],
+  "sd": {
+   "V1": 3275.213783177645,
+   "E1": 398135.0884646604,
+   "R4": 63.05007930209129,
+   "N4": 10.945889639494817,
+   "N1": 49.542279923313984
+  },
+  "matrix": [
+   [
+    10727025.325516822,
+    267580335.1090549,
+    -22459.942369881963,
+    2006.152218880148,
+    19852.749116954757
+   ],
+   [
+    267580335.1090549,
+    158511548666.76294,
+    8287172.218888562,
+    414311.9295194565,
+    5470620.050424174
+   ],
+   [
+    -22459.942369881963,
+    8287172.218888562,
+    3975.312500000001,
+    -10.236142543075054,
+    652.4030479182491
+   ],
+   [
+    2006.152218880148,
+    414311.9295194565,
+    -10.236142543075054,
+    119.8125,
+    -79.29989686827456
+   ],
+   [
+    19852.749116954757,
+    5470620.050424174,
+    652.4030479182491,
+    -79.29989686827456,
+    2454.4375
+   ]
+  ],
+  "source": "analysis/noise_v3/ercot_noise_seed_sigma_c.csv"
+ },
+ "wall_s": 967.0465679168701
+}

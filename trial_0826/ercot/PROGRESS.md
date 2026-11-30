@@ -1,5 +1,37 @@
 # ERCOT PROGRESS (prompts 26 → 36, 52, 53–55, 57, 58)
 
+## Prompt 71 — track B (and B′) GPs + EMULATOR BO + A-vs-B comparison (v1.1, 2026-11-30; executor; no PCM, no CRC; PROVISIONAL / EMULATOR)
+
+Track B = (E1, R4, N4) and the co-equal B′ = (V1, E1, R4) (prompt 69, reviewers split 2–1 on N4 vs V1). Branch
+`ercot/71-trackB-gp-bo` (worktree `RTS-GMLC-e71`) on `ercot/69-rts-criteria` dc5c5b9. Output `analysis/rts_rule_E/`
+only (new files): `TRACK_B_GP_BO.md`, `gp_trackB.py`, `emulator_B.py` (M-general copy of emulator_E, re-rooted at
+`emu_root/`), `compare_AB.py`, `test_trackB.py` (13/13), `committed_configs_trackB{,alt}.json`,
+`design_space_E_trackBalt.json`, `arms_E_track{B,Balt}_emulator.json`, csvs / jsons, `runs_compact_B/`, 16 figures.
+Holdout RETIRED (never read); GPs graded by LOO + repeated 6-fold CV (§9.3 rule). Python bogp-botorch.
+
+- [x] GPs (§1): V1 / E1 copied verbatim from A (study reproduces them to 7e-5); R4 refit → **house** m52+std (v2 rbf+std
+  passed (i)–(iii) but failed (iv): CV cov 0.852, rms z 1.44; house 0.865 / 1.33 — no out-of-sample-calibrated R4 fit;
+  LOO cov95 44/48, RMSE 81 on/offs = 0.15 of range, 1.25 σ_c); N4 refit → **v2** m52+std (converged, gap 97.7 nats;
+  NLPD 4.439 vs 5.165, −0.73 ± 0.05; cov95 47/48; CV 0.908 / 1.19; RMSE 27.7 line-h). The §9.3 rule applied to A's ids
+  reproduces A's commits (E1 v2; V1 v2 rejected by (iv) 0.856 / 1.33 — the CV finds what the holdout found). n* 48 (both
+  definitions, both tracks). `fig_trackB_{parity_loo,training_curves,cv6,uncertainty}.png`.
+- [x] EMULATOR BO (§2): 5 clean lanes × 4 rounds × q 8 per track, C1 20/20, no halt, τ_exact 0 → cap-only. r4 HV
+  fraction of the best-known front: **B 0.904–0.917** (r0 0.599; plug-in spread 0.855; vertices p95 0.795),
+  **B′ 0.906–0.932** (r0 0.611; 0.825; 0.822); A (66) 0.971–0.980 reproduced. BO − plug-in spread +0.056 (B) / +0.097 (B′)
+  vs +0.010 (A). Single-objective: N4 BO 0.05–0.12 σ_c vs random 37 σ_c; R4 BO 0.5–0.8 σ_c vs random 0.7–0.9 (B; 2/3
+  seeds), 0.3–0.4 vs 1.0–1.3 (B′) — R4's box spans 8 σ_c. C2 fires: multi B 0, B′ 1 (R4); single R4 1 per track; C3 0.
+  Knees: B K2 (M-general) = vertex 110+163+270+274 at pmax on every lane (E1 $8,134–8,137M, R4 14,820–14,843, N4
+  3,975–4,039); B′ K2 = 163+270+274 + 146 fractional. qNEHVI 30 s / round at M = 3 (6.9 s at M = 2). r1 unique 37/40 (B),
+  34/40 (B′) vs 24/40 (A); vertex fraction 0.125 / 0.225 vs 0.525.
+- [x] A vs B vs B′ (§3, 3 × 3 cross-evaluation, HV_Y(f_Y(starts ∪ lane k of X)) / Ref_Y, mean over 5 lanes; diagonal
+  reproduces §2 / 66 to 1e-8): A designs under B 0.788 (**0.61 of B's gain**); B designs under A 0.869 (**0.66 of A's**);
+  B′ designs 0.941 under A (0.89) and 0.847 under B (0.80); A under B′ 0.855 (0.78), B under B′ 0.876 (0.85). A's K1 knee
+  (140+163+270+274) is non-dominated under all three truths; B's K2 is dominated under A (gap 0.027). A's GPs at B's
+  designs: V1 latent sd 3.4 B, E1 2.1 B (A's own designs 4.8 / 2.9). `fig_AB_panels.png`; every table in
+  `compare_AB_tables.md`.
+- [ ] Kay: ratify B or flip to B′ (the prompt-69 vote); E-D7 still open (n* 48 provisional); both config jsons are
+  PROVISIONAL and nothing here enters a ledger.
+
 ## Prompt 72 — 55 Part B machinery, PHASE 1 (code + tests only; v1.1, 2026-11-30; executor; no PCM, no CRC, no init-all)
 
 Branch `ercot/72-real-round1` (worktree `RTS-GMLC-e72`) on tx123 240fc95. Scope: §1.1 / §1.2 and §7 items
