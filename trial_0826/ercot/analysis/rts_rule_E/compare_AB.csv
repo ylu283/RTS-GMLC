@@ -1,4 +1,7 @@
 section,item,A,B,Balt,note
+cross-evaluation (§9.4),share of Y's BO gain delivered by the vertices baseline (p50),0.7165824140947193,0.5453797773468875,0.5952670551945384,
+cross-evaluation (§9.4),share of Y's BO gain delivered by the plugin_random baseline (p50),0.9001732367610331,0.6786319987612551,0.625357569958032,
+cross-evaluation (§9.4),A plug-in spread by the farthest-point rule vs 66's quantile rule,0.9647351148520132,,,quantile rule 0.9661
 cross-evaluation (§9.4),"HV fraction of Ref_Y, designs of A (mean over 5 lanes)",0.9761281651413862,0.7881594579384121,0.8547767447898187,"columns = truth Y; Cell(X, Y) = mean_k HV_Y(f_Y(48 starts ∪ lane k of X)) / Ref_Y"
 cross-evaluation (§9.4),share of Y's BO gain delivered by A's designs,1.0,0.605438270457036,0.7824708036908223,"(Cell(X,Y) − r0_Y) / (Cell(Y,Y) − r0_Y)"
 cross-evaluation (§9.4),"HV fraction of Ref_Y, designs of B (mean over 5 lanes)",0.8691494660344359,0.9111492177225257,0.8756223717073442,"columns = truth Y; Cell(X, Y) = mean_k HV_Y(f_Y(48 starts ∪ lane k of X)) / Ref_Y"

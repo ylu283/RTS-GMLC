@@ -15,6 +15,8 @@
 | designs \ truth | A = (V1, E1) | B = (E1, R4, N4) | B′ = (V1, E1, R4) |
 |---|---|---|---|
 | starts only (r0) | 0.660 | 0.599 | 0.611 |
+| random vertices, p50 | 0.887 (share 0.72) | 0.769 (share 0.55) | 0.796 (share 0.60) |
+| plug-in front random 32, p50 | 0.945 (share 0.90) | 0.811 (share 0.68) | 0.806 (share 0.63) |
 | plug-in spread (own) | 0.966 (share 0.97) | 0.855 (share 0.82) | 0.825 (share 0.69) |
 | **A = (V1, E1) lanes** | 0.976 [0.971, 0.980] share 1.00 | 0.788 [0.775, 0.803] share 0.61 | 0.855 [0.847, 0.871] share 0.78 |
 | **B = (E1, R4, N4) lanes** | 0.869 [0.847, 0.884] share 0.66 | 0.911 [0.904, 0.917] share 1.00 | 0.876 [0.862, 0.889] share 0.85 |

@@ -214,9 +214,25 @@ def main(log=print):
         assert abs(r0[Y] - float(m[m["round"] == 0]["hv_true_frac_best"].iloc[0])) <= 1e-8
         assert abs(spread[Y] - extras(Y)["baselines"]["plugin_spread"]["p50"][4]) <= 1e-8
         log(f"[diag {Y}] r4 fractions {np.round(r4, 4).tolist()} == §2 / 66 csv")
+    # acceptance fix (statistics 1): the random floors per column from the matched-budget baselines (r4 p50 of Y's own)
+    floors = {Y: {k: extras(Y)["baselines"][k]["p50"][4] for k in ("vertices", "plugin_random")} for Y in TRACKS}
+    # acceptance fix (statistics 2): the M-general farthest-point spread rule applied to A's plug-in front, beside 66's quantile rule
+    XA = extras("A")
+    U_pfA = np.asarray(XA["r0_plugin"]["committed"]["plugin_front_u"], float)
+    M_pfA = np.asarray(XA["r0_plugin"]["committed"]["plugin_front_pred"], float)
+    idxA = eb.farthest_point_subset((M_pfA - M_pfA.min(0)) / np.ptp(M_pfA, 0), 32)
+    UdA = np.vstack([U_pfA[idxA][k::4] for k in range(4)])
+    spread_fp_A = eb.hv(np.vstack([truths["A"](U0), truths["A"](UdA)]), Rs["A"]) / refs["A"]
     crows = []
     for Y in TRACKS:
         crows.append({"designs": "starts only (r0)", "truth": Y, "mean": r0[Y], "min": r0[Y], "max": r0[Y], "share": 0.0})
+        for k, lab in (("vertices", "random vertices (32 of 64), p50 of 1000"), ("plugin_random", "plug-in front random 32, p50 of 1000")):
+            v = floors[Y][k]
+            crows.append({"designs": lab, "truth": Y, "mean": v, "min": extras(Y)["baselines"][k]["p5"][4], "max": extras(Y)["baselines"][k]["p95"][4],
+                          "share": (v - r0[Y]) / (cells[(Y, Y)]["mean"] - r0[Y])})
+        if Y == "A":
+            crows.append({"designs": "plug-in spread by the M-general farthest-point rule (check on A; 66 used V1 quantiles)", "truth": Y,
+                          "mean": spread_fp_A, "min": spread_fp_A, "max": spread_fp_A, "share": (spread_fp_A - r0[Y]) / (cells[(Y, Y)]["mean"] - r0[Y])})
         crows.append({"designs": "plug-in spread (Y's own r0 plug-in front, 32)", "truth": Y, "mean": spread[Y], "min": spread[Y], "max": spread[Y],
                       "share": (spread[Y] - r0[Y]) / (cells[(Y, Y)]["mean"] - r0[Y])})
         for X in TRACKS:
@@ -225,6 +241,9 @@ def main(log=print):
                           "share": sh[(X, Y)], "per_lane": json.dumps(np.round(c["per_lane"], 6).tolist())})
     cdf = pd.DataFrame(crows)
     cdf.to_csv(out(os.path.join(HERE, "compare_AB_cross.csv")), index=False, float_format="%.6f")
+    for k in ("vertices", "plugin_random"):
+        add("cross-evaluation (§9.4)", f"share of Y's BO gain delivered by the {k} baseline (p50)", *[(floors[Y][k] - r0[Y]) / (cells[(Y, Y)]["mean"] - r0[Y]) for Y in TRACKS])
+    add("cross-evaluation (§9.4)", "A plug-in spread by the farthest-point rule vs 66's quantile rule", A=spread_fp_A, note=f"quantile rule {spread['A']:.4f}")
     for X in TRACKS:
         add("cross-evaluation (§9.4)", f"HV fraction of Ref_Y, designs of {X} (mean over 5 lanes)", *[cells[(X, Y)]["mean"] for Y in TRACKS],
             "columns = truth Y; Cell(X, Y) = mean_k HV_Y(f_Y(48 starts ∪ lane k of X)) / Ref_Y")
@@ -343,6 +362,7 @@ def main(log=print):
     with open(out(os.path.join(HERE, "compare_AB_tables.md")), "w") as f:
         f.write(md)
     fig_panels(truths, Rs, designs, cells, U0, log)
+    fig_share(cdf, cells, r0, sh, log)
     log(md)
     return cdf, kdf, pdf, gqdf, sdf, long
 
@@ -359,6 +379,9 @@ def tables(cdf, kdf, pdf, gqdf, sdf, long, sh, r0, spread, cells):
     L += ["", "### Cross-evaluation (§9.4): HV_Y(f_Y(D_X)) / Ref_Y, mean [min, max] over the 5 lanes; share = (Cell − r0_Y) / (Cell(Y,Y) − r0_Y)", "",
           "| designs \\ truth | " + " | ".join(NAMES[Y] for Y in TRACKS) + " |", "|---|" + "---|" * len(TRACKS)]
     L.append("| starts only (r0) | " + " | ".join(f"{r0[Y]:.3f}" for Y in TRACKS) + " |")
+    for lab, k in (("random vertices, p50", "vertices"), ("plug-in front random 32, p50", "plugin_random")):
+        L.append(f"| {lab} | " + " | ".join(f"{cdf[(cdf.truth == Y) & cdf.designs.str.startswith(lab.split(',')[0])]['mean'].iloc[0]:.3f} (share "
+                                           f"{cdf[(cdf.truth == Y) & cdf.designs.str.startswith(lab.split(',')[0])]['share'].iloc[0]:.2f})" for Y in TRACKS) + " |")
     L.append("| plug-in spread (own) | " + " | ".join(f"{spread[Y]:.3f} (share {(spread[Y] - r0[Y]) / (cells[(Y, Y)]['mean'] - r0[Y]):.2f})" for Y in TRACKS) + " |")
     for X in TRACKS:
         L.append(f"| **{NAMES[X]} lanes** | " + " | ".join(f"{cells[(X, Y)]['mean']:.3f} [{cells[(X, Y)]['min']:.3f}, {cells[(X, Y)]['max']:.3f}] share {sh[(X, Y)]:.2f}" for Y in TRACKS) + " |")
@@ -413,7 +436,7 @@ def fig_panels(truths, Rs, designs, cells, U0, log=print):
         for j in range(3):
             ax = fig.add_subplot(G[i, j])
             if j >= len(objs):
-                ax.axis("off"); ax.text(0.5, 0.5, f"{NAMES[t]}: M = {len(objs)}", ha="center", va="center", fontweight="bold")
+                ax.axis("off"); ax.text(0.5, 0.5, f"{NAMES[t]}: M = {len(objs)}\n(no third objective)", ha="center", va="center", fontweight="bold")
                 continue
             o = objs[j]
             s = gs[(gs.objective == o) & gs.committed.astype(bool)].iloc[0]
@@ -447,7 +470,7 @@ def fig_panels(truths, Rs, designs, cells, U0, log=print):
             ax.plot(d["round"], v, "o-", color=cols[s_], lw=1.8, ms=5, label=f"lane {s_} (r4 {v[-1]:.3f})")
         ax.axhline(1, color="firebrick", ls="--", lw=1)
         ax.set_xticks(rk); ax.set_xlabel("round"); ax.set_ylabel("true-f HV / best-known")
-        ax.set_title(f"{NAMES[t]}: HV fraction vs matched-budget baselines (M = {len(objs)})", fontsize=9.5)
+        ax.set_title(f"{NAMES[t]}: HV fraction vs\nmatched-budget baselines (M = {len(objs)})", fontsize=9.5)
         ax.legend(fontsize=6.5, loc="lower right")
         eb._bold(ax)
         # front with knee (projection)
@@ -468,7 +491,7 @@ def fig_panels(truths, Rs, designs, cells, U0, log=print):
                 ax.plot(f[pi] * UNITS[oi][1], f[pj] * UNITS[oj][1], "*", color="gold", ms=18, mec="k", label=f"lane-0 {kr['knee']} knee ({kr['projection']})")
         ax.axvline(Rs[t][pi] * UNITS[oi][1], color="firebrick", ls="--", lw=1); ax.axhline(Rs[t][pj] * UNITS[oj][1], color="firebrick", ls="--", lw=1)
         ax.set_xlabel(f"f_{oi} ({UNITS[oi][0]})"); ax.set_ylabel(f"f_{oj} ({UNITS[oj][0]})")
-        ax.set_title(f"{NAMES[t]}: front ({oi} x {oj}{' projection' if len(objs) > 2 else ''}) with the lane-0 knee", fontsize=9.5)
+        ax.set_title(f"{NAMES[t]}: front ({oi} x {oj}{' projection' if len(objs) > 2 else ''})\nwith the lane-0 knee", fontsize=9.5)
         ax.legend(fontsize=6.5)
         eb._bold(ax)
         # r1 station pattern
@@ -482,13 +505,51 @@ def fig_panels(truths, Rs, designs, cells, U0, log=print):
         ax.bar(x, at1, bottom=at0 + fr, color="tab:red", label="at 1 (pmax)")
         ax.set_xticks(x); ax.set_xticklabels([f"site {s}" for s in SITES], fontsize=8)
         ax.set_ylabel("fraction of the 40 r1 designs")
-        ax.set_title(f"{NAMES[t]}: r1 station-MW pattern (vertex fraction {np.all((U == 0) | (U == 1), 1).mean():.2f})", fontsize=9.5)
-        ax.legend(fontsize=7)
+        ax.set_title(f"{NAMES[t]}: r1 station-MW pattern\n(exact-vertex fraction {np.all((U == 0) | (U == 1), 1).mean():.2f})", fontsize=9.5)
+        ax.set_ylim(0, 1.28)
+        ax.legend(fontsize=7, loc="upper center", ncol=3, frameon=True)
         eb._bold(ax)
     fig.suptitle(f"{LABEL} — tracks A, B, B′ (PROVISIONAL): LOO parity of the committed GPs | HV fraction with baselines | front with knee | r1 station pattern", fontweight="bold")
     fig.tight_layout(rect=(0, 0, 1, 0.97))
     p = out(os.path.join(FIGS, "fig_AB_panels.png"))
     fig.savefig(p, dpi=110)
+    plt.close(fig)
+    log(f"[fig] {os.path.relpath(p, ERCOT)}")
+
+
+def fig_share(cdf, cells, r0, sh, log=print):
+    """fig_AB_share.png: the 3 x 3 share matrix (rows = designs of X, columns = truth Y) as grouped bars with the random-vertex
+    and plug-in-random floors of each column drawn (acceptance fix, audience 8). Every number is re-derived from compare_AB_cross.csv."""
+    plt = eb._plt()
+    fig, ax = plt.subplots(figsize=(11, 6))
+    cols = ["tab:blue", "tab:orange", "tab:green"]
+    x = np.arange(len(TRACKS))
+    w = 0.25
+    for i, X in enumerate(TRACKS):
+        vals = []
+        for Y in TRACKS:
+            r = cdf[(cdf.truth == Y) & cdf.designs.str.startswith(f"{X} lanes")].iloc[0]
+            assert abs(float(r["share"]) - sh[(X, Y)]) <= 1e-9 and abs(float(r["mean"]) - cells[(X, Y)]["mean"]) <= 1e-9
+            vals.append(float(r["share"]))
+        bars = ax.bar(x + (i - 1) * w, vals, width=w, color=cols[i], edgecolor="k", lw=0.6, label=f"designs of {NAMES[X]}")
+        for b_, v in zip(bars, vals):
+            ax.text(b_.get_x() + b_.get_width() / 2, v + 0.012, f"{v:.2f}", ha="center", va="bottom", fontsize=9, fontweight="bold")
+    for j, Y in enumerate(TRACKS):
+        fv = cdf[(cdf.truth == Y) & cdf.designs.str.startswith("random vertices")].iloc[0]
+        fp = cdf[(cdf.truth == Y) & cdf.designs.str.startswith("plug-in front random")].iloc[0]
+        assert abs((float(fv["mean"]) - r0[Y]) / (cells[(Y, Y)]["mean"] - r0[Y]) - float(fv["share"])) <= 1e-9
+        ax.hlines(float(fv["share"]), j - 0.45, j + 0.45, color="firebrick", ls="--", lw=1.8, label="random-vertex floor (p50 share)" if j == 0 else None)
+        ax.hlines(float(fp["share"]), j - 0.45, j + 0.45, color="purple", ls=":", lw=1.8, label="plug-in-random floor (p50 share)" if j == 0 else None)
+    ax.axhline(1.0, color="0.3", lw=1)
+    ax.set_xticks(x); ax.set_xticklabels([f"truth {NAMES[Y]}" for Y in TRACKS])
+    ax.set_ylabel("share of Y's BO gain = (Cell − r0_Y) / (Cell(Y,Y) − r0_Y)")
+    ax.set_ylim(0, 1.12)
+    ax.set_title(f"{LABEL} (PROVISIONAL) — share of each track's BO gain delivered by the other tracks' lane designs,\nagainst each column's random-vertex and plug-in-random floors", fontsize=10.5)
+    ax.legend(fontsize=8.5, loc="lower left")
+    eb._bold(ax)
+    fig.tight_layout()
+    p = out(os.path.join(FIGS, "fig_AB_share.png"))
+    fig.savefig(p, dpi=130)
     plt.close(fig)
     log(f"[fig] {os.path.relpath(p, ERCOT)}")
 

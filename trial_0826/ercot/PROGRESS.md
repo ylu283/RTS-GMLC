@@ -29,6 +29,11 @@ Holdout RETIRED (never read); GPs graded by LOO + repeated 6-fold CV (§9.3 rule
   (140+163+270+274) is non-dominated under all three truths; B's K2 is dominated under A (gap 0.027). A's GPs at B's
   designs: V1 latent sd 3.4 B, E1 2.1 B (A's own designs 4.8 / 2.9). `fig_AB_panels.png`; every table in
   `compare_AB_tables.md`.
+- [x] Acceptance fixes (statistics + audience, both ACCEPT WITH NOTES): random floors added to the cross-evaluation (random
+  vertices deliver 0.72 / 0.55 / 0.60 of A / B / B′'s gain; plug-in random 0.90 / 0.68 / 0.63 — the A↔B off-diagonal shares
+  0.61 / 0.66 sit inside the random-vertex band); R4 FLAGGED at seat level (no fit definition passes CV (iv), marginal at
+  ≈ 1 se; meas-floor arm reported; mitigations listed); M caveats on the HV fractions and the BO-minus-spread gap;
+  `fig_AB_share.png`; executor's reading: B′ over B (PROVISIONAL). Numbers unchanged.
 - [ ] Kay: ratify B or flip to B′ (the prompt-69 vote); E-D7 still open (n* 48 provisional); both config jsons are
   PROVISIONAL and nothing here enters a ledger.
 

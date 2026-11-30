@@ -12,7 +12,8 @@ Files: `gp_trackB.py` (§1), `emulator_B.py` (§2), `compare_AB.py` (§3), `test
 `committed_configs_trackB.json` / `committed_configs_trackBalt.json`, `design_space_E_trackBalt.json`,
 `arms_E_track{B,Balt}_emulator.json`, `gp_trackB_*.csv`, `emulator_B_*{,_Balt}.csv/json`, `compare_AB*.csv`,
 `compare_AB_tables.md` (every table of §3 in full), `emu_root/` (55 lanes + emulated waves), `runs_compact_B/`,
-`figs/fig_trackB_*.png`, `figs/fig_B_*{,_Balt}.png`, `figs/fig_AB_panels.png`.
+`figs/fig_trackB_*.png`, `figs/fig_B_*{,_Balt}.png`, `figs/fig_AB_panels.png`, `figs/fig_AB_share.png`.
+Acceptance fixes (statistics + audience reviews, 2026-11-30) are applied in place; numbers are unchanged unless stated.
 
 ## 0. Answer (five sentences)
 
@@ -22,27 +23,54 @@ Files: `gp_trackB.py` (§1), `emulator_B.py` (§2), `compare_AB.py` (§3), `test
    4.439 vs house 5.165, −0.726 ± 0.049 paired se; LOO cov95 47/48; CV coverage 0.908, rms z 1.19) and **R4 to the
    house fit** (m52+std; its v2 arm rbf+std converged and passed (i)–(iii) — NLPD 5.757 vs 5.801, −0.044 ± 0.021;
    cov95 45/48 — but failed (iv): CV coverage 0.852, rms z 1.44; the house fit fails (iv) as well, 0.865 / 1.33, so
-   R4 has no out-of-sample-calibrated fit at n = 48).
+   **R4 is FLAGGED: no fit definition passes (iv)**; the seat is prompt 69's decision; for the real round inflate R4's
+   predictive sd by its CV rms z (1.33) when reading C2, or rely on C2 as the live check).
 2. **B's emulator BO:** qNEHVI (M = 3, q = 8, cap 4, 5 clean lanes) reaches **0.904–0.917** (mean 0.911) of B's
    best-known HV at r4 from 0.599 at r0, against a plug-in-spread baseline of 0.855 and a random-vertices p95 of 0.795;
    B′ reaches **0.906–0.932** (mean 0.923) from 0.611 (plug-in spread 0.825, vertices p95 0.822); the machinery took
    every expected step (C1 20/20 per track, C2 0 (B) / 1 (B′) fires, C3 0, no halt, τ_exact = 0 → cap-only), and
-   the A diagonal reproduces 66's 0.971–0.980.
+   the A diagonal reproduces 66's 0.971–0.980. M caveat: 0.904–0.917 at M = 3 and 0.971–0.980 at M = 2 are fractions
+   of different references (Ref_B is 12 % above its own Sobol front, 1.027 × its polished front, and is less certain
+   than Ref_A at 1.017 ×), so the two fractions are not a ranking of the tracks.
 3. **Cross-evaluation (§9.4, 3 × 3):** A's lane designs evaluated under B's truth give 0.788 of B's reference, i.e.
    **0.61 of B's BO gain**, and B's designs under A give 0.869 (**0.66 of A's gain**); B′ sits between: its designs
-   deliver 0.89 of A's gain and 0.80 of B's, while A's designs deliver 0.78 of B′'s gain and B's 0.85 (table in §3.2).
+   deliver 0.89 of A's gain and 0.80 of B's, while A's designs deliver 0.78 of B′'s gain and B's 0.85 (table in §3.2). Both off-diagonal shares between A and B
+   (0.61, 0.66) lie within the random-vertex band of the receiving column (random 32-of-64 vertices deliver 0.72 of A's
+   gain and 0.55 of B's; a random 32 of the plug-in front 0.90 and 0.68), so the share mostly measures the geometric
+   overlap of the two objective spaces, not a transferable BO value; and Ref_Y includes Y's own lane designs (1.027 ×
+   polished for B, 1.019 × for B′, 1.017 × for A), which favours Cell(Y, Y) mildly.
 4. **What differs:** B explores the interior rather than the box corners (r1 exact-vertex fraction 0.125 vs A's
    0.525; 37 of 40 r1 designs unique vs 24; site 110 at pmax in 14 of 40 r1 designs vs 5 for A; site 274 at pmax in
-   40 of 40), its M-general K2 knee is the vertex 110+163+270+274 at pmax (E1 $8,134–8,136M, R4 14,831–14,843
-   on/offs, N4 3,975–4,039 line-h on every lane) and not A's 140+163+270+274 knee, BO beats the plug-in spread by
-   +0.056 (B) and +0.097 (B′) against +0.010 for A, and a round costs 30 s against 8.5 s.
-5. **What this cannot show:** the GPs are graded by LOO and CV only (no holdout; the CV reproduces 54's holdout
-   verdict on A's V1 without the holdout — V1-v2 passes (i)–(iii) with LOO NLPD 10.795 < 11.733 and cov95 44/48 and
-   is rejected by (iv), coverage 0.856, rms z 1.33, where the holdout gave 37/48: LOO on a Sobol prefix is
-   optimistic, 54 §13.1b), and the BO numbers are emulator numbers on GP truths (R4's truth is a short-lengthscale
+   40 of 40), its M-general K2 knee is the vertex 110+163+270+274 at pmax (E1 $8,134–8,137M, R4 14,820–14,843
+   on/offs, N4 3,975–4,039 line-h on every lane) and not A's 140+163+270+274 knee — a move A's truth prices at $10.3M
+   more E1 for 0.10 TWh less V1 (1.608 TWh / $8,135.8M against A's knee 1.711 TWh / $8,125.5M) — BO beats the plug-in
+   spread by +0.056 (B) and +0.097 (B′) against +0.010 for A (a gap confounded with M: 32 spread points cover a 1-D
+   front far better than a 2-D surface, so it is not read as "exploration pays"), and a round costs 30 s against 8.5 s.
+5. **What this cannot show:** the GPs are graded by LOO and CV only (no holdout; the CV agrees in direction with the
+   holdout on both copied ids — V1 v2 rejected, E1 v2 accepted; n = 2 — V1-v2 passes (i)–(iii) with LOO NLPD
+   10.795 < 11.733 and cov95 44/48 and is rejected by (iv), coverage 0.856, rms z 1.33, where the holdout gave 37/48:
+   LOO on a Sobol prefix is optimistic, 54 §13.1b), and the BO numbers are emulator numbers on GP truths (R4's truth is a short-lengthscale
    house surface with LOO RMSE 0.15 of its range and Q² 0.53, so the emulator inherits a rough, under-covered
    surface; the single-objective R4 run beats random-8 on only 2 of 3 seeds, 0.71 vs 0.79 σ_c, because R4's whole
    range is 8 σ_c and the starts already sit within 1 σ_c of f*); the vectors are PROVISIONAL.
+
+**R4 at seat level.** The real round would optimise R4 on a GP whose LOO RMSE is 0.15 of the observed range (Q²
+0.53; the thinnest surface of the five readable candidates in 69) and whose emulator truth is the same rough,
+short-lengthscale surface, so the 0.911 HV fraction cannot be read as "BO works on R4": the single-objective R4 run
+beats random-8 on 2 of 3 seeds only, its best observed value stays 0.5–0.8 σ_c from f* while a random 8 lands at
+0.7–0.9 σ_c, and no fit definition passes the CV bar. The measured-floor arm (m52+std+meas, noise floored at σ_c)
+was in the arm table and was not selected: house LOO NLPD 5.805 vs 5.801 (+0.004 ± 0.027 paired se), RMSE 80.9,
+cov95 45/48, rms z 0.91, noise 1.04 σ_c; under v2 5.782 vs the selected rbf+std 5.757, RMSE 78.8, cov95 46/48,
+rms z 0.92, noise at its floor 1.00 σ_c — its bands are the best-covered of the six R4 arms on LOO, but it was not
+run through the CV (the rule grades the selected arm). Mitigations, for Kay: more n for R4 before it steers a
+round (its LOO RMSE ratio is still 1.0 at n = 44 → 48 under v2 with a non-monotone curve), the measured-floor arm as
+the committed R4 fit (it needs its own CV), or R4 co-reported rather than seated (vector (E1, N4), 69's alternative 2).
+
+**Executor's reading (PROVISIONAL) for the 2–1 decision.** On this memo's own evidence B′ = (V1, E1, R4) is the
+better seat set: its designs deliver 0.89 of A's gain and 0.80 of B's (B's designs deliver 0.66 of A's), it has the
+largest BO-over-spread margin (+0.097), its V1 × E1 knee is A's knee, and it keeps the one well-calibrated new GP
+(N4, v2) as a co-reported monitor while seating V1, whose GP is the best-covered of the four. This is a reading of
+emulator numbers on provisional vectors; the choice between N4 and V1 is Kay's.
 
 ## 1. GPs for track B and B′ (`gp_trackB.py`)
 
@@ -56,9 +84,9 @@ Files: `gp_trackB.py` (§1), `emulator_B.py` (§2), `compare_AB.py` (§3), `test
   se, tie order) through `ercot_gp_partb.study` at n ∈ {12, 16, …, 48}, house fit (Adam 700) and fit v2
   (`with fit_v2():` MAP, L-BFGS-B, 16 restarts, 24b priors). `run` / `run_v2` were never called.
 - Two noise numbers per objective (§9.1): σ_c for the v2 noise prior and the measured-floor arm =
-  `seed_floor(ercot_noise_seed.json, id)` (V1 4,376; E1 312,423; R4 65.09; N4 10.49; df 16); the emulator chatter =
+  `seed_floor(ercot_noise_seed.json, id)` (V1 4,376 MWh = 0.0044 TWh; E1 312,423; R4 65.09; N4 10.49; df 16); the emulator chatter =
   sqrt(diag) of `emulator_E.sigma_c(ids)` on `ercot_noise_seed_sigma_c.csv` (LW-shrunk as stored, none applied here:
-  V1 3,275; E1 398,135; R4 63.05; N4 10.95). Both are in the json.
+  V1 3,275 MWh = 0.0033 TWh; E1 398,135; R4 63.05; N4 10.95). Both are in the json.
 - **Commit rule for a new objective (§9.3, pre-registered; not "24b minus the holdout"):** v2 iff (i) converged
   (≥ 2 restarts within 1e-3·n nats); (ii) LOO NLPD below the house fit's by > 2 paired se (`ercot_gp_status.paired`
   on the per-point LOO NLPD of the two SELECTED arms at n = 48); (iii) LOO cov95 ∈ [43, 48]; (iv) repeated 6-fold CV
@@ -75,8 +103,8 @@ Files: `gp_trackB.py` (§1), `emulator_B.py` (§2), `compare_AB.py` (§3), `test
 
 | objective | in A / B / B′ | fit | arm | LOO cov95 | LOO rms z | LOO NLPD | LOO RMSE | RMSE / range | RMSE / σ_c | RMSE / B_j | converged (mode gap, nats) | CV6 cov95 | CV6 rms z | (ii) paired diff ± se | (iii) | (iv) | verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **V1** | A / co / B′ | **house** | rbf+std | 47/48 | 0.67 | 11.733 | 30,633 MWh | 0.013 | 7.00 | 1.63 | — | 0.981 | 0.70 | +0.938 ± 0.096 (vs v2) | pass | fail (rms z 0.70 at the bar, cov pass) | house (A's commit; CV also rejects v2) |
-| V1 | A / co / B′ | v2 | rbf+std | 44/48 | 0.99 | 10.795 | 11,880 MWh | 0.005 | 2.71 | 0.63 | True (119.1) | 0.856 | 1.33 | −0.938 ± 0.096 pass | pass | fail | house |
+| **V1** | A / co / B′ | **house** | rbf+std | 47/48 | 0.67 | 11.733 | 0.0306 TWh | 0.013 | 7.00 | 1.63 | — | 0.981 | 0.70 | +0.938 ± 0.096 (vs v2) | pass | fail (rms z 0.70 at the bar, cov pass) | house (A's commit; CV also rejects v2) |
+| V1 | A / co / B′ | v2 | rbf+std | 44/48 | 0.99 | 10.795 | 0.0119 TWh | 0.005 | 2.71 | 0.63 | True (119.1) | 0.856 | 1.33 | −0.938 ± 0.096 pass | pass | fail | house |
 | E1 | A / B / B′ | house | m52+std | 47/48 | 0.88 | 16.252 | $3.30M | 0.065 | 10.57 | 1.77 | — | 0.963 | 0.89 | +0.447 ± 0.068 | pass | pass | v2 |
 | **E1** | A / B / B′ | **v2** | m52+std | 45/48 | 0.92 | 15.805 | $1.96M | 0.038 | 6.26 | 1.05 | True (52.9) | 0.912 | 1.18 | −0.447 ± 0.068 pass | pass | pass | v2 (A's commit; rule agrees) |
 | **R4** | · / B / B′ | **house** | m52+std | 44/48 | 1.01 | 5.801 | 81.1 on/offs | 0.150 | 1.25 | 0.32 | — | 0.865 | 1.33 | +0.044 ± 0.021 | pass | fail | **house (fallback)** |
@@ -89,6 +117,13 @@ Files: `gp_trackB.py` (§1), `emulator_B.py` (§2), `compare_AB.py` (§3), `test
 re-decided here. Lengthscales (u; 110/140/146/163/270/274): R4 house 0.91/1.30/1.05/1.32/0.79/0.71 (the shortest of
 the four ids: a rough surface); N4 v2 5.45/7.43/5.29/6.01/2.50/2.70; V1 house 1.85/1.91/1.85/1.95/1.48/1.20; E1 v2
 2.75/3.59/4.31/4.33/2.09/1.41. Noise / σ_c: R4 house 0.86, N4 v2 0.49, E1 v2 0.61, V1 house 3.97.
+
+Precision of criterion (iv). The 480 pooled held-out points are 10 correlated replays of the same 48 rows, so the
+effective sample is ≈ 48 and the binomial se of a coverage near 0.90 is ≈ 0.04: R4's 0.852 (v2) and 0.865 (house) are
+about one se under the 0.90 bar, and the house rms z 1.33 is 0.03 over 1.3, so R4 fails (iv) marginally — the
+verdict is a flag, not a measurement of miscalibration. Two further caveats: the kernel arm was selected on the
+full-48 LOO before the CV (a mild selection leakage in favour of the selected arm), and every fold fit uses 40 rows,
+so the CV is slightly pessimistic for a 48-row fit.
 
 What the CV adds. The CV coverage of the v2 fits is below the LOO coverage for every id (V1 0.856 vs 44/48 =
 0.917; E1 0.912 vs 0.938; R4 0.852 vs 0.938; N4 0.908 vs 0.979): LOO on a nested Sobol prefix is optimistic for a
@@ -195,10 +230,11 @@ fractions:
 | r0 plug-in front, spread (farthest-point in normalised predicted-objective space; 66 used V1 quantiles) | 0.855 | 0.825 | 0.966 |
 | **qNEHVI s0, 5 lanes** | **0.904–0.917** | **0.906–0.932** | **0.971–0.980** |
 
-Reading. On B and B′ the BO is well above every baseline (+0.056 / +0.097 over the plug-in spread, +0.116 / +0.101
-over the vertices p95); on A it was +0.010 / +0.058. The reason is in the proposals: A's truth has its two optima at
-box faces and the r0 plug-in already spans the front (66: "BO ≈ plug-in"), while R4's optimum is interior and its
-plug-in front (188 / 227 designs) is a worse guide, so exploration pays. Seed overlap (E-D4 input): B r1 37/40 unique
+Reading. On B and B′ the BO is above every baseline (+0.056 / +0.097 over the plug-in spread, +0.116 / +0.101
+over the vertices p95); on A it was +0.010 / +0.058. This gap is confounded with M: 32 spread points cover a 1-D
+front (M = 2) far better than a 2-D front surface (M = 3), so the plug-in spread is a weaker baseline at M = 3 by
+construction and the gap is not read as a causal "exploration pays". The M-general farthest-point spread rule applied
+to A's own plug-in front gives 0.965 against 66's V1-quantile rule 0.966, so the baseline definition is not the cause. Seed overlap (E-D4 input): B r1 37/40 unique
 (12 % exact vertices), Jaccard 0.00–0.08 over the 32, 3 of 40 r1 runs would duplicate another lane; B′ 34/40, 23 %,
 0.03–0.05, 6 duplicates (A: 24/40, 52 %, 0.10–0.16, 16 duplicates). No design was re-proposed (minimum distance to
 the evaluated set 0.089 (B), 0.075 (B′)). Cost: 30 s (B) / 26 s (B′) per qNEHVI round at 2 threads against 6.9 s
@@ -238,6 +274,8 @@ truth); Ref_Y = Y's best-known HV, frozen (A from `EMU_extras_committed.json`). 
 | designs \ truth | A = (V1, E1) | B = (E1, R4, N4) | B′ = (V1, E1, R4) |
 |---|---|---|---|
 | starts only (r0) | 0.660 | 0.599 | 0.611 |
+| random vertices, p50 of 1000 | 0.887 (share 0.72) | 0.769 (share 0.55) | 0.796 (share 0.60) |
+| plug-in front random 32, p50 of 1000 | 0.945 (share 0.90) | 0.811 (share 0.68) | 0.806 (share 0.63) |
 | plug-in spread (own) | 0.966 (share 0.97) | 0.855 (share 0.82) | 0.825 (share 0.69) |
 | **A lanes** | 0.976 [0.971, 0.980] share 1.00 | 0.788 [0.775, 0.803] share 0.61 | 0.855 [0.847, 0.871] share 0.78 |
 | **B lanes** | 0.869 [0.847, 0.884] share 0.66 | 0.911 [0.904, 0.917] share 1.00 | 0.876 [0.862, 0.889] share 0.85 |
@@ -247,7 +285,12 @@ Reading. If track B were the right vector and A's designs were run, A's 32 runs 
 HV gain B's own runs deliver (0.788 of B's reference against 0.911); the other way round, B's runs deliver 0.66 of
 A's gain. B′ is the compromise: its runs deliver 0.89 of A's gain and 0.80 of B's, and A's runs deliver 0.78 of
 B′'s. A's plug-in spread alone delivers 0.97 of A's gain (BO adds almost nothing on A); B's plug-in spread delivers
-0.82 of B's and B′'s 0.69 of B′'s. Fractions > 1 did not occur.
+0.82 of B's and B′'s 0.69 of B′'s. Fractions > 1 did not occur. The floors matter: random vertices alone deliver 0.72 of
+A's gain and 0.55 of B's, so A's designs under B (0.61) and B's under A (0.66) sit inside the random-vertex band of
+the receiving column — those two shares measure how much of one objective space the other's designs happen to cover,
+not transferable BO value. B′'s 0.89 of A's gain is the one off-diagonal cell at the plug-in-random floor (0.90).
+Ref_Y includes Y's own lane designs (1.027 × polished for B), so Cell(Y, Y) is mildly favoured. `fig_AB_share.png`
+draws the 3 × 3 shares against the two floors.
 
 Knees under the other truths (`compare_AB_knees.csv`, 65 rows): A's K1 knee (140+163+270+274) is non-dominated
 under all three truths (under B: E1 $8,125.5M, R4 14,995, N4 4,302; gap 0); B's M-general K2 (110+163+270+274) is
@@ -288,7 +331,7 @@ on at pmax (14/40) — R4 and N4 want generation outside the pocket; B′ uses 1
 |---|---|---|---|
 | Pareto fraction of the 48 starts (true f) | 0.188 | 0.417 | 0.354 |
 | Pareto fraction of the 32 new designs per lane (non-dominated within the 80; mean of 5) | 0.81 | 0.91 | 0.94 |
-| HV fraction r0 → r4 (mean) | 0.660 → 0.976 (+0.316) | 0.599 → 0.911 (+0.312) | 0.611 → 0.923 (+0.312) |
+| HV fraction r0 → r4 (mean) | 0.660 → 0.976 | 0.599 → 0.911 | 0.611 → 0.923 |
 | BO − plug-in spread, r4 | +0.010 | +0.056 | +0.097 |
 | BO − vertices p95, r4 | +0.058 | +0.116 | +0.101 |
 | qNEHVI s per round (2 threads) | 6.9 | 30.2 | 25.8 |
@@ -296,8 +339,10 @@ on at pmax (14/40) — R4 and N4 want generation outside the pocket; B′ uses 1
 | new objective u*, f*, nearest start | — | R4 (0.69, 0.37, 0.77, 0.81, 0.69, 1.00) 14,681 on/offs, 0.318; N4 (1, 1, 1, 0.54, 1, 1) 3,383 line-h, 0.713 | R4 as B |
 
 The "32 new designs in 80" and "32 alone" fractions coincide for every track: no BO design is dominated by a start.
+The r0 → r4 gains are fractions of three different references and are not compared across tracks.
 
-Figure `fig_AB_panels.png`: rows A, B, B′; columns LOO parity per objective (committed fits), HV fraction with the
+Figures. `fig_AB_share.png`: the 3 × 3 share matrix as grouped bars with each column's random-vertex and
+plug-in-random floors (every bar and floor re-derived from `compare_AB_cross.csv`). `fig_AB_panels.png`: rows A, B, B′; columns LOO parity per objective (committed fits), HV fraction with the
 baselines, front with the lane-0 knee (A: V1×E1; B: E1×N4 projection; B′: V1×E1 projection), r1 station-MW pattern.
 Every plotted number is asserted against the csvs (cov95 recomputed from the LOO rows, HV fractions from the
 cross-evaluation cells, the stacked bars sum to 1).

@@ -1188,7 +1188,8 @@ def figs(track, log=print):
         if a == 0:
             ax.legend(fontsize=7, loc="best")
         _bold(ax)
-    fig.suptitle(f"{LABEL} — {T['name']}: best-known front, starts, lane designs and knees (pairwise projections of the M = {M} front)", fontweight="bold")
+    fig.suptitle(f"{LABEL} — {T['name']}: best-known front, starts, lane designs and knees (pairwise projections of the M = {M} front)\n"
+                 "grey best-known points beyond the dashed R lines are shown unclipped (they count for the front, not for the HV)", fontweight="bold", fontsize=12)
     fig.tight_layout(rect=(0, 0, 1, 0.94))
     fig.savefig(out(os.path.join(FIGS, f"fig_B_front{sfx}.png")), dpi=130)
     plt.close(fig)
