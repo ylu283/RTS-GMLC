@@ -687,7 +687,7 @@ text_box(s, Inches(0.35), Inches(1.05), Inches(6.1), Inches(0.26),
          size=13, bold=True, color=ACCENT, space_after=0)
 table(s, Inches(0.35), Inches(1.32), Inches(6.1), r1_rows("A"), col_widths=[0.42, 1.9, 0.7, 1.25, 1.3, 0.3], size=13, row_h=Inches(0.26))
 text_box(s, Inches(6.55), Inches(1.05), Inches(6.5), Inches(0.26),
-         f"Arm B: 0/12 in hull; 140 = 0, 274 = 1 on 12/12, 163 on {F.AT1['B']['163']}/12; gain {F.GAIN_PCT['B']:.0f} % of HV_0",
+         f"Arm B: 0/12 in hull; 140 = 0, 274 = 1 on 12/12, 163 on {F.AT1['B']['163']}/12; gain {F.GAIN_PCT['B']:.0f} %",
          size=13, bold=True, color=ACCENT, space_after=0)
 table(s, Inches(6.55), Inches(1.32), Inches(6.5), r1_rows("B"), col_widths=[0.42, 1.5, 0.7, 1.2, 1.3, 1.1, 0.28], size=13, row_h=Inches(0.26))
 text_box(s, Inches(0.35), Inches(5.35), Inches(12.65), Inches(1.65), [
