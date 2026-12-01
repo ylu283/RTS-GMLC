@@ -1,0 +1,32 @@
+{
+ "mode": "full",
+ "data_dir": "/groups/adowling/ylu28/RTS-GMLC-ercot/trial_0826/ercot/data/ercot123_2019_v2",
+ "hourly_summary.csv": 8760,
+ "reserves.csv": 8760,
+ "daily_summary.csv": 365,
+ "overall.csv": 1,
+ "gen_summary": 295,
+ "renewables_hourly": 35040,
+ "committed_hourly": 8760,
+ "line_summary": 255,
+ "bus_lmps": 1077480,
+ "renewables": 1462920,
+ "thermal": 1121280,
+ "line_flows": 2233800,
+ "ruc_quality": 365,
+ "md5": {
+  "bus_lmps.csv.gz": "b1538dfe13da5b7bf02f603dcccedeca",
+  "committed_hourly.csv": "007bfff9b7f02dd59b695260cdc664aa",
+  "daily_summary.csv": "10b0c46873c89ddf58197aa2371a5e0e",
+  "gen_summary.csv": "b12c579419f7e66f2101305cb204aa19",
+  "hourly_summary.csv": "8f8760264e9cee44a8e7c9d2b3418855",
+  "line_flows.csv.gz": "165a4220014085ba17804c6fd5c6f987",
+  "line_summary.csv": "0f491d8508eb0faa610e66152e21b3cc",
+  "overall.csv": "079606fbf4ac45e5d8262f9ed3ca3201",
+  "renewables.csv.gz": "67297d69dfd31c7f1dfca7ad262651f3",
+  "renewables_hourly.csv": "30298a868aac54a8c95574109b0b8230",
+  "reserves.csv": "d096ca03e2eac1bdd6f996b70cd549ac",
+  "ruc_quality.csv": "bd247f2b02f1dc533d77f6106e0c3a3f",
+  "thermal.csv.gz": "190bfccf617c08072b80e2245a8ff746"
+ }
+}
