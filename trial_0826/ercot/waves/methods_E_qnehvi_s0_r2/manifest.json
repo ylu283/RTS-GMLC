@@ -1,0 +1,73 @@
+{
+  "wave": "methods_E_qnehvi_s0_r2",
+  "campaign": "methods_E",
+  "prompt": "55 + 72",
+  "q": 12,
+  "tier": "bo",
+  "git_head_note": "the commit the proposal was built ON (+dirty = uncommitted edits); the wave is committed after",
+  "design_space": "waves/design_space_E_2026-11-24.json",
+  "design_space_md5": "d131a769541feff0b240de7da71f5d06",
+  "contract_version": "2026-11-24",
+  "identity": "v3 from waves/GAP_DECISION.json at run time",
+  "sites": [
+    "110",
+    "140",
+    "146",
+    "163",
+    "270",
+    "274"
+  ],
+  "gen_pmax": [
+    338.599998942999,
+    250.5999989428539,
+    267.9999991911224,
+    185.3999876467921,
+    578.9999877407346,
+    746.3999877635443
+  ],
+  "bid": 40.0,
+  "replicate_rows": {},
+  "replicate_note": "72 D4: replicate_of = the key of the evaluated design (or the earlier row of this wave) this row equals to 1e-10 in u; the row is RUN in full (a replicate), its key <wave>:<index> stays unique",
+  "git_head": "bee81ff+dirty",
+  "created_at": "2026-12-01T10:01:38+00:00",
+  "methods_arm": "qnehvi",
+  "seed_id": 0,
+  "methods_round": 2,
+  "acq": "qnehvi",
+  "acq_seed": 20261008,
+  "bo_gp_sha": "60e6328236e745b3d34dc8cd704bb72888ae5d15",
+  "botorch": "0.16.1",
+  "guardrail_mode": "monitor",
+  "settings": {
+    "mc_samples": 128,
+    "num_restarts": 20,
+    "raw_samples": 512,
+    "alpha": 0.0,
+    "prune_baseline": true,
+    "sequential": true,
+    "fast_mode": false,
+    "constraint": "none",
+    "guardrail_mode": "monitor",
+    "seed": 20261008,
+    "dtype": "float64",
+    "bound_snaps": {
+      "to_0": 0,
+      "to_1": 0,
+      "tol": 1e-12,
+      "note": "bound cleanup after x * sx + mx; not lattice snapping"
+    }
+  },
+  "objectives": [
+    "V1",
+    "E1"
+  ],
+  "design_space_arm": "waves/design_space_E_2026-11-24.json",
+  "committed_configs_arm": "analysis/ercot_gp/committed_configs.json",
+  "n_train": 60,
+  "loader": "real",
+  "reopt_slots": [],
+  "replicate_slots": [],
+  "cross_arm_duplicates": {
+    "qnehvi_B:s0:r2": 0
+  }
+}
