@@ -564,8 +564,8 @@ rows = [["decision", "options", "cost", "recommendation (Kay's proposal, not the
          "none (analysis only)", "Approve: this is the real cross-evaluation that replaces the emulator shares (backup B0b).", "Nothing: both arms' outputs carry every id."],
         ["(4) M = 2 (A) vs B vs B′", f"V1–N4 min(r_P, r_S) {F.V1N4_R:.3f} vs the 0.96 bar (90 % [0.931, 0.974]); N4's extra front points 4 of 5 within its LOO RMSE; R4 FLAGGED (Q² {g[('R4', 'house')]['r2']:.2f}); the memo's own evidence favours B′",
          "no new runs", "Decide after r1 grades and the cross-grade (row 3); until then both arms continue under rule (2).", "The cross-grade: if one vector's designs deliver the other's gain, the split is moot."],
-        ["(5) r2 budget", f"A only / A + B / A + B′ (B′ has no runs: its init round = 12 runs)",
-         f"{F.COREH[0]:.0f}–{F.COREH[1]:.0f} core-h per arm; allocation left: not in files", "A only until the real cross-grade.",
+        ["(5) r2 budget", f"A only / A + B / A + B′ (B′ has no runs: its init round = 12 runs); CRC allocation remaining: not in files",
+         f"{F.COREH[0]:.0f}–{F.COREH[1]:.0f} core-h per arm", "A only until the real cross-grade.",
          f"B's designs beat A's random-vertex floor under truth A (share > {F.FLOOR_V['A']:.2f})."]]
 shp11 = table(s, Inches(0.35), Inches(1.0), Inches(12.65), rows, col_widths=[1.3, 4.5, 1.45, 3.3, 2.1], size=13, row_h=Inches(0.42))
 shp11.table.rows[0].height = Inches(0.42)
