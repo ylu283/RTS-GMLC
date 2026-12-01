@@ -1,27 +1,26 @@
 # Figures used in ercot_ab_selection.pptx (slide → path, origin; tx123 c98e8e1)
 
-- slide 3: `figs/eq_bo_1.png` — NEW, make_ab_figs.py equations() (pre_can mathtext recipe; numbers from ab_facts.py)
-- slide 3: `figs/eq_bo_2.png` — NEW, make_ab_figs.py equations() (pre_can mathtext recipe; numbers from ab_facts.py)
-- slide 3: `figs/eq_bo_3.png` — NEW, make_ab_figs.py equations() (pre_can mathtext recipe; numbers from ab_facts.py)
-- slide 3: `figs/eq_bo_4.png` — NEW, make_ab_figs.py equations() (pre_can mathtext recipe; numbers from ab_facts.py)
-- slide 3: `figs/eq_bo_5.png` — NEW, make_ab_figs.py equations() (pre_can mathtext recipe; numbers from ab_facts.py)
-- slide 3: `figs/eq_rule_1.png` — COPIED byte for byte from `trial_0826/ercot/analysis/pi_overnight_1124/figs/eq_rule_1.png` @ bebc767 (md5 7353076332557b821ea36832308fdf17)
-- slide 3: `figs/eq_rule_2.png` — COPIED byte for byte from `trial_0826/ercot/analysis/pi_overnight_1124/figs/eq_rule_2.png` @ bebc767 (md5 6dcb9132f8d61594e5dec6d07f970c7b)
-- slide 3: `figs/eq_rule_3.png` — COPIED byte for byte from `trial_0826/ercot/analysis/pi_overnight_1124/figs/eq_rule_3.png` @ 3daa372 (md5 b1191f0ab6db2b0547aec94234577648)
-- slide 3: `figs/eq_rule_4.png` — COPIED byte for byte from `trial_0826/ercot/analysis/pi_overnight_1124/figs/eq_rule_4.png` @ 3daa372 (md5 9826925c3a4b2966b44cf16f8420314b)
-- slide 3: `figs/eq_rts_1.png` — NEW, make_ab_figs.py equations() (pre_can mathtext recipe; numbers from ab_facts.py)
-- slide 3: `figs/eq_rts_2.png` — NEW, make_ab_figs.py equations() (pre_can mathtext recipe; numbers from ab_facts.py)
-- slide 3: `figs/eq_rts_3.png` — NEW, make_ab_figs.py equations() (pre_can mathtext recipe; numbers from ab_facts.py)
-- slide 3: `figs/eq_rts_4.png` — NEW, make_ab_figs.py equations() (pre_can mathtext recipe; numbers from ab_facts.py)
-- slide 5: `figs/fig_clustermap_n0E.png` — COPIED byte for byte from `trial_0826/ercot/analysis/rts_rule_E/figs/fig_clustermap_n0E.png` @ 46e30d0 (md5 895182856059e9f56eaf1c5b005951a5)
-- slide 5: `figs/fig_dropone_overlap.png` — COPIED byte for byte from `trial_0826/ercot/analysis/rts_rule_E/figs/fig_dropone_overlap.png` @ 46e30d0 (md5 b444b3e66d2f2339818e3600ae061b70)
-- slide 7: `figs/fig_trackB_parity_loo_committed.png` — CROPPED from `trial_0826/ercot/analysis/rts_rule_E/figs/fig_trackB_parity_loo.png` @ 2363c87 (cropped: top row = the committed definition per objective; y 100–610 px); no pixel redrawn
-- slide 8: `figs/fig_AB_share.png` — COPIED byte for byte from `trial_0826/ercot/analysis/rts_rule_E/figs/fig_AB_share.png` @ c98e8e1 (md5 a039983ce8a6051912701a6f7d6e92f9)
-- slide 14: `figs/fig_B_hv.png` — COPIED byte for byte from `trial_0826/ercot/analysis/rts_rule_E/figs/fig_B_hv.png` @ 2363c87 (md5 eb6f4781bcafed7bdfabd5f26f2fa82d)
-- slide 14: `figs/fig_B_knee.png` — COPIED byte for byte from `trial_0826/ercot/analysis/rts_rule_E/figs/fig_B_knee.png` @ 2363c87 (md5 7741cd5f613686adb099eca5eb0619ee)
-- slide 15: `figs/fig_trackB_training_curves_v2_R4N4.png` — CROPPED from `trial_0826/ercot/analysis/rts_rule_E/figs/fig_trackB_training_curves_v2.png` @ 2363c87 (cropped: R4, N4 columns (x 1178–2376, y 115–1795 px) + the arm legend strip); no pixel redrawn
-- slide 15: `figs/fig_trackB_cv6.png` — COPIED byte for byte from `trial_0826/ercot/analysis/rts_rule_E/figs/fig_trackB_cv6.png` @ 2363c87 (md5 34a8deb44bbaf12bd68a26b23a7e3340)
-- slide 15: `figs/fig_trackB_uncertainty.png` — COPIED byte for byte from `trial_0826/ercot/analysis/rts_rule_E/figs/fig_trackB_uncertainty.png` @ 2363c87 (md5 f0817aa03658a2a051f0bcae97d53177)
-- slide 16: `figs/fig_batch_size_mmB_b.png` — CROPPED from `trial_0826/ercot/analysis/batch_size_E/figs/fig_batch_size_mmB.png` @ b1e0c5b (cropped: panel (b) HV reached vs q, one round and 16 new runs; x 1130–2229, y 60–785 px); no pixel redrawn
-- slide 16: `figs/fig_batch_size_mmB_cd.png` — CROPPED from `trial_0826/ercot/analysis/batch_size_E/figs/fig_batch_size_mmB.png` @ b1e0c5b (cropped: panels (c) diversity and (d) calibration vs q; y 785–1549 px); no pixel redrawn
-- slide 18: `figs/fig_knee_committed_panels.png` — CROPPED from `trial_0826/ercot/analysis/emulator_E/figs/fig_knee_committed.png` @ c1b1dd3 (cropped: suptitle removed, y 62–960 px; both panels (as deck 67 v1.2 B6)); no pixel redrawn
+- slide 4: `figs/fig_clustermap_n0E.png` — COPIED byte for byte from `trial_0826/ercot/analysis/rts_rule_E/figs/fig_clustermap_n0E.png` @ 46e30d0 (md5 895182856059e9f56eaf1c5b005951a5)
+- slide 4: `figs/fig_dropone_overlap.png` — COPIED byte for byte from `trial_0826/ercot/analysis/rts_rule_E/figs/fig_dropone_overlap.png` @ 46e30d0 (md5 b444b3e66d2f2339818e3600ae061b70)
+- slide 6: `figs/fig_trackB_parity_loo_committed.png` — CROPPED from `trial_0826/ercot/analysis/rts_rule_E/figs/fig_trackB_parity_loo.png` @ 2363c87 (cropped: top row = the committed definition per objective; y 100–610 px); no pixel redrawn
+- slide 12: `figs/eq_bo_1.png` — NEW, make_ab_figs.py equations() (pre_can mathtext recipe; numbers from ab_facts.py)
+- slide 12: `figs/eq_bo_2.png` — NEW, make_ab_figs.py equations() (pre_can mathtext recipe; numbers from ab_facts.py)
+- slide 12: `figs/eq_bo_3.png` — NEW, make_ab_figs.py equations() (pre_can mathtext recipe; numbers from ab_facts.py)
+- slide 12: `figs/eq_bo_4.png` — NEW, make_ab_figs.py equations() (pre_can mathtext recipe; numbers from ab_facts.py)
+- slide 12: `figs/eq_bo_5.png` — NEW, make_ab_figs.py equations() (pre_can mathtext recipe; numbers from ab_facts.py)
+- slide 12: `figs/eq_rule_1.png` — COPIED byte for byte from `trial_0826/ercot/analysis/pi_overnight_1124/figs/eq_rule_1.png` @ bebc767 (md5 7353076332557b821ea36832308fdf17)
+- slide 12: `figs/eq_rule_2.png` — COPIED byte for byte from `trial_0826/ercot/analysis/pi_overnight_1124/figs/eq_rule_2.png` @ bebc767 (md5 6dcb9132f8d61594e5dec6d07f970c7b)
+- slide 12: `figs/eq_rule_3.png` — COPIED byte for byte from `trial_0826/ercot/analysis/pi_overnight_1124/figs/eq_rule_3.png` @ 3daa372 (md5 b1191f0ab6db2b0547aec94234577648)
+- slide 12: `figs/eq_rule_4.png` — COPIED byte for byte from `trial_0826/ercot/analysis/pi_overnight_1124/figs/eq_rule_4.png` @ 3daa372 (md5 9826925c3a4b2966b44cf16f8420314b)
+- slide 12: `figs/eq_rts_1.png` — NEW, make_ab_figs.py equations() (pre_can mathtext recipe; numbers from ab_facts.py)
+- slide 12: `figs/eq_rts_2.png` — NEW, make_ab_figs.py equations() (pre_can mathtext recipe; numbers from ab_facts.py)
+- slide 12: `figs/eq_rts_3.png` — NEW, make_ab_figs.py equations() (pre_can mathtext recipe; numbers from ab_facts.py)
+- slide 12: `figs/eq_rts_4.png` — NEW, make_ab_figs.py equations() (pre_can mathtext recipe; numbers from ab_facts.py)
+- slide 13: `figs/fig_AB_share.png` — COPIED byte for byte from `trial_0826/ercot/analysis/rts_rule_E/figs/fig_AB_share.png` @ c98e8e1 (md5 a039983ce8a6051912701a6f7d6e92f9)
+- slide 15: `figs/fig_B_hv.png` — COPIED byte for byte from `trial_0826/ercot/analysis/rts_rule_E/figs/fig_B_hv.png` @ 2363c87 (md5 eb6f4781bcafed7bdfabd5f26f2fa82d)
+- slide 15: `figs/fig_B_knee_K2.png` — CROPPED from `trial_0826/ercot/analysis/rts_rule_E/figs/fig_B_knee.png` @ 2363c87 (cropped: the K2 (M-general) station-MW panel only; x 0–940, y 95–728 px); no pixel redrawn
+- slide 16: `figs/fig_trackB_training_curves_v2_R4N4.png` — CROPPED from `trial_0826/ercot/analysis/rts_rule_E/figs/fig_trackB_training_curves_v2.png` @ 2363c87 (cropped: R4, N4 columns (x 1178–2376, y 115–1795 px) + the arm legend strip); no pixel redrawn
+- slide 16: `figs/fig_trackB_cv6_panels.png` — CROPPED from `trial_0826/ercot/analysis/rts_rule_E/figs/fig_trackB_cv6.png` @ 2363c87 (cropped: the clipped suptitle removed; y 55–572 px); no pixel redrawn
+- slide 17: `figs/fig_batch_size_mmB_b.png` — CROPPED from `trial_0826/ercot/analysis/batch_size_E/figs/fig_batch_size_mmB.png` @ b1e0c5b (cropped: panel (b) HV reached vs q, one round and 16 new runs; x 1130–2229, y 60–785 px); no pixel redrawn
+- slide 17: `figs/fig_batch_size_mmB_cd.png` — CROPPED from `trial_0826/ercot/analysis/batch_size_E/figs/fig_batch_size_mmB.png` @ b1e0c5b (cropped: panels (c) diversity and (d) calibration vs q; y 785–1549 px); no pixel redrawn
+- slide 19: `figs/fig_knee_committed_panels.png` — CROPPED from `trial_0826/ercot/analysis/emulator_E/figs/fig_knee_committed.png` @ c1b1dd3 (cropped: suptitle removed, y 62–960 px; both panels (as deck 67 v1.2 B6)); no pixel redrawn

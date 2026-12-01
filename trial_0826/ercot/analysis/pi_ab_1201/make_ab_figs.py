@@ -33,8 +33,7 @@ COPIES = {
     "fig_B_hv.png": F.RTS / "figs" / "fig_B_hv.png",                                 # B1
     "fig_B_knee.png": F.RTS / "figs" / "fig_B_knee.png",                             # B1
     "fig_trackB_training_curves_v2.png": F.RTS / "figs" / "fig_trackB_training_curves_v2.png",  # B2 (crop)
-    "fig_trackB_uncertainty.png": F.RTS / "figs" / "fig_trackB_uncertainty.png",     # B2
-    "fig_trackB_cv6.png": F.RTS / "figs" / "fig_trackB_cv6.png",                     # B2
+        "fig_trackB_cv6.png": F.RTS / "figs" / "fig_trackB_cv6.png",                     # B2
     "fig_knee_committed.png": F.EMU / "figs" / "fig_knee_committed.png",             # B5 (67 B6 copy; crop)
     "fig_AB_panels.png": F.RTS / "figs" / "fig_AB_panels.png",                       # B1 (full panel figure)
     "eq_rule_1.png": OV / "eq_rule_1.png", "eq_rule_2.png": OV / "eq_rule_2.png",   # slide 3 (67's rule-v2 lines)
@@ -75,6 +74,12 @@ def crops():
     kn = Image.open(FIGS / "fig_knee_committed.png"); assert kn.size == (2250, 960)
     kn.crop((0, 62, 2250, 960)).save(FIGS / "fig_knee_committed_panels.png")
     CROPS["fig_knee_committed_panels.png"] = ("fig_knee_committed.png", "cropped: suptitle removed, y 62–960 px; both panels (as deck 67 v1.2 B6)")
+    kb = Image.open(FIGS / "fig_B_knee.png"); assert kb.size == (2808, 728)
+    kb.crop((0, 95, 940, 728)).save(FIGS / "fig_B_knee_K2.png")
+    CROPS["fig_B_knee_K2.png"] = ("fig_B_knee.png", "cropped: the K2 (M-general) station-MW panel only; x 0–940, y 95–728 px")
+    cv = Image.open(FIGS / "fig_trackB_cv6.png"); assert cv.size == (1430, 572)
+    cv.crop((0, 55, 1430, 572)).save(FIGS / "fig_trackB_cv6_panels.png")
+    CROPS["fig_trackB_cv6_panels.png"] = ("fig_trackB_cv6.png", "cropped: the clipped suptitle removed; y 55–572 px")
     tr = Image.open(FIGS / "fig_trackB_training_curves_v2.png"); assert tr.size == (2376, 1848)
     leg = tr.crop((820, 1800, 1550, 1848))
     pan = tr.crop((1178, 115, 2376, 1795))        # R4, N4 columns (the new objectives)

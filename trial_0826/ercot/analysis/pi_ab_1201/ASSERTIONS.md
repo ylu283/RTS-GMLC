@@ -286,11 +286,18 @@ Data state: ercot/tx123 c98e8e1; results pending; r1 tables from r1_table_E.py -
 - text in 72-ercot-real-round1-launch.md (external; frozen): '## 7. v1 → v1.1 (2026-11-30, review: CRC / SGE execution'
 - text in 72-ercot-real-round1-launch.md (external; frozen): '(BO-machinery review)'
 - text in 73-ercot-ab-comparison-deck.md (external; frozen): '68: 0 pre / strategy look; 69: 3 pre + 3 acceptance; 70: 3 + 2; 71: 2 + 2; 72: 2 pre + 1 proposal review per arm + 1 machinery review'
-- text in 73-ercot-ab-comparison-deck.md (external; frozen): 'Landing window: tonight's actual = 21:30–05:00 EST (first A run landed 21:55 EST after 4 h 40 min)'
+- text in 73-ercot-ab-comparison-deck.md (external; frozen): 'Landing window: tonight's actual = 21:30–05:00 EST (first A run landed ≈ 20:55 EST, ≈ 4 h 40 min after the 16:15 start (strategy poll; an earlier draft said 21:55 — a UTC/EST slip))'
 - text in 73-ercot-ab-comparison-deck.md (external; frozen): 'the random-vertex SHARE band (min–max over the vertex baseline) is A 0.60–0.82, B 0.39–0.62, B′ 0.50–0.68'
 - text in 73-ercot-ab-comparison-deck.md (external; frozen): '"29 candidate outputs" → "all 29 pool ids (landing_R.json)"'
 - text in 73-ercot-ab-comparison-deck.md (external; frozen): 'Rule (iii) "R4 refit at n = 60 passes (iv)" is a manual step'
 - text in 73-ercot-ab-comparison-deck.md (external; frozen): '"≥ 10/12 in band" = the Binomial(12, 0.95) 5–95 % band and is the strategy's stricter reading; the ledger's live gate is C2 cov95 ≤ 7'
+- first A run landed ≈ 20:55 EST = bot commit 16:15:43 (git) + 4 h 40 min (prompt 73 §7 duration; strategy-session poll); the earlier '21:55' was a UTC/EST slip
+- CRC allocation remaining: no repo or admin file states it (grep 'allocation' in ERCOT_BO_PLAN.md, PROGRESS.md, BATCH_SIZE_E.md, admin PROGRESS.md) → printed 'not in files'
+- Pareto counts of the 48 starts: observed y (rts_criteria_E_trackAB.csv) A 9 / B 21 / B′ 16; emulator-truth f (compare_AB.csv pareto_fraction_48_starts_true_f × 48) 9 / 20 / 17
+- init-time LOO rms z V1 (round_records; the plan text quotes 0.65; the committed csv prints 0.67): 0.6479 ≈ 0.65 (± 0.005)
+- init-time LOO rms z R4 (round_records; plan text 0.99; committed csv 1.01): 0.9941 ≈ 0.99 (± 0.005)
+- V1 house CV6 rms z printed with 3 decimals (0.698: under the 0.7 bar → criterion (iv) fail): 0.69794 ≈ 0.698 (± 0.0005)
+- arm B init date: plan text says 'local, 2026-12-01'; round_records proposed_at 2026-11-30T22:00:08Z (17:00 EST), commit cce8a92 17:01 −0500 — a date-label inconsistency like the ROUND_LOG headers
 - --results pending: extracts/<wave>/COLLECTED absent and no graded r1 ledger entry for both arms
 - text in RTS_RULE_SELECTION.md: 'R4: −0.742, −0.761, τ −0.577 → DISTINCT'
 - text in RTS_RULE_SELECTION.md: 'N4: 0.763, 0.774, τ 0.586 → DISTINCT'
@@ -309,3 +316,4 @@ Data state: ercot/tx123 c98e8e1; results pending; r1 tables from r1_table_E.py -
 - text in KNEE_UNCERTAINTY_E.md: 'The knee is one vertex, on every front.'
 - text in TRACK_B_GP_BO.md: 'A's K1 knee (140+163+270+274) is non-dominated under all three truths'
 - text in ROUND_LOG.md: 'Stop NOW: `touch analysis/methods_E/qnehvi/s0/STOP` on the CRC clone, then qdel the lane's JIDs.'
+- text in ERCOT_BO_PLAN.md: 'after init (72 phase 2b, local, 2026-12-01)'

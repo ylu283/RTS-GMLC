@@ -1,15 +1,17 @@
-# pi_ab_1201 — A-vs-B selection deck for the 1-on-1 (prompt 73 v1.1, 2026-12-01; results PENDING)
+# pi_ab_1201 — A-vs-B selection deck for the 1-on-1 (prompt 73 v1.1 + review round, 2026-12-01; results PENDING)
 
-> **Current deck: `ercot_ab_selection.pptx` (29 slides), built with `--results pending`.** Both arms' round 1 were
-> RUNNING on CRC at build (arrays 1845252 / 1845459, submitted 16:15 / 17:07 EST 11-30). When
-> `extracts/<wave>/COLLECTED` and a graded r1 ledger entry exist for both arms, the deck is rebuilt as v1.1 with
+> **Current deck: `ercot_ab_selection.pptx` (31 slides), built with `--results pending`.** v1.1 = the post-build review
+> round (fact-check, PI persona, consistency QA: FIX THEN SHIP) applied; see "v1.1 review round" below. Both arms' round 1
+> were RUNNING on CRC at build (arrays 1845252 / 1845459; SUBMITTED markers committed 16:15 / 17:07 EST 11-30). When
+> `extracts/<wave>/COLLECTED` and a graded r1 ledger entry exist for both arms, the deck is rebuilt as v1.2 with
 > `--results landed` (the graded-round slide is not written yet; the script refuses `landed` until then).
 
 Two selection methods read the same 48 n0_E runs: rule v2 (track A = V1 · E1, M = 2) and the RTS-GMLC criteria
 (track B = E1 · R4 · N4, M = 3, PROVISIONAL; co-equal B′ = V1 · E1 · R4). The deck compares the vectors, the GPs,
-the emulator BO and the first real round, and ends on one decision page. 11 main slides (prompt 73 §6 item 8
-order, with the §7 fact-check corrections), a Backup divider, B0–B6, Appendices A (3 slides), B, C (the plan
-amendment verbatim, 5 slides), D. Pattern = `analysis/pi_overnight_1124/` (prompt 67). Zero simulation; no PCM, no
+the emulator BO and the first real round, and ends on one decision page. 10 main slides (title · answer · track-B walk ·
+agreement/threshold · where they disagree · GPs · submitted-before-ratification · real round · what this cannot show ·
+decision page), a Backup divider, B0a / B0b / B0–B7, Appendices A (3 slides), B, C (the plan amendment verbatim,
+5 slides), D. "Track" = an objective vector and its GPs; "arm" = the BO lane that runs on CRC. Pattern = `analysis/pi_overnight_1124/` (prompt 67). Zero simulation; no PCM, no
 qsub, no ssh, no push; `extracts/` never read.
 
 ## Build order
@@ -82,6 +84,43 @@ present; no `COLLECTED`.
 4. The "random-vertex band B 0.39–0.62" of §7 item 1 is printed as 0.40–0.63 (the csv values; see item 1 above).
 5. Slide 3's rule-v2 lines are 67's committed equation PNGs (byte copies); the BO lines and the RTS lines are new PNGs
    with tonight's symbols (q = 12, one lane, cap 4, R per track, C2 ≤ 7 / C3 ≥ 4).
+
+## v1.1 review round (post-build fact-check, PI persona, consistency QA → FIX THEN SHIP; all items applied)
+
+Structure: the math slide and the emulator overlap check are demoted to backups B0a / B0b; a new main slide 7 "Round 1 was
+submitted before ratification; here is what is sunk and what you decide" sits after the GP slide; the real-round slide (8)
+shows only the look-first rows (A 11 / 10 / 5 / 1 / 6 / 4; B 2 / 8 / 9 / 3 / 12) with the authority clause as its first line
+and a pointer to backup B6, which now holds the two full 12-row tables; the CRC submission record is B7. Main deck =
+10 slides (title + 9 content; the review's "11" counted before the two demotions and the one addition). Slide 2: predicted
+gain as % of HV_0 (the τ_res numbers moved to B6), the "submitted before ratification … still land as data" line,
+"D1–D11 = the eleven overnight plan decisions (Appendix C)". Decision page: five rows labelled (1)–(5) — (1) merges the
+executed D-items (D4 "as applied to r1") with the still-open ones (D4 rule for r2, D10 release, D5 reading); (2) "Continue
+an arm", (ii) marked "(strategy's proposal)", (iii) the R4 refit rule with the pre-registered Q² < 0.5 collapse to (E1, N4)
+and HOLD_FOR_KAY on a criterion-(iv) fail, MANUAL; new (5) r2 budget (A only / A + B / A + B′; B′ init = 12 runs,
+252–535 core-h; "CRC allocation remaining: not in files" — no repo or admin file states it); header "recommendation
+(Kay's proposal, not the files')". GP slide: the R4 "≈ 1.25 σ_c RMSE, IDR ≈ 1.24 B_j" bullet; V1 house CV rms z printed
+0.698; "criteria (ii) · (iii) · (iv)" header; "criterion (iv)" is the one term on every slide. Terminology: "track" =
+objective vector + GPs, "arm" = the BO lane (titles, decision row 2, B3 "two arms"). "2–1 vote" → "three reviewer
+readings: 2 accept with notes, 1 reject → B′" everywhere.
+
+Facts: A row 9 ΣMW printed from `design_matrix.csv` `pem_mw` (1,286.52 → 1,287; no double rounding); the look-first
+wording ("the no-110 vertices whose E1 is predicted $8.8–22.8M below the lowest observed", row 1 "near-corner, 110 at
+23.8 MW"); slide 4 caption "no pair reaches 0.96 on min(r_P, r_S) (max 0.957)"; B0 prints Mantel p 0.0253 (pool csv) where
+the §4 text rounds to 0.025; Appendix D's 71 line marked "(pre-§7 wording; see the overlap-check backup B0b)"; "SUBMITTED
+markers committed 16:15 / 17:07 EST (qsub in the same minute)" on slides 2, 7, 8, B7; B7 "first A run landed ≈ 20:55 EST
+(≈ 4 h 40 min after the 16:15 start; strategy-session poll)" — computed at build as the bot commit time + 4 h 40 min
+(prompt 73 §7 now carries that wording; the earlier 21:55 was a UTC/EST slip; `external_snippets.json` re-frozen); the arm-B
+date-label inconsistency (plan "local, 2026-12-01" vs proposed_at 2026-11-30 22:00:08Z / cce8a92 17:01 −0500) on B7 and in
+the Appendix C notes; the init-time LOO rms z quoted by the plan (V1 0.65 / R4 0.99, `round_records.json`) vs the committed
+csv printed on slide 6 (0.67 / 1.01) in the Appendix C notes; the Pareto-count footnote on slides 3 and 5 (observed y:
+A 9 / B 21 / B′ 16; emulator-truth f: 9 / 20 / 17); B3 title "HV per PCM run is flat over q = 4–16 at 48 new runs
+(|Δ| ≤ 0.0034); one round reaches more with bigger q (0.872 → 0.974)" (the review wrote "Δ ≤ 0.003"; the csv's largest
+paired |Δ| over both truths is 0.0034, as `BATCH_SIZE_E.md` states, so that value is printed).
+
+Figures: B1 shows `fig_B_knee.png` cropped to its K2 panel at 6 in wide; B2 shows `fig_trackB_cv6.png` with the clipped
+suptitle cropped off and drops the unreadable uncertainty strip (its numbers are in the text); the drop-one and RMSE / range
+columns on slides 3 and 6 were widened; every footer is ≤ 126 characters (one 9-pt line). The phrase "per track" survives
+only inside quoted csv section names (notes) and the verbatim amendment (Appendix C).
 
 ## Deviations from prompt 73 §6 (disclosed)
 

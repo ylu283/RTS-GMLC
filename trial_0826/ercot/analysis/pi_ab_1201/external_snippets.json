@@ -31,7 +31,7 @@
  ],
  "/Users/yilu/Documents/development/nd/research/admin/prompt/bogp/73-ercot-ab-comparison-deck.md": [
   "68: 0 pre / strategy look; 69: 3 pre + 3 acceptance; 70: 3 + 2; 71: 2 + 2; 72: 2 pre + 1 proposal review per arm + 1 machinery review",
-  "Landing window: tonight's actual = 21:30–05:00 EST (first A run landed 21:55 EST after 4 h 40 min)",
+  "Landing window: tonight's actual = 21:30–05:00 EST (first A run landed ≈ 20:55 EST, ≈ 4 h 40 min after the 16:15 start (strategy poll; an earlier draft said 21:55 — a UTC/EST slip))",
   "the random-vertex SHARE band (min–max over the vertex baseline) is A 0.60–0.82, B 0.39–0.62, B′ 0.50–0.68",
   "\"29 candidate outputs\" → \"all 29 pool ids (landing_R.json)\"",
   "Rule (iii) \"R4 refit at n = 60 passes (iv)\" is a manual step",
