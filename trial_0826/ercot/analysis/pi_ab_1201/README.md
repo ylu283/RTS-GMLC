@@ -41,6 +41,44 @@ and the slide-8 title becomes "Round 1 landed on both arms". Dry-tested against 
 (34 slides, 414 assertions, validator PASS); the md's "run_index 1 has z about −3.5 in every partition" reads −2.8 to −4.6
 (mean −3.5) in `cv6_n60_B_points.csv`, which is what B9 prints.
 
+## v1.3 — both arms landed; criterion (iv) at n = 60 for B (data state tx123 @ 7d45cf3)
+
+> **Current deck: `ercot_ab_selection_v1_3.pptx` (36 slides; sidecars `OUTLINE_v1_3.md`, `SLIDE_TEXT_v1_3.md`,
+> `FIGURES_USED_v1_3.md`, `ASSERTIONS_v1_3.md`), built with `--results A=landed,B=landed --out ercot_ab_selection_v1_3.pptx`
+> after rebasing onto tx123 7d45cf3.** `ercot_ab_selection.pptx` and its unsuffixed sidecars are the frozen v1.2 (the script
+> refuses to overwrite them once arm A is landed).
+
+Arm A round 1 (sources: `analysis/methods_E/qnehvi/s0/{ledger.json, round_records.json, ROUND_LOG.md, HOLD_FOR_KAY_r2.md}`,
+`waves/methods_E_qnehvi_s0_r1/predictions.csv`, `extracts/methods_E_qnehvi_s0_r1/wallclock.csv`, `waves/methods_E_qnehvi_s0_r2/`):
+12/12 runs, no violations / suspects, R3 / N3 / N1_off false (max dN1_off 223 h vs 462.7); HV 1.0092e14 → 1.4659e14 (n = 60),
+gain 4.567e13 = 102.07 τ_res = **103 % of the r1-table predicted 4.41e13 = 98.7 τ_res** (the strategy session's correction:
+the 72 BO review quoted 98.7 as the predicted gain); calibration V1 9/12, rms z 1.71, mean z +1.03 (file 1.035; the note
+said +1.04), two |z| > 3 (rows 1 and 11, +3.16 / +3.13 — both 163+270 designs with 274 = 0; observed curtailment above
+the prediction); E1 10/12, 1.49, −0.23 (row 7 +2.65, row 4 −2.28); C2 / C3 not fired. New bests: V1 row 7 1.3247 TWh (−0.084
+TWh vs the start best 1.4091); E1 row 11 $8,082.1M (−$25.5M vs 8,107.6; $12.4M below arm B's r1 best 8,094.5). r2 proposed
+on the n = 60 refit (LOO rms z V1 0.69 / E1 1.04; noise V1 17.4k → 19.4k MWh, E1 191k → 226k $) and HELD; 0 cross-arm
+duplicates. **Where the files contradict the strategy note (file values printed):** the posterior-mean incumbent front after
+r1 has **13** designs = **11** of the 12 r1 designs + n0_E:14 + n0_E:37 — r1 row 7 (the new best V1) is **not** on it (the
+note said 14 / all 12); the K1+K2 knee moved from n0_E:17 to r1 row 4 = 163+270+274 at pmax (1,511 MW; V1 **2.057** TWh,
+note 2.055; E1 $8,110.6M); landing: tasks 16:15 EST → last (slow group) 02:47 EST (07:47Z), COLLECTED bot commit bee81ff
+**03:06 EST** (08:06Z), graded + r2 proposed 7d45cf3 **05:01 EST** (10:01Z) — the note's "COLLECTED 10:00Z" is the grading
+time. Slide-2 status line therefore reads "A landed 03:06 + graded 05:01 EST; B landed 22:20 + graded 22:22 EST; both r2 HELD".
+
+Prompt 74 (criterion (iv) at n = 60 for arm B; `analysis/rts_rule_E/cv6_n60_B.{csv,md}`, `_points.csv`, `figs/fig_cv6_n60_B.png`):
+no committed definition passes — R4 house 0.878 / 1.21 FAIL, N4 v2 0.898 / 1.22 FAIL, E1 v2 control 0.890 / 1.24 FAIL (fold
+geometry explains part), N4 tighter-prior diagnostic 0.900 / 1.20 on the bar (540 vs 539 of 600; not a commit candidate);
+N4 covers 0.965 of the n0 held-out points vs 0.633 of the r1 points (rms z 1.99, max |z| 4.59), R4 r1 0.792; r1 run_index 1
+z −2.8 to −4.6 over the 10 partitions (mean −3.5; the md says "about −3.5 in every partition"); N4 lengthscales 4.54 → 3.63 u
+geomean (site 140 7.43 → 5.32), noise 5.1 → 9.1 line-h. Deck: backup B9 (table + figure); decision row (2)(iii) "RUN (prompt
+74): FAIL → B's r2 stays HELD; the BO reviewer's CONTINUE was conditional on (iv) and does not hold"; slide-2 chip,
+slide-8 B line, slide-9 clause.
+
+Also on the deck, cited as a strategy-session computation and **not a repo file**: the pooled cross-grade of the 24 r1 runs
+("pool_row on extracts, 12-01"): non-dominated A 10 / B 8 under (V1, E1), 10 / 10 under (E1, R4, N4) and (V1, E1, R4); B8 holds
+the lowest V1 of all 24 (1.2936 TWh) — slide 8, decision row (3), slide 7. Structure: slide 8 "Round 1 landed on both arms"
+with both arms' predicted → observed rows; backups B8 (arm B, 2 slides), B9 (criterion (iv)), B10 (arm A, 2 slides); the
+landed-round facts are generic per arm (`landed_facts(t)`), the arm-specific numbers above are asserted.
+
 ## v1.1 (superseded header kept for the record)
 
 > Both arms' round 1 were RUNNING on CRC at the v1.1 build (arrays 1845252 / 1845459; SUBMITTED markers committed

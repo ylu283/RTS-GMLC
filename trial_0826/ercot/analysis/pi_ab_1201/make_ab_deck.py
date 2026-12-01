@@ -39,9 +39,10 @@ from deck_lib import (ACCENT, ACCENT2, INK, MUTED, WARN, card, content_slide, fi
                       notes, section_slide, table, text_box)
 
 RES = F.check_results_mode(ARGS.results)
-if RES["A"] == "landed":
-    raise SystemExit("arm A landed content is not written yet (v1.3)")
-assert RES["B"] == "landed" and F.BL is not None, "v1.2 is the arm-B-landed build"
+assert RES["B"] == "landed" and F.BL is not None, "v1.2+ builds need arm B landed"
+if RES["A"] == "landed" and ARGS.out == "ercot_ab_selection.pptx":
+    raise SystemExit("ercot_ab_selection.pptx is the frozen v1.2 deck (arm B landed only); use --out ercot_ab_selection_v1_3.pptx")
+SUF = Path(ARGS.out).stem.replace("ercot_ab_selection", "")      # "" for v1.2, "_v1_3" for v1.3: sidecars get the same suffix
 RES_LABEL = f"B {RES['B'].upper()} · A {RES['A'].upper()}"
 REV = ('BO review of arm B r1 (11-30; the reviewer\'s reading, not a file): "N4\'s miss is a mean-shift from over-smoothness, not band width: the v2 fit\'s lengthscales of '
        '5.3–7.4 u on sites 110/140/146/163 make the GP treat those sites as near-irrelevant and extrapolate the interior trend with small sd into the u_110 = 0 corner that the '
@@ -172,7 +173,8 @@ s = section_slide(prs, f"ERCOT TX-123BT · TWO SELECTION METHODS, ONE DATASET ·
                   f"rule v2 (track {A_STR}) vs RTS-GMLC criteria (track {B_STR}, PROVISIONAL) → GPs → emulator BO → the first real round "
                   f"(two arms, q = {F.Q} each; results: {RES_LABEL})\n"
                   f"Kay Lu · data state ercot/tx123 @ {F.TX123} · every number read from its source file at build"
-                  + f"\nArm B round 1 landed {F.BL['collected_est']} EST and is graded; r2 proposed and HELD. Arm A pending at this data state."
+                  + "\n" + " ".join(f"Arm {t} round 1 landed {L['collected_est']} EST (COLLECTED commit) and was graded {L['graded_est']} EST; r2 proposed and HELD."
+                                  for t, L in (("A", F.AL), ("B", F.BL)) if L is not None) + ("" if F.AL is not None else " Arm A pending at this data state.")
                   + (f" At build the tx123 tip was {F.TX123_TIP}, past this data state: rebuild." if F.TX123_TIP != F.TX123 else ""), n=k)
 for sh in s.shapes:
     if sh.has_text_frame and sh.text_frame.text.startswith("Two selection"):
@@ -212,7 +214,7 @@ rows2 = [
      "cross-grading of the 24 runs replaces this."),
     (("REAL ROUND 1 · BOTH LANDED" if F.AL is not None else "REAL ROUND 1 · B LANDED · A PENDING"), WARN,
      f"q = {F.Q} on both arms; {SUBMIT}. " + " ".join(
-         f"{t} landed {L['collected_est']} EST (12/12 in {L['wall_h'][0]:.1f}–{L['wall_h'][1]:.1f} h): gain {L['gain_tau']:.2f} τ_res = {100 * L['gain_frac']:.0f} % of predicted; in band "
+         f"{t} landed {L['collected_est']} EST (12/12 in {L['wall_h'][0]:.1f}–{L['wall_h'][1]:.1f} h): gain {L['gain_tau']:.{2 if t == 'B' else 0}f} τ_res = {100 * L['gain_frac']:.0f} % of predicted; in band "
          + " · ".join(f"{o} {L['CAL'][o]['cov95']}/12" for o in L['objs']) + (f" → C2 REVIEW on {', '.join(L['C2_on'])}" if L['C2_on'] else "; no C2") + "; r2 proposed, HELD."
          for t, L in (("B", F.BL), ("A", F.AL)) if L is not None)
      + (" A pending." if F.AL is None else "") + (" Criterion (iv) at n = 60: FAIL for R4 and N4 (prompt 74, B9)." if F.CV60 is not None else "")
@@ -229,7 +231,8 @@ text_box(s, Inches(0.45), Inches(y + 0.05), Inches(12.45), Inches(1.0), [
     (f"Decisions today (slide {SL['decision']}):", {"bold": True, "color": ACCENT}),
     f"(1) ratify E-D7 = {F.ED7} + D1–D11 and settle the open D-items · (2) the r2 continue rule per arm · (3) the real cross-grade of the "
     f"{F.TASKS2} runs · (4) V1 vs N4, M = 2 vs M = 3 vs B′ — after r1 grades · (5) the r2 budget (A only / A + B / A + B′). "
-    "D1–D11 = the eleven overnight plan decisions (Appendix C).",
+    "D1–D11 = the eleven overnight plan decisions (Appendix C)."
+    + (f" Status: A landed {F.AL['collected_est']} + graded {F.AL['graded_est']} EST; B landed {F.BL['collected_est']} + graded {F.BL['graded_est']} EST; both r2 HELD for Kay." if F.AL is not None else ""),
 ], size=14, anchor=MSO_ANCHOR.MIDDLE)
 notes(s, SRC_LINES[k] + f". Vectors: rts_criteria_E_decision.json (objectives, alternative_coequal, adjudication_number '{F.ADJ}'); "
          "the three readings: RTS_RULE_SELECTION.md §3 (statistics ACCEPT WITH NOTES · audience ACCEPT WITH NOTES · power systems REJECT → B′). "
@@ -386,7 +389,8 @@ text_box(s, Inches(6.9), Inches(1.15), Inches(5.95), Inches(5.2), [
     (f"YOU DECIDE — slide {SL['decision']}", {"bold": True, "color": ACCENT, "size": 15}),
     f"•  (1) Ratify E-D7 = {F.ED7} + D1–D11 as executed, and settle the D-items still open before r2: the D4 rule for r2 (keep / change the radius), the D10 HOLD_FOR_KAY release, the D5 reading of a C2 on replicates.",
     "•  (2) The rule under which an arm continues to r2 — set it now, before the results land.",
-    f"•  (3) The real cross-grade: score B's 12 runs in (V1, E1) and A's 12 in (E1, R4, N4) from the same slim tables; it replaces the emulator shares.",
+    f"•  (3) The real cross-grade: score B's 12 runs in (V1, E1) and A's 12 in (E1, R4, N4) from the same slim tables; it replaces the emulator shares."
+    + (f" First pass (strategy, 12-01; not a file): non-dominated of the 24 r1 runs A {F.XG['V1E1'][0]} / B {F.XG['V1E1'][1]} under (V1, E1), 10 / 10 under the two M = 3 vectors; B8 has the lowest V1 ({F.XG['lowest_V1_TWh']:.4f} TWh)." if F.AL is not None else ""),
     "•  (4) V1 vs N4: M = 2 (A) vs B vs B′ — after r1 grades and the cross-grade.",
     f"•  (5) The r2 budget: A only / A + B / A + B′ (B′ has no runs yet: its init round is 12 runs, {F.COREH[0]:.0f}–{F.COREH[1]:.0f} core-h); CRC allocation remaining: not in files.",
     ("D1–D11 = the eleven overnight plan decisions, verbatim in Appendix C. 'Track' = objective vector + GPs; 'arm' = the BO lane that runs.", {"color": MUTED}),
@@ -403,8 +407,11 @@ notes(s, SRC_LINES[k] + ". Times: git %ci of dbc0858 / 7bfd551 (SUBMITTED marker
 # 8. The first real round (per arm: predictions while pending; predicted → observed, z once landed)
 # =============================================================================
 UNITS = {"V1": ("V1 TWh", lambda v: f"{v / 1e6:.2f}"), "E1": ("E1 $M", lambda v: f"{v / 1e6:,.1f}"), "R4": ("R4 on/off", lambda v: f"{v:,.0f}"), "N4": ("N4 line-h", lambda v: f"{v:,.0f}")}
-LOOK = {"A": [(11, "no-110 vertex; E1 predicted below the lowest observed"), (10, "no-110 vertex"), (5, "no-110 vertex"), (1, "near-corner: 110 at 23.8 MW"),
-              (6, "A's knee 140+163+270+274"), (4, "163+270+274; tightest E1 band")],
+LOOK = {"A": ([(11, f"new best E1 (−${F.AL['best']['E1'][2] / 1e6:.1f}M); V1 z {F.AL['Z'][10, 0]:+.2f}: 163+270 only, 274 = 0"), (1, f"V1 z {F.AL['Z'][0, 0]:+.2f}: 163+270 only, 274 = 0"),
+               (7, f"new best V1 (−{F.AL['best']['V1'][2] / 1e3:.0f} GWh); E1 z {F.AL['Z'][6, 1]:+.2f}"), (4, "r1 posterior-mean knee K1+K2 (163+270+274)"),
+               (6, "the 68 emulator knee 140+163+270+274")] if F.AL is not None else
+              [(11, "no-110 vertex; E1 predicted below the lowest observed"), (10, "no-110 vertex"), (5, "no-110 vertex"), (1, "near-corner: 110 at 23.8 MW"),
+               (6, "A's knee 140+163+270+274"), (4, "163+270+274; tightest E1 band")]),
         "B": [(2, "N4 inside its band"), (8, f"new best N4 (−{F.BL['N4_below_ideal']:.0f} h vs ideal)"), (9, "interior; cleanest R4 test"),
               (3, "B's K2 knee 110+163+270+274"), (12, "146 at 4.5 MW; A row 4 pending" if F.AL is None else "146 at 4.5 MW vs A row 4"), (6, f"new best E1 (−${F.BL['E1_below_ideal_M']:.0f}M); R4 z {F.BL['Z'][5, 1]:+.2f}"),
               (4, f"R4 z {F.BL['Z'][3, 1]:+.2f}, N4 z {F.BL['Z'][3, 2]:+.2f} outside")]}
@@ -451,8 +458,8 @@ def r1_rows_obs(t, sel, why=True):
 
 def cal_line(t):
     L = F.LAND[t]; c = L["CAL"]
-    return (f"{t} calibration at q = 12: " + " · ".join(f"{o} rms z {c[o]['rms_z']:.2f} / mean z {MINUS(c[o]['mean_z'], 2)} ({c[o]['cov95']}/12)" for o in L["objs"])
-            + (f" → C2 REVIEW on {', '.join(L['C2_on'])} (gate ≤ {F.C2_12})" if L["C2_on"] else f" → no C2 (gate ≤ {F.C2_12})") + "; no guardrail flags; r2 proposed and HELD.")
+    return (f"{t} calibration, q = 12: " + " · ".join(f"{o} rms z {c[o]['rms_z']:.2f}, mean z {MINUS(c[o]['mean_z'], 2)} ({c[o]['cov95']}/12)" for o in L["objs"])
+            + (f" → C2 REVIEW on {', '.join(L['C2_on'])}" if L["C2_on"] else " → no C2") + (f" (gate ≤ {F.C2_12}); no guardrail flags on either arm; both r2 HELD." if t == "A" else "."))
 
 
 BOTH = F.AL is not None
@@ -466,25 +473,29 @@ text_box(s, Inches(0.35), Inches(1.03), Inches(12.65), Inches(0.5),
          size=13, bold=True, color=ACCENT, space_after=0)
 if BOTH:
     text_box(s, Inches(0.35), Inches(1.55), Inches(12.65), Inches(0.26),
-             f"Arm A (landed {F.AL['collected_est']} EST; predicted → observed, z): {F.NVERT['A']} vertices, 0/12 in hull; realized gain {F.AL['gain_tau']:.2f} τ_res = {100 * F.AL['gain_frac']:.0f} % of predicted (B10)",
+             f"Arm A (landed {F.AL['collected_est']} EST; pred → obs, z): {F.NVERT['A']} vertices; gain {F.AL['gain_tau']:.0f} τ_res = {100 * F.AL['gain_frac']:.0f} % of predicted; V1 {F.AL['CAL']['V1']['cov95']}/12 · E1 {F.AL['CAL']['E1']['cov95']}/12 in band, no C2 (B10)",
              size=13, bold=True, color=ACCENT, space_after=0)
-    table(s, Inches(0.35), Inches(1.82), Inches(12.65), r1_rows_obs("A", LOOK["A"], why=True), col_widths=[0.35, 1.6, 0.65, 2.35, 2.45, 5.25], size=13, row_h=Inches(0.26))
+    table(s, Inches(0.35), Inches(1.8), Inches(12.65), r1_rows_obs("A", LOOK["A"], why=True), col_widths=[0.35, 1.6, 0.65, 2.35, 2.45, 5.25], size=13, row_h=Inches(0.26))
 else:
     text_box(s, Inches(0.35), Inches(1.55), Inches(12.65), Inches(0.26),
              f"Arm A (pending; predictions): {F.NVERT['A']} vertices, 0/12 in hull, predicted gain {F.GAIN_PCT['A']:.0f} % of HV_0 — look first (full tables: B6)",
              size=13, bold=True, color=ACCENT, space_after=0)
     table(s, Inches(0.35), Inches(1.82), Inches(12.65), r1_rows("A", LOOK["A"], why=True), col_widths=[0.4, 1.9, 0.75, 1.25, 1.3, 0.35, 6.7], size=13, row_h=Inches(0.26))
-text_box(s, Inches(0.35), Inches(3.72), Inches(12.65), Inches(0.26),
-         f"Arm B (landed {F.BL['collected_est']} EST; predicted → observed, z): {F.NVERT['B']} vertices + 8 on the 140=0/274=1 face; realized gain {F.BL['gain_tau']:.2f} τ_res = "
-         f"{100 * F.BL['gain_frac']:.0f} % of predicted (B8)" + ("; criterion (iv) at n = 60: FAIL for R4 and N4 (B9)" if F.CV60 is not None else ""),
+text_box(s, Inches(0.35), Inches(3.4) if BOTH else Inches(3.72), Inches(12.65), Inches(0.26),
+         f"Arm B (landed {F.BL['collected_est']} EST; pred → obs, z): {F.NVERT['B']} vertices + 8 on the 140=0/274=1 face; gain {F.BL['gain_tau']:.2f} τ_res = "
+         f"{100 * F.BL['gain_frac']:.0f} % of predicted (B8)" + ("; (iv) at n = 60 FAIL (B9)" if F.CV60 is not None else ""),
          size=13, bold=True, color=ACCENT, space_after=0)
-table(s, Inches(0.35), Inches(3.99), Inches(12.65), r1_rows_obs("B", LOOK["B"], why=True), col_widths=[0.35, 1.6, 0.65, 2.45, 2.25, 2.15, 3.2], size=13, row_h=Inches(0.26))
+table(s, Inches(0.35), Inches(3.66) if BOTH else Inches(3.99), Inches(12.65), r1_rows_obs("B", [r_ for r_ in LOOK["B"] if not (BOTH and r_[0] == 12)], why=True), col_widths=[0.35, 1.6, 0.65, 2.45, 2.25, 2.15, 3.2], size=13, row_h=Inches(0.26))
 bul8 = [cal_line("B") + ("" if BOTH else f" A: rows 11 / 10 / 5 = no-110 vertices (E1 predicted ${min(F.BELOW[r_] for r_ in (11, 10, 5)):.1f}–{max(F.BELOW[r_] for r_ in (11, 10, 5)):.1f}M below the lowest observed).")]
 if BOTH:
     bul8.append(cal_line("A"))
-bul8.append(f"q = {F.Q} (70): HV per run flat for q 4–16; one round of 12 → {F.R1HV[12]:.3f} (mmB); B3. Landing window {F.LANDING_WINDOW}; B took {F.BL['wall_h'][0]:.1f}–{F.BL['wall_h'][1]:.1f} h per task (wallclock.csv)."
-            + (f" A took {F.AL['wall_h'][0]:.1f}–{F.AL['wall_h'][1]:.1f} h." if BOTH else ""))
-bullets(s, Inches(0.35), Inches(6.18), Inches(12.7), Inches(0.9), bul8, size=13, space_after=1)
+if BOTH:
+    XG = F.XG
+    bul8.append(f"Pooled cross-grade of the 24 r1 runs (strategy, pool_row on extracts, 12-01; not a file): non-dominated A {XG['V1E1'][0]} / B {XG['V1E1'][1]} under (V1, E1); "
+                f"{XG['E1R4N4'][0]} / {XG['E1R4N4'][1]} under both M = 3 vectors; {XG['lowest_V1_run']} has the lowest V1 of all 24 ({XG['lowest_V1_TWh']:.4f} TWh).")
+else:
+    bul8.append(f"q = {F.Q} (70): HV per run flat for q 4–16; one round of 12 → {F.R1HV[12]:.3f} (mmB); B3. Landing window {F.LANDING_WINDOW}; B took {F.BL['wall_h'][0]:.1f}–{F.BL['wall_h'][1]:.1f} h per task (wallclock.csv).")
+bullets(s, Inches(0.35), Inches(5.55) if BOTH else Inches(6.18), Inches(12.7), Inches(1.5) if BOTH else Inches(0.9), bul8, size=13, space_after=2)
 notes(s, SRC_LINES[k] + ". Rows: r1_table_E.py --json (run at build; u, vertex flag, hull count, predicted HV gain / τ_res) checked against waves/<wave>/design_matrix.csv "
          "and predictions.csv; ΣMW printed from design_matrix.csv pem_mw (A row 9 = 1,286.52 → 1,287). Station counts recomputed from design_matrix.csv (B: 163 at pmax "
          "9/12 — the amendment's arm-B paragraph says 10 of 12; the csv value governs). Authority and sunk cost: SUBMITTED markers, git %ci of dbc0858 / 7bfd551, admin "
@@ -517,7 +528,8 @@ bullets(s, Inches(0.45), Inches(1.2), Inches(12.4), Inches(5.8), [
     "D1–D11 are PROVISIONAL (Kay's 11-30 overnight instruction; PI to ratify); the first real round ran before ratification, under the per-night qsub grant. "
     "Both ROUND_LOG headers name the plan block 'AMENDMENT 2026-11-30'; the plan names it 'AMENDMENT 2026-12-01' (a known inconsistency).",
     f"Round 1 cannot resolve a one-bar V1 difference anywhere in the box (V1 house noise sd = {g[('V1', 'house')]['noise_sc']:.2f} σ_c; deck 67 B7).",
-], size=14, space_after=8)
+] + ([f"Arm A: V1's house band missed the two 274 = 0 designs (rows 1 and 11, z {F.AL['Z'][0, 0]:+.2f} / {F.AL['Z'][10, 0]:+.2f}; {F.AL['CAL']['V1']['cov95']}/12 in band, no C2): curtailment is higher than the GP predicts when site 274 is off. "
+      f"The r1 posterior-mean knee dropped site 140 (row 4 = 163+270+274) — one round, one lane; the 68 emulator knee was 140+163+270+274."] if F.AL is not None else []), size=14, space_after=8)
 F.text_has(F.EMU / "KNEE_UNCERTAINTY_E.md", "The first real round cannot resolve a one-bar V1 difference anywhere in the box.")
 notes(s, SRC_LINES[k] + ". Holdout retired, LOO + CV: committed_configs_trackB.json holdout / commit_rule; optimistic LOO: TRACK_B_GP_BO.md §0 item 5. R4: "
          "gp_trackB_summary.csv + TRACK_B_GP_BO.md §1.2 (se ≈ 0.04); 'C2 on R4 nearly powerless': admin PROGRESS (B r1 review). Emulator ≈ plug-in: "
@@ -533,9 +545,9 @@ s, k = slide("Five decisions today: ratify what already ran, fix the r2 continue
 rows = [["decision", "options", "cost", "recommendation (Kay's proposal, not the files')", "what would change it"],
         ["(1) Ratify what ran; settle the open D-items",
          f"Executed: E-D7 = {F.ED7}; q = {F.Q}; one lane per arm (D2); D4 radius 0.05 u as applied to r1; D6, D7, D8, D9; D11 C2 ≤ {F.C2_12} / C3 ≥ {F.C3_12}. "
-         "Still open: D4 rule for r2 (keep / change radius); D10 HOLD_FOR_KAY release; D5 reading of a C2 on replicates (REVIEW only)",
+         "Still open: D4 rule for r2; D10 HOLD release; D5 reading of a C2 on replicates",
          f"sunk: {SUNK}", "Ratify as executed (PROVISIONAL → ratified); keep D4 / D5; release HOLD only after the r1 grade is read.",
-         "A HALT-class finding in r1 (C1 fail, R1 violation, SUSPECT ≥ 2); a replicate-heavy r2 proposal (> q/2 slots → REVIEW)."],
+         "A HALT-class finding in r1 (C1 fail, R1 violation, SUSPECT ≥ 2); a replicate-heavy r2 proposal."],
         ["(2) Continue an arm to r2 iff",
          f"(i) ≥ {F.BAND12[0]}/{F.Q} r1 points inside the 95 % band per objective (Binomial(12, 0.95) 5–95 %; live gate C2 cov95 ≤ {F.C2_12}); "
          "(ii) realized HV gain ≥ 0.5 × predicted (strategy's proposal); "
@@ -543,18 +555,19 @@ rows = [["decision", "options", "cost", "recommendation (Kay's proposal, not the
          + (f"; RUN (prompt 74): R4 house FAIL ({F.CV60[('R4', 'house')]['cv6_cov95']:.3f} / {F.CV60[('R4', 'house')]['cv6_rms_z']:.2f}), N4 v2 FAIL ({F.CV60[('N4', 'v2')]['cv6_cov95']:.3f} / {F.CV60[('N4', 'v2')]['cv6_rms_z']:.2f})" if F.CV60 is not None else ""),
          f"r2 per arm {F.COREH[0]:.0f}–{F.COREH[1]:.0f} core-h; wall {F.WALLH[0]} h all-fast / {F.WALLH[1]} h any-slow",
          f"Adopt (i)–(iii). B vs the rule: (i) N4 {F.BL['CAL']['N4']['cov95']}/12 FAIL (C2 fired), E1 {F.BL['CAL']['E1']['cov95']}/12 · R4 {F.BL['CAL']['R4']['cov95']}/12 pass; "
-         + (f"(ii) {F.BL['gain_frac']:.2f} PASS; (iii) FAIL (0.878 / 0.898, prompt 74) → B's r2 stays HOLD_FOR_KAY; the BO reviewer's CONTINUE was conditional on (iv) and does not hold." if F.CV60 is not None
+         + (f"(ii) {F.BL['gain_frac']:.2f} PASS; (iii) FAIL (0.878 / 0.898, prompt 74) → B's r2 stays HELD; the reviewer's CONTINUE was conditional on (iv)." if F.CV60 is not None
             else f"(ii) {F.BL['gain_frac']:.2f} PASS; (iii) not run → B HELD. BO reviewer (11-30; not the files'): CONTINUE B to r2 after the criterion-(iv) CV at n = 60.")
-         + (" A pending." if F.AL is None else f" A: (i) " + ", ".join(f"{o} {F.AL['CAL'][o]['cov95']}/12" for o in F.AL['objs']) + f"; (ii) {F.AL['gain_frac']:.2f}."),
+         + (" A pending." if F.AL is None else f" A: (i) " + ", ".join(f"{o} {F.AL['CAL'][o]['cov95']}/12" for o in F.AL['objs']) + f"; (ii) {F.AL['gain_frac']:.2f} PASS → may continue on HOLD release."),
          "BO reviewer: r2 gate N4 ≥ 10/12 and |z_N4| < 2 on r2 rows 3 / 4; a second N4 ≤ 7/12, or R4 CV rms z > 1.3 with coverage < 0.85 → STOP before r3."],
-        ["(3) Approve the r1 cross-grading", f"score B's 12 runs in (V1, E1) and A's 12 runs in (E1, R4, N4) from the same slim tables (every run carries all {F.N_POOL_IDS} ids); report HV gain under each truth",
+        ["(3) Approve the r1 cross-grading", f"score B's 12 runs in (V1, E1) and A's 12 in (E1, R4, N4) from the same slim tables (every run carries all {F.N_POOL_IDS} ids); HV gain under each truth"
+         + (f". First pass (strategy, 12-01; not a file): A {F.XG['V1E1'][0]} / B {F.XG['V1E1'][1]} non-dominated under (V1, E1), {F.XG['E1R4N4'][0]} / {F.XG['E1R4N4'][1]} under M = 3 (slide 8)" if F.AL is not None else ""),
          "none (analysis only)", "Approve: this is the real cross-evaluation that replaces the emulator shares (backup B0b).", "Nothing: both arms' outputs carry every id."],
         ["(4) M = 2 (A) vs B vs B′", f"V1–N4 min(r_P, r_S) {F.V1N4_R:.3f} vs the 0.96 bar (90 % [0.931, 0.974]); N4's extra front points 4 of 5 within its LOO RMSE; R4 FLAGGED (Q² {g[('R4', 'house')]['r2']:.2f}); the memo's own evidence favours B′",
          "no new runs", "Decide after r1 grades and the cross-grade (row 3); until then both arms continue under rule (2).", "The cross-grade: if one vector's designs deliver the other's gain, the split is moot."],
-        ["(5) r2 budget", f"A only / A + B / A + B′ (B′ has no runs: its init round = 12 runs, {F.COREH[0]:.0f}–{F.COREH[1]:.0f} core-h)",
-         f"{F.COREH[0]:.0f}–{F.COREH[1]:.0f} core-h per arm; allocation remaining: not in files", "A only until the real cross-grade.",
+        ["(5) r2 budget", f"A only / A + B / A + B′ (B′ has no runs: its init round = 12 runs)",
+         f"{F.COREH[0]:.0f}–{F.COREH[1]:.0f} core-h per arm; allocation left: not in files", "A only until the real cross-grade.",
          f"B's designs beat A's random-vertex floor under truth A (share > {F.FLOOR_V['A']:.2f})."]]
-shp11 = table(s, Inches(0.35), Inches(1.05), Inches(12.65), rows, col_widths=[1.45, 4.35, 1.5, 2.95, 2.4], size=13, row_h=Inches(0.68))
+shp11 = table(s, Inches(0.35), Inches(1.0), Inches(12.65), rows, col_widths=[1.3, 4.5, 1.45, 3.3, 2.1], size=13, row_h=Inches(0.42))
 shp11.table.rows[0].height = Inches(0.42)
 F.text_has(F.PLAN, "Kay releases by renaming the lane file and removing the wave marker", "more than q/2 replicate slots → REVIEW flag")
 notes(s, SRC_LINES[k] + ". Row (1): plan AMENDMENT 2026-12-01 D1–D11 (asserted); sunk core-h: batch_size_E_queue.csv coreh_two_tracks fast / slow. Row (2): "
@@ -793,8 +806,8 @@ notes(s, SRC_LINES[k] + ". JIDs: SUBMITTED markers (asserted); times: round_reco
 # B8 / B10: landed-round backups, two slides per landed arm (generic; the arm-B pages carry the BO reviewer's reading)
 def landed_backup(t, lab):
     L = F.LAND[t]; objs = L["objs"]; c = L["CAL"]
-    s, k = slide(f"{lab} (1/2) · Arm {t} round 1 landed {L['collected_est']} EST: 12 of 12 in {L['wall_h'][0]:.1f}–{L['wall_h'][1]:.1f} h; HV gain {L['gain_tau']:.2f} τ_res = "
-                 f"{100 * L['gain_frac']:.0f} % of predicted; in band " + " · ".join(f"{o} {c[o]['cov95']}/12" for o in objs)
+    s, k = slide(f"{lab} (1/2) · Arm {t} round 1 landed {L['collected_est']} EST: 12 of 12 in {L['wall_h'][0]:.1f}–{L['wall_h'][1]:.1f} h; HV gain "
+                 + f"{L['gain_tau']:.{2 if t == 'B' else 0}f} τ_res = {100 * L['gain_frac']:.0f} % of predicted" + "; in band " + " · ".join(f"{o} {c[o]['cov95']}/12" for o in objs)
                  + (f" → C2 REVIEW on {', '.join(L['C2_on'])}" if L["C2_on"] else " → no C2"),
                  f"{F.ARM[t]}/s0/{{ledger,round_records}}.json + ROUND_LOG.md; waves/…{F.WAVE[t][10:]}/predictions.csv; extracts/…/wallclock.csv")
     if t == "B":
@@ -802,16 +815,24 @@ def landed_backup(t, lab):
     ncol = len(objs)
     cw = [0.45, 2.3, 0.9] + [9.0 / ncol] * ncol
     table(s, Inches(0.35), Inches(1.05), Inches(12.65), r1_rows_obs(t, [(i, "") for i in range(1, 13)], why=False), col_widths=cw, size=13, row_h=Inches(0.26))
-    bests = "; ".join(f"{o} row {L['best'][o][0]} {UNITS[o][1](L['best'][o][1])} = {UNITS[o][1](L['best'][o][2]) if o != 'E1' else f'${L['best'][o][2] / 1e6:.0f}M'} below the start ideal {UNITS[o][1](F.YMIN[o])}"
+    def _d(o, v):
+        return f"{v / 1e6:.3f} TWh" if o == "V1" else (f"${v / 1e6:.1f}M" if o == "E1" else f"{v:,.0f}")
+    bests = "; ".join(f"{o} row {L['best'][o][0]} {_d(o, L['best'][o][1])} = {_d(o, L['best'][o][2])} below the start ideal {_d(o, F.YMIN[o])}"
                       for o in objs if L["best"][o] is not None) or "none"
     lines = [
         (f"Calibration at q = 12 (ledger): " + " · ".join(f"{o} rms z {c[o]['rms_z']:.2f}, mean z {MINUS(c[o]['mean_z'], 2)}, {c[o]['cov95']}/12 inside the 95 % band, {c[o]['n_abs_z_gt3']} with |z| > 3" for o in objs)
          + f". Gates: C2 cov95 ≤ {F.C2_12} → " + (f"fired on {', '.join(L['C2_on'])} (REVIEW only)" if L["C2_on"] else "not fired") + f"; C3 n|z| > 3 ≥ {F.C3_12} → "
          + ("fired" if L["C3"] else "not reached") + ". Guardrails R3 / N3 / N1_off: no flag; SUSPECT 0; no HALT.", {"size": 13}),
-        (f"HV at R: {F.HV0_REAL[t]:.4e} → {L['hv']:.4e} (n = {L['n']}); realized gain {L['gain']:.2e} = {L['gain_tau']:.2f} τ_res vs predicted {F.GAIN[t]:.2e} = {F.GAIN_TAU[t]:.1f} τ_res "
-         f"({100 * L['gain_frac']:.0f} %). New bests: {bests}. Timeline: tasks started {L['start_est']} EST, last ended {L['end_est']}, COLLECTED committed {L['collected_est']} "
+        (f"HV at R: {F.HV0_REAL[t]:.4e} → {L['hv']:.4e} (n = {L['n']}); realized gain {L['gain']:.2e} = {L['gain_tau']:.2f} τ_res vs predicted {F.GAIN[t]:.2e} = {F.GAIN_TAU[t]:.1f} τ_res"
+         + f" ({100 * L['gain_frac']:.0f} %)" + f". New bests: {bests}. Timeline: tasks started {L['start_est']} EST, last ended {L['end_est']}, COLLECTED committed {L['collected_est']} "
          f"({L['collected_sha']}), graded + r2 proposed {L['graded_est']} ({L['graded_sha']}).", {"size": 13}),
     ]
+    if t == "A":
+        lines.append((f"Posterior-mean front after r1 (ROUND_LOG r2 incumbents): {L['front_n']} designs = {L['front_r1']} of the 12 r1 designs + {', '.join(L['front_n0'])}; r1 row {L['front_missing_r1'][0]} "
+                      f"(the new best V1) is not on it. The K1+K2 knee moved from n0_E:17 (pre-round GP) to r1 row {L['knee']['row']} = 163+270+274 at pmax ({L['knee']['MW']:,.0f} MW; V1 {L['knee']['V1_TWh']:.3f} TWh / "
+                      f"E1 ${L['knee']['E1_M']:,.1f}M) — one round, one lane; the 68 emulator knee was 140+163+270+274. Rows 1 and 11 (163+270 only, 274 = 0): observed curtailment above the "
+                      f"prediction (V1 z {L['Z'][0, 0]:+.2f} / {L['Z'][10, 0]:+.2f}); A's best E1 ${L['best']['E1'][1] / 1e6:,.1f}M is ${(F.BL['best']['E1'][1] - L['best']['E1'][1]) / 1e6:.1f}M below arm B's r1 best. "
+                      f"Timeline: the six runs on the slow group ended {L['end_est']} EST.", {"size": 13, "color": MUTED}))
     if t == "B":
         lines.append((f"BO review of arm B r1 (11-30; the reviewer's reading): N4's miss is a mean-shift from over-smoothness, not band width — lengthscales 5.3–7.4 u on sites 110/140/146/163, extrapolated into the "
                       f"u_110 = 0 corner the starts never sampled ({F.BL['starts_low_110_140']}/48 with u_110, u_140 < 0.2): the five u_110 = 0 rows average N4 z {F.BL['z_N4_u110_0']:+.1f}, the six u_110 = 1 rows ≈ {F.BL['z_N4_u110_1']:+.1f}. "
@@ -967,7 +988,7 @@ out = HERE / ARGS.out
 prs.save(out)
 F.save_frozen()
 copies = {name: (src, MF.src_commit(src), MF.md5(src)) for name, src in MF.COPIES.items()}
-with open(HERE / "FIGURES_USED.md", "w") as fh:
+with open(HERE / f"FIGURES_USED{SUF}.md", "w") as fh:
     fh.write(f"# Figures used in {ARGS.out} (slide → path, origin; tx123 {F.TX123})\n\n")
     seen = set()
     for sl, p in L.FIGURES_USED:
@@ -987,7 +1008,7 @@ with open(HERE / "FIGURES_USED.md", "w") as fh:
         fh.write(f"- slide {sl}: `figs/{name}` — {origin}\n")
     if L.MISSING:
         fh.write("\n## Missing at build time\n\n" + "\n".join(f"- `{m}`" for m in L.MISSING) + "\n")
-with open(HERE / "SLIDE_TEXT.md", "w") as fh:
+with open(HERE / f"SLIDE_TEXT{SUF}.md", "w") as fh:
     fh.write(f"# {ARGS.out} — slide text, source line and speaker notes (results {ARGS.results})\n\n")
     for i, sl in enumerate(prs.slides, 1):
         fh.write(f"## Slide {i}\n\n**Source line:** {SRC_LINES.get(i, '')}\n\n")
@@ -1004,7 +1025,7 @@ with open(HERE / "SLIDE_TEXT.md", "w") as fh:
                 fh.write("\n")
         if sl.has_notes_slide and sl.notes_slide.notes_text_frame.text.strip():
             fh.write("**Notes:** " + sl.notes_slide.notes_text_frame.text.strip() + "\n\n")
-with open(HERE / "OUTLINE.md", "w") as fh:
+with open(HERE / f"OUTLINE{SUF}.md", "w") as fh:
     fh.write(f"# ERCOT A-vs-B selection deck — outline (prompt 73 {'v1.3' if F.CV60 is not None else 'v1.2'}: landed rounds, {DATE}; {ARGS.out}; results {ARGS.results}; data state {F.TX123})\n\n")
     fh.write("Built by `make_ab_deck.py` on `deck_lib.py` (byte copy of pi_overnight_1124's) and the ND group-meeting template. Slides 1–10 = main "
              "(title · answer · track-B walk · agreement/threshold · where they disagree · GPs · submitted-before-ratification (sunk vs decide) · real round "
@@ -1021,7 +1042,7 @@ with open(HERE / "OUTLINE.md", "w") as fh:
             texts = [sh.text_frame.text.strip() for sh in sl.shapes if sh.has_text_frame and sh.text_frame.text.strip() not in ("", "#")]
             t = texts[1] if len(texts) > 1 else texts[0]
         fh.write(f"| {i} | {t} | {counts.get(i, 0)} | {SRC_LINES.get(i, '')} |\n")
-with open(HERE / "ASSERTIONS.md", "w") as fh:
+with open(HERE / f"ASSERTIONS{SUF}.md", "w") as fh:
     fh.write("# Build-time assertions (ab_facts.py + make_ab_deck.py; every one passed at build)\n\n")
     fh.write(f"Data state: ercot/tx123 {F.TX123}; results {ARGS.results}; r1 tables from r1_table_E.py --json at build.\n\n")
     fh.write("\n".join(f"- {c}" for c in F.CHECKS) + "\n")

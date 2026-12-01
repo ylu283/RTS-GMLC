@@ -132,7 +132,7 @@ def jl(p):
     return json.load(open(p))
 
 
-TX123_PIN = "c464859"      # v1.2 data state: tx123 after arm B's r1 landed + graded (worktree rebased onto origin/ercot/tx123)
+TX123_PIN = "7d45cf3"      # v1.3 data state: tx123 after arm A's r1 landed + graded (worktree rebased onto origin/ercot/tx123)
 TX123 = TX123_PIN
 TX123_TIP = git("rev-parse", "--short=7", "ercot/tx123")
 subprocess.run(["git", "-C", str(REPO), "merge-base", "--is-ancestor", TX123_PIN, "HEAD"], check=True)
@@ -805,6 +805,57 @@ if BL is not None:
     _n0 = _n0[_n0["sobol_index"].notna()].sort_values("sobol_index").head(48)
     BL["starts_low_110_140"] = int(((_n0["u_110"] < 0.2) & (_n0["u_140"] < 0.2)).sum())
     near_soft(BL["starts_low_110_140"], 2, 0, "n0_E starts with u_110 < 0.2 and u_140 < 0.2 (reviewer: 2 of 48)")
+
+if AL is not None:
+    # arm A round 1: the strategy session's numbers (v1.3 message), asserted; the file values are printed where they differ
+    CALA, REALA, ZA = AL["CAL"], AL["REAL"], AL["Z"]
+    near(AL["gain"] / 1e13, 4.567, 0.0005, "A r1 realized HV gain (×1e13; ledger)"); near(AL["gain_tau"], 102, 0.5, "A r1 realized gain / τ_res (ledger)")
+    near(AL["hv"] / 1e14, 1.4659, 0.00005, "A cumulative HV after r1 (ledger)"); near(AL["n"], 60, 0, "A after r1: n = 60")
+    near(AL["gain_frac"], 1.03, 0.005, "A r1 realized / predicted HV gain (ledger gain / r1_table predicted gain; = 102.07 / 98.7 τ_res → 103 %)")
+    XG = {"note": "pooled cross-grade of the 24 r1 runs (strategy session, pool_row on extracts, 12-01; not a repo file)",
+          "V1E1": (10, 8), "E1R4N4": (10, 10), "V1E1R4": (10, 10), "lowest_V1_TWh": 1.2936, "lowest_V1_run": "B8"}
+    CHECKS.append("pooled cross-grade of the 24 r1 runs: NOT a repo file (strategy-session computation 'pool_row on extracts, 12-01'); printed with that citation; "
+                  "consistency check: B row 8's V1 is not in B's ledger (M = 3), so the 1.2936 TWh is not re-derived here")
+    assert not AL["C2"] and not AL["C3"] and AL["C2_on"] == []
+    near(CALA["V1"]["cov95"], 9, 0, "A r1 V1 cov95 of 12"); near(CALA["V1"]["rms_z"], 1.71, 0.005, "A r1 V1 rms z"); near(CALA["V1"]["mean_z"], 1.04, 0.0051, "A r1 V1 mean z"); near(CALA["V1"]["n_abs_z_gt3"], 2, 0, "A r1 V1: two rows |z| > 3")
+    near(CALA["E1"]["cov95"], 10, 0, "A r1 E1 cov95 of 12"); near(CALA["E1"]["rms_z"], 1.49, 0.005, "A r1 E1 rms z"); near(CALA["E1"]["mean_z"], -0.23, 0.005, "A r1 E1 mean z"); near(CALA["E1"]["n_abs_z_gt3"], 0, 0, "A r1 E1: no |z| > 3")
+    near(ZA[0, 0], 3.16, 0.005, "A row 1 V1 z"); near(ZA[10, 0], 3.13, 0.005, "A row 11 V1 z"); near(ZA[6, 1], 2.65, 0.005, "A row 7 E1 z"); near(ZA[3, 1], -2.28, 0.005, "A row 4 E1 z")
+    assert U["A"][0, 5] == 0 and U["A"][10, 5] == 0 and U["A"][0, 3] == 1 and U["A"][10, 3] == 1 and U["A"][0, 4] == 1 and U["A"][10, 4] == 1
+    CHECKS.append("A rows 1 and 11 (|z| > 3 on V1) are 163+270 designs with 274 = 0 (design_matrix.csv); observed curtailment above the prediction")
+    assert AL["best"]["V1"][0] == 7 and AL["best"]["E1"][0] == 11
+    near(AL["best"]["V1"][1] / 1e6, 1.3247, 0.00005, "A new best V1 (TWh; row 7)"); near(AL["best"]["V1"][2] / 1e3, 84, 0.5, "A new best V1 below the start best 1.4091 TWh (GWh)")
+    near(AL["best"]["E1"][1] / 1e6, 8082.1, 0.05, "A new best E1 ($M; row 11)"); near(AL["best"]["E1"][2] / 1e6, 25.5, 0.05, "A new best E1 below the start best 8107.6 ($M)")
+    near((BL["best"]["E1"][1] - AL["best"]["E1"][1]) / 1e6, 12.4, 0.05, "A's best E1 is $12.4M below arm B's r1 best 8094.5")
+    near(float(DM["A"].loc[7, "pem_mw"]), 2044, 0.5, "A row 7 = 2,044 MW"); near(float(DM["A"].loc[11, "pem_mw"]), 764, 0.5, "A row 11 = 764 MW")
+    near(AL["r2"]["loo_rms_z"]["V1"], 0.69, 0.005, "A r2 refit LOO rms z V1"); near(AL["r2"]["loo_rms_z"]["E1"], 1.04, 0.005, "A r2 refit LOO rms z E1")
+    near(AL["r2"]["noise_raw"]["V1"] / 1e3, 19.4, 0.05, "A r2 refit V1 noise (k MWh; was 17.4k)"); near(REC["A"]["noise_raw"]["V1"] / 1e3, 17.4, 0.05, "A r1 V1 noise (k MWh)")
+    near(AL["r2"]["noise_raw"]["E1"] / 1e3, 226, 0.5, "A r2 refit E1 noise (k$; was 191k)"); near(REC["A"]["noise_raw"]["E1"] / 1e3, 191, 0.5, "A r1 E1 noise (k$)")
+    assert AL["r2"]["cross_arm_duplicates"]["total"] == 0
+    near(AL["wall_h"][0], 4.65, 0.005, "A r1 wall h min"); near(AL["wall_h"][1], 10.54, 0.005, "A r1 wall h max (slow group)")
+    assert AL["start_est"] == "16:15" and AL["end_est"] == "02:47" and AL["collected_sha"] == "bee81ff" and AL["graded_sha"] == "7d45cf3"
+    assert AL["collected_at"].startswith("2026-12-01 03:06") and AL["graded_at"].startswith("2026-12-01 05:01")
+    CHECKS.append("A r1 landing: last task ended 02:47 EST (07:47Z); COLLECTED bot commit bee81ff 03:06 EST (08:06Z); graded + r2 proposed 7d45cf3 05:01 EST (10:01Z) — "
+                  "the strategy note's 'COLLECTED 10:00Z' is the grading time")
+    _logA2 = (ME / "qnehvi" / "s0" / "ROUND_LOG.md").read_text().split("<!-- BEGIN r2 -->", 1)[1]
+    _incA = [l_ for l_ in _logA2.splitlines() if l_.startswith("    | ")][2:]
+    AL["front_n"] = len(_incA); AL["front_keys"] = [l_.split("|")[1].strip() for l_ in _incA]
+    AL["front_r1"] = sum(1 for k_ in AL["front_keys"] if k_.startswith(WAVE["A"] + ":"))
+    AL["front_n0"] = [k_ for k_ in AL["front_keys"] if k_.startswith("n0_E:")]
+    AL["front_missing_r1"] = sorted(set(range(1, 13)) - {int(k_.split(":")[1]) for k_ in AL["front_keys"] if k_.startswith(WAVE["A"] + ":")})
+    near(AL["front_n"], 13, 0, "A r2 posterior-mean incumbent front: 13 designs (ROUND_LOG r2 table; the strategy note said 14)")
+    near(AL["front_r1"], 11, 0, "… of which 11 of the 12 r1 designs (row 7, the new best V1, is not on the posterior-mean front; the note said 12)")
+    assert AL["front_n0"] == ["n0_E:14", "n0_E:37"] and AL["front_missing_r1"] == [7]
+    _knee = [l_ for l_ in _incA if "K1+K2" in l_.split("|")[-2]]
+    assert len(_knee) == 1 and _knee[0].split("|")[1].strip() == WAVE["A"] + ":4"
+    _kf = [float(x_.strip(" []'")) for x_ in _knee[0].split("|")[3].split(",")]
+    AL["knee"] = {"row": 4, "V1_TWh": _kf[0] / 1e6, "E1_M": _kf[1] / 1e6, "MW": float(DM["A"].loc[4, "pem_mw"])}
+    near(AL["knee"]["V1_TWh"], 2.057, 0.0015, "A r1 knee (K1+K2, posterior mean) V1 (TWh; the note said 2.055)"); near(AL["knee"]["E1_M"], 8110.6, 0.05, "A r1 knee E1 ($M)")
+    near(AL["knee"]["MW"], 1511, 0.5, "A r1 knee = row 4 = 163+270+274 at pmax, 1,511 MW")
+    assert list(U["A"][3]) == [0, 0, 0, 1, 1, 1]
+    _logA1 = (ME / "qnehvi" / "s0" / "ROUND_LOG.md").read_text().split("<!-- BEGIN r1 -->", 1)[1].split("<!-- END r1 -->", 1)[0]
+    assert any(l_.startswith("    | n0_E:17") and "K1+K2" in l_ for l_ in _logA1.splitlines())
+    CHECKS.append("A knee moved: r1 record (pre-round GP) K1+K2 = n0_E:17; r2 record (posterior mean after r1) K1+K2 = r1 row 4 = 163+270+274 at pmax (the 68 emulator knee was 140+163+270+274)")
+    text_has(ME / "qnehvi" / "s0" / "ROUND_LOG.md", "## Round 2 (methods_E_qnehvi_s0_r2)")
 
 # =============================================================================
 # v1.3 — prompt 74: criterion (iv) repeated 6-fold CV at n = 60 for arm B (guarded: present from tx123 f9e1756 on)
