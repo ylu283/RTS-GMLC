@@ -413,8 +413,8 @@ Data state: ercot/tx123 7d45cf3; results A=landed,B=landed; r1 tables from r1_ta
 - A r1 wall h min: 4.65028 ≈ 4.65 (± 0.005)
 - A r1 wall h max (slow group): 10.5353 ≈ 10.54 (± 0.005)
 - A r1 landing: last task ended 02:47 EST (07:47Z); COLLECTED bot commit bee81ff 03:06 EST (08:06Z); graded + r2 proposed 7d45cf3 05:01 EST (10:01Z) — the strategy note's 'COLLECTED 10:00Z' is the grading time
-- A r2 posterior-mean incumbent front: 13 designs (ROUND_LOG r2 table; the strategy note said 14): 13 ≈ 13 (± 0)
-- … of which 11 of the 12 r1 designs (row 7, the new best V1, is not on the posterior-mean front; the note said 12): 11 ≈ 11 (± 0)
+- A r2 posterior-mean incumbent front: 14 designs (ROUND_LOG r2 table, header skipped by name; first row = r1:7): 14 ≈ 14 (± 0)
+- … = all 12 r1 designs + n0_E:14 + n0_E:37: 12 ≈ 12 (± 0)
 - A r1 knee (K1+K2, posterior mean) V1 (TWh; the note said 2.055): 2.05677 ≈ 2.057 (± 0.0015)
 - A r1 knee E1 ($M): 8110.61 ≈ 8110.6 (± 0.05)
 - A r1 knee = row 4 = 163+270+274 at pmax, 1,511 MW: 1510.8 ≈ 1511 (± 0.5)

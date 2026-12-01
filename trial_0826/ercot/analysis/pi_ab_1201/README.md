@@ -57,9 +57,9 @@ said +1.04), two |z| > 3 (rows 1 and 11, +3.16 / +3.13 — both 163+270 designs 
 the prediction); E1 10/12, 1.49, −0.23 (row 7 +2.65, row 4 −2.28); C2 / C3 not fired. New bests: V1 row 7 1.3247 TWh (−0.084
 TWh vs the start best 1.4091); E1 row 11 $8,082.1M (−$25.5M vs 8,107.6; $12.4M below arm B's r1 best 8,094.5). r2 proposed
 on the n = 60 refit (LOO rms z V1 0.69 / E1 1.04; noise V1 17.4k → 19.4k MWh, E1 191k → 226k $) and HELD; 0 cross-arm
-duplicates. **Where the files contradict the strategy note (file values printed):** the posterior-mean incumbent front after
-r1 has **13** designs = **11** of the 12 r1 designs + n0_E:14 + n0_E:37 — r1 row 7 (the new best V1) is **not** on it (the
-note said 14 / all 12); the K1+K2 knee moved from n0_E:17 to r1 row 4 = 163+270+274 at pmax (1,511 MW; V1 **2.057** TWh,
+duplicates. Posterior-mean incumbent front after r1: 14 designs = all 12 r1 designs + n0_E:14 + n0_E:37 (r1 row 7, the new best V1, is
+its first row; an earlier build mis-parsed the table as 13 / 11, corrected in the v1.3 fix commit). **Where the files
+differ from the strategy note (file values printed):** the K1+K2 knee moved from n0_E:17 to r1 row 4 = 163+270+274 at pmax (1,511 MW; V1 **2.057** TWh,
 note 2.055; E1 $8,110.6M); landing: tasks 16:15 EST → last (slow group) 02:47 EST (07:47Z), COLLECTED bot commit bee81ff
 **03:06 EST** (08:06Z), graded + r2 proposed 7d45cf3 **05:01 EST** (10:01Z) — the note's "COLLECTED 10:00Z" is the grading
 time. Slide-2 status line therefore reads "A landed 03:06 + graded 05:01 EST; B landed 22:20 + graded 22:22 EST; both r2 HELD".

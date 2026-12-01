@@ -828,8 +828,8 @@ def landed_backup(t, lab):
          f"({L['collected_sha']}), graded + r2 proposed {L['graded_est']} ({L['graded_sha']}).", {"size": 13}),
     ]
     if t == "A":
-        lines.append((f"Posterior-mean front after r1 (ROUND_LOG r2 incumbents): {L['front_n']} designs = {L['front_r1']} of the 12 r1 designs + {', '.join(L['front_n0'])}; r1 row {L['front_missing_r1'][0]} "
-                      f"(the new best V1) is not on it. The K1+K2 knee moved from n0_E:17 (pre-round GP) to r1 row {L['knee']['row']} = 163+270+274 at pmax ({L['knee']['MW']:,.0f} MW; V1 {L['knee']['V1_TWh']:.3f} TWh / "
+        lines.append((f"Posterior-mean front after r1 (ROUND_LOG r2 incumbents): {L['front_n']} designs = all {L['front_r1']} r1 designs + {', '.join(L['front_n0'])}; r1 row 7 (the new best V1) "
+                      f"is its lowest-V1 end. The K1+K2 knee moved from n0_E:17 (pre-round GP) to r1 row {L['knee']['row']} = 163+270+274 at pmax ({L['knee']['MW']:,.0f} MW; V1 {L['knee']['V1_TWh']:.3f} TWh / "
                       f"E1 ${L['knee']['E1_M']:,.1f}M) — one round, one lane; the 68 emulator knee was 140+163+270+274. Rows 1 and 11 (163+270 only, 274 = 0): observed curtailment above the "
                       f"prediction (V1 z {L['Z'][0, 0]:+.2f} / {L['Z'][10, 0]:+.2f}); A's best E1 ${L['best']['E1'][1] / 1e6:,.1f}M is ${(F.BL['best']['E1'][1] - L['best']['E1'][1]) / 1e6:.1f}M below arm B's r1 best. "
                       f"Timeline: the six runs on the slow group ended {L['end_est']} EST.", {"size": 13, "color": MUTED}))

@@ -741,7 +741,9 @@ def landed_facts(t):
     L["r2_u"] = np.asarray(R2["designs_u"], float); assert L["r2_u"].shape == (12, 6)
     L["r2_vertex"] = int(np.all((L["r2_u"] <= 1e-9) | (L["r2_u"] >= 1 - 1e-9), axis=1).sum())
     _log2 = (ME / ARM[t] / "s0" / "ROUND_LOG.md").read_text().split("<!-- BEGIN r2 -->", 1)[1]
-    L["r1_in_r2_nd"] = sum(1 for l_ in _log2.splitlines() if l_.startswith(f"    | {WAVE[t]}:"))
+    _inc = [l_ for l_ in _log2.splitlines() if l_.startswith("    | ") and not l_.startswith("    | key")]   # every incumbent row (header skipped by name)
+    L["front_keys"] = [l_.split("|")[1].strip() for l_ in _inc]; L["front_n"] = len(_inc)
+    L["r1_in_r2_nd"] = sum(1 for k_ in L["front_keys"] if k_.startswith(WAVE[t] + ":"))
     text_has(ME / ARM[t] / "s0" / "HOLD_FOR_KAY_r2.md", f"round 2 ({WAVE2[t]}) is proposed.")
     CHECKS.append(f"{t} r2 proposal: 12 designs, {L['r2_vertex']} exact vertices, n_train 60, HELD (HOLD_FOR_KAY_r2.md + wave marker present); "
                   f"{L['r1_in_r2_nd']} of 12 r1 designs in the r2 non-dominated incumbent set")
@@ -837,14 +839,13 @@ if AL is not None:
     CHECKS.append("A r1 landing: last task ended 02:47 EST (07:47Z); COLLECTED bot commit bee81ff 03:06 EST (08:06Z); graded + r2 proposed 7d45cf3 05:01 EST (10:01Z) — "
                   "the strategy note's 'COLLECTED 10:00Z' is the grading time")
     _logA2 = (ME / "qnehvi" / "s0" / "ROUND_LOG.md").read_text().split("<!-- BEGIN r2 -->", 1)[1]
-    _incA = [l_ for l_ in _logA2.splitlines() if l_.startswith("    | ")][2:]
-    AL["front_n"] = len(_incA); AL["front_keys"] = [l_.split("|")[1].strip() for l_ in _incA]
-    AL["front_r1"] = sum(1 for k_ in AL["front_keys"] if k_.startswith(WAVE["A"] + ":"))
+    _incA = [l_ for l_ in _logA2.splitlines() if l_.startswith("    | ") and not l_.startswith("    | key")]
+    assert [l_.split("|")[1].strip() for l_ in _incA] == AL["front_keys"]
+    AL["front_r1"] = AL["r1_in_r2_nd"]
     AL["front_n0"] = [k_ for k_ in AL["front_keys"] if k_.startswith("n0_E:")]
-    AL["front_missing_r1"] = sorted(set(range(1, 13)) - {int(k_.split(":")[1]) for k_ in AL["front_keys"] if k_.startswith(WAVE["A"] + ":")})
-    near(AL["front_n"], 13, 0, "A r2 posterior-mean incumbent front: 13 designs (ROUND_LOG r2 table; the strategy note said 14)")
-    near(AL["front_r1"], 11, 0, "… of which 11 of the 12 r1 designs (row 7, the new best V1, is not on the posterior-mean front; the note said 12)")
-    assert AL["front_n0"] == ["n0_E:14", "n0_E:37"] and AL["front_missing_r1"] == [7]
+    near(AL["front_n"], 14, 0, "A r2 posterior-mean incumbent front: 14 designs (ROUND_LOG r2 table, header skipped by name; first row = r1:7)")
+    near(AL["front_r1"], 12, 0, "… = all 12 r1 designs + n0_E:14 + n0_E:37")
+    assert AL["front_n0"] == ["n0_E:14", "n0_E:37"] and AL["front_keys"][0] == WAVE["A"] + ":7"
     _knee = [l_ for l_ in _incA if "K1+K2" in l_.split("|")[-2]]
     assert len(_knee) == 1 and _knee[0].split("|")[1].strip() == WAVE["A"] + ":4"
     _kf = [float(x_.strip(" []'")) for x_ in _knee[0].split("|")[3].split(",")]
