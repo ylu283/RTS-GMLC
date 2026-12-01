@@ -1,0 +1,40 @@
+{
+ "/Users/yilu/Documents/development/nd/research/admin/prompt/bogp/PROGRESS.md": [
+  "track B = (E1, R4, N4), M = 3, PROVISIONAL by majority (stats ACCEPT WITH NOTES · audience ACCEPT WITH NOTES · power systems REJECT → (V1, E1, R4))",
+  "**q DECIDED = 12 on both tracks** (70 acceptance: BO stats ACCEPT WITH NOTES q = 12 · budget/exec ACCEPT WITH NOTES q = 12)",
+  "**71 ACCEPTED ×2 (stats · audience, both WITH NOTES):**",
+  "**72 arm A r1 reviewed: BO stats GO**",
+  "**Machinery review NO-GO → one BLOCKER**: array qsub has no `-o`",
+  "BO review of B's r1 GO (batch lives on the N4-vs-E1 face 140 = 0 / 274 = 1",
+  "array 1845252 (12 tasks, all started 16:15:41 on d12chas350/348 + d32cepyc128, 4 slots each) + collector 1845253 (hqw, held on the array",
+  "Array 1845459 (12 tasks, all started on d32cepyc127) + collector 1845460 (hqw)",
+  "check-env PASS; dry-run showed exactly array + collector",
+  "**HANDOFF (strategy session hit its usage limit",
+  "71 executor was rate-limited once more and resumed",
+  "**HANDOFF 2 (usage limit hit again):**",
+  "reviewers read the memo's own evidence as favouring B′ over B",
+  "The deck (73) uses git/qstat times. The plan block is named \"AMENDMENT 2026-12-01\"."
+ ],
+ "/Users/yilu/Documents/development/nd/research/admin/prompt/bogp/69-ercot-objective-rts-criteria.md": [
+  "## 6. v1 → v1.1 (2026-11-30, reviews: GP/statistics · ERCOT power systems · exec-feasibility"
+ ],
+ "/Users/yilu/Documents/development/nd/research/admin/prompt/bogp/70-ercot-batch-size-study.md": [
+  "## 9. v1 → v1.1 (2026-11-30, reviews: BO statistics · audience (Kay) · CRC/exec"
+ ],
+ "/Users/yilu/Documents/development/nd/research/admin/prompt/bogp/71-ercot-trackB-gp-bo.md": [
+  "## 8. v1 → v1.1 (2026-11-30, review: execution feasibility",
+  "## 9. v1 → v1.1 continued (2026-11-30, review: GP/BO statistics"
+ ],
+ "/Users/yilu/Documents/development/nd/research/admin/prompt/bogp/72-ercot-real-round1-launch.md": [
+  "## 7. v1 → v1.1 (2026-11-30, review: CRC / SGE execution",
+  "(BO-machinery review)"
+ ],
+ "/Users/yilu/Documents/development/nd/research/admin/prompt/bogp/73-ercot-ab-comparison-deck.md": [
+  "68: 0 pre / strategy look; 69: 3 pre + 3 acceptance; 70: 3 + 2; 71: 2 + 2; 72: 2 pre + 1 proposal review per arm + 1 machinery review",
+  "Landing window: tonight's actual = 21:30–05:00 EST (first A run landed 21:55 EST after 4 h 40 min)",
+  "the random-vertex SHARE band (min–max over the vertex baseline) is A 0.60–0.82, B 0.39–0.62, B′ 0.50–0.68",
+  "\"29 candidate outputs\" → \"all 29 pool ids (landing_R.json)\"",
+  "Rule (iii) \"R4 refit at n = 60 passes (iv)\" is a manual step",
+  "\"≥ 10/12 in band\" = the Binomial(12, 0.95) 5–95 % band and is the strategy's stricter reading; the ledger's live gate is C2 cov95 ≤ 7"
+ ]
+}

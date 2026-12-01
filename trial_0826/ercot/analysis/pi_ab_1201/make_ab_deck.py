@@ -1,0 +1,752 @@
+"""Build the A-vs-B selection deck (prompt 73 v1.1: §6 storyboard with the §7 fact-check corrections).
+
+Run:  /opt/anaconda3/bin/python make_ab_deck.py --results pending   (tonight; `landed` refuses unless
+      extracts/<wave>/COLLECTED and a graded r1 ledger entry exist for both arms)
+Out:  ercot_ab_selection.pptx, OUTLINE.md, SLIDE_TEXT.md, FIGURES_USED.md, ASSERTIONS.md, external_snippets.json
+
+Every quoted number is read from its source file at build time by ab_facts.py (F) and asserted there; this script
+only formats F's values. Body text follows ASD-STE100 style; fonts >= 13 pt on the main slides (footers 9 pt, figure
+captions 10 pt as deck 67). Each slide carries a source line (footer + speaker notes). a leftover fill-in marker is refused (grep).
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+_ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+_ap.add_argument("--results", choices=("pending", "landed"), required=True)
+_ap.add_argument("--out", default="ercot_ab_selection.pptx")
+ARGS = _ap.parse_args()
+sys.path.insert(0, str(HERE))
+
+from lxml import etree  # noqa: E402
+from pptx.dml.color import RGBColor  # noqa: E402
+from pptx.enum.text import MSO_ANCHOR, PP_ALIGN  # noqa: E402
+from pptx.oxml.ns import qn  # noqa: E402
+from pptx.util import Inches, Pt  # noqa: E402
+
+import deck_lib as L  # noqa: E402
+import ab_facts as F  # noqa: E402
+import make_ab_figs as MF  # noqa: E402
+from deck_lib import (ACCENT, ACCENT2, INK, MUTED, WARN, card, content_slide, figure, new_deck,  # noqa: E402
+                      notes, section_slide, table, text_box)
+
+F.check_results_mode(ARGS.results)
+if ARGS.results == "landed":
+    raise SystemExit("--results landed: the graded-round slide is not written yet (rebuild as v1.1 when results land)")
+for src in (HERE / "make_ab_deck.py", HERE / "ab_facts.py", HERE / "make_ab_figs.py"):
+    if "[FILL" + "]" in src.read_text():
+        raise SystemExit(f"{src.name} still contains a fill-in marker")
+
+FIGS = HERE / "figs"
+DATE = "2026-12-01"
+SRC_LINES: dict[int, str] = {}
+GREEN = RGBColor(0x2E, 0x7D, 0x32)
+AMBER = RGBColor(0xB2, 0x6A, 0x00)
+n = 0
+
+
+def nxt():
+    global n
+    n += 1
+    return n
+
+
+def slide(heading, src, amend=None):
+    k = nxt()
+    foot = f"Source: {src}" + (f" · plan {amend}" if amend else "")
+    assert len(foot) <= 150, (len(foot), foot)
+    SRC_LINES[k] = foot
+    s = content_slide(prs, heading, k, foot)
+    tsize = 22 if len(heading) <= 90 else (20 if len(heading) <= 125 else 18)
+    for r_ in s.shapes.title.text_frame.paragraphs[0].runs:
+        r_.font.size = Pt(tsize)
+    return s, k
+
+
+def bullets(s, x, y, w, h, items, size=13, space_after=5):
+    return text_box(s, x, y, w, h, items, size=size, bullets=True, space_after=space_after)
+
+
+def chip(s, x, y, w, h, text, fill, size=13):
+    card(s, x, y, w, h, fill=fill)
+    text_box(s, x, y, w, h, text, size=size, bold=True, color=L.WHITE, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+
+
+def eq(s, path, x, y, scale_in_per_px):
+    from PIL import Image
+    with Image.open(path) as im:
+        w, h = im.size
+    s.shapes.add_picture(str(path), x, y, int(Inches(w * scale_in_per_px)), int(Inches(h * scale_in_per_px)))
+    L.FIGURES_USED.append((n, str(path)))
+    return h * scale_in_per_px
+
+
+def MINUS(v, d):
+    return f"{v:.{d}f}".replace("-", "−")
+
+
+def ustr(u):
+    return " ".join("1" if v >= 1 - 1e-9 else ("0" if v <= 1e-9 else f"{v:.2f}".lstrip("0")) for v in u)
+
+
+# --------------------------------------------------------------- real sub/superscripts (pi_objectives scripts_pass)
+_TOK = re.compile(r"(?<![A-Za-z_])(B|σ|τ|η²|M|ρ|s|u|r|GP|Q²|Δ|HV|R|f|S|n|r|τ_b)(_(?:i|j|c|exact|res|old|285|het|T|raw|res|P|S|b|loc|LOO|full|0|rule|RTS|A|B))(?![A-Za-z0-9′])")
+
+
+def _split_run(r):
+    t_el = r.find(qn("a:t"))
+    if t_el is None or not t_el.text or not _TOK.search(t_el.text):
+        return
+    text = t_el.text
+    parts, pos = [], 0
+    for m in _TOK.finditer(text):
+        parts.append((text[pos:m.start()] + m.group(1), 0))
+        parts.append((m.group(2)[1:], -25000))
+        pos = m.end()
+    parts.append((text[pos:], 0))
+    parent = r.getparent()
+    idx = parent.index(r)
+    for k_, (txt, base) in enumerate([p_ for p_ in parts if p_[0]]):
+        nr = etree.fromstring(etree.tostring(r))
+        nr.find(qn("a:t")).text = txt
+        if base:
+            nr.find(qn("a:rPr")).set("baseline", str(base))
+        parent.insert(idx + k_, nr)
+    parent.remove(r)
+
+
+def scripts_pass(prs_):
+    for sl in prs_.slides:
+        for sh in sl.shapes:
+            frames = []
+            if sh.has_text_frame and not sh.text_frame.text.startswith("Source: "):
+                frames.append(sh.text_frame)
+            if sh.has_table:
+                frames += [c.text_frame for row in sh.table.rows for c in row.cells]
+            for tf in frames:
+                for r in list(tf._txBody.iter(qn("a:r"))):
+                    _split_run(r)
+
+
+MF.copy_figs(); MF.crops(); MF.equations()
+prs = new_deck()
+SL = {"answer": 2, "math": 3, "walk": 4, "agree": 5, "disagree": 6, "gp": 7, "emu": 8, "round": 9, "cannot": 10, "decision": 11}
+A_STR = "A = (V1, E1), M = 2"; B_STR = "B = (E1, R4, N4), M = 3"; BP_STR = "B′ = (V1, E1, R4), M = 3"
+g = F.GPROW
+hv = lambda t: f"{F.HVR4[t][0]:.3f}–{F.HVR4[t][1]:.3f}"  # noqa: E731
+
+# =============================================================================
+# 1. Title
+# =============================================================================
+k = nxt()
+s = section_slide(prs, f"ERCOT TX-123BT · TWO SELECTION METHODS, ONE DATASET · 1-ON-1 · {DATE}",
+                  "Two selection methods, one dataset: what changes downstream",
+                  f"rule v2 ({A_STR}) vs RTS-GMLC criteria ({B_STR}, PROVISIONAL) → GPs → emulator BO → the first real round "
+                  f"(q = {F.Q} × 2 arms, RUNNING; results {ARGS.results.upper()})\n"
+                  f"Kay Lu · branch ercot/tx123 @ {F.TX123} · every number read from its source file at build", n=k)
+for sh in s.shapes:
+    if sh.has_text_frame and sh.text_frame.text.startswith("Two selection"):
+        for r_ in sh.text_frame.paragraphs[0].runs:
+            r_.font.size = Pt(34)
+    elif sh.has_text_frame and sh.text_frame.text.startswith("rule v2"):
+        sh.top = Inches(3.9)
+SRC_LINES[k] = "Source: design_space_E_2026-11-24.json, rts_criteria_E_decision.json, arms_E.json; git rev-parse ercot/tx123"
+L.footer(s, SRC_LINES[k])
+notes(s, SRC_LINES[k] + ". Say: the same 48 Sobol runs were read by two selection methods. One is ours (rule v2), one is "
+         "the RTS-GMLC pattern. Both give a vector, a GP set and a BO; both BO arms are running their first real PCM round "
+         "on CRC since 16:15 / 17:07 EST. Results are pending; this deck is rebuilt when they land.")
+
+# =============================================================================
+# 2. ANSWER
+# =============================================================================
+s, k = slide("Both methods pick E1 and split on one hairline threshold; the two first real rounds are running, "
+             "and today's decisions are the ratifications and the r2 rule",
+             "rts_criteria_E_decision.json; gp_trackB_summary.csv; compare_AB_cross.csv; SUBMITTED markers + git %ci")
+rows2 = [
+    ("VECTORS", ACCENT,
+     f"Both methods pick E1. They split on V1–N4 r = {F.V1N4_R:.3f} vs the 0.96 bar (A seats V1; B seats N4) and on admitting "
+     f"R4 (Q² {g[('R4', 'house')]['r2']:.2f}, FLAGGED). B is PROVISIONAL by a 2–1 vote; B′ = (V1, E1, R4) is co-equal."),
+    ("GP QUALITY (LOO on 48)", ACCENT,
+     f"V1 house {g[('V1', 'house')]['cov']}/48 (rms z {g[('V1', 'house')]['rmsz']:.2f}, RMSE {100 * g[('V1', 'house')]['rr']:.1f} % of range) · "
+     f"E1 v2 {g[('E1', 'v2')]['cov']}/48 ({g[('E1', 'v2')]['rmsz']:.2f}, {100 * g[('E1', 'v2')]['rr']:.1f} %) · "
+     f"N4 v2 {g[('N4', 'v2')]['cov']}/48 ({g[('N4', 'v2')]['rmsz']:.2f}, {100 * g[('N4', 'v2')]['rr']:.1f} %; CV cov {g[('N4', 'v2')]['cv']:.3f}) · "
+     f"R4 house {g[('R4', 'house')]['cov']}/48 ({g[('R4', 'house')]['rmsz']:.2f}, {100 * g[('R4', 'house')]['rr']:.0f} %; CV cov "
+     f"{g[('R4', 'house')]['cv']:.3f} / rms z {g[('R4', 'house')]['cvz']:.2f}) → R4 FLAGGED: no fit definition passes rule (iv)."),
+    ("EMULATOR CROSS-CHECK", ACCENT,
+     f"A↔B shares ({F.SHARE[('A', 'B')]:.2f}, {F.SHARE[('B', 'A')]:.2f}) are inside the random-vertex band; B′ transfers more "
+     f"({F.SHARE[('Balt', 'A')]:.2f} of A's gain) — overlap, not value (plug-in truths; references differ by M); real "
+     "cross-grading of the 24 runs replaces this."),
+    ("REAL ROUND 1 · PENDING", WARN,
+     f"q = {F.Q} on both arms; {F.TASKS2} PCM runs submitted {F.SUBMIT_TIME['A']} / {F.SUBMIT_TIME['B']} (arrays {F.JID['A'][0]} / "
+     f"{F.JID['B'][0]}) under Kay's per-night grant; landing window {F.LANDING_WINDOW}. Predicted gain A {F.GAIN_TAU['A']:.1f} τ_res, "
+     f"B {F.GAIN_TAU['B']:.1f} τ_res (different rulers)."),
+]
+y = 1.15
+for lab, col, txt in rows2:
+    hh = 1.2 if lab.startswith("GP") else 1.0
+    chip(s, Inches(0.45), Inches(y + 0.05), Inches(2.0), Inches(hh - 0.1), lab, col, size=13)
+    text_box(s, Inches(2.6), Inches(y), Inches(10.35), Inches(hh), txt, size=14, anchor=MSO_ANCHOR.MIDDLE)
+    y += hh + 0.05
+card(s, Inches(0.35), Inches(y + 0.08), Inches(12.65), Inches(0.95), fill=L.HEADER_BG)
+text_box(s, Inches(0.45), Inches(y + 0.08), Inches(12.45), Inches(0.95), [
+    ("Decisions today (slide 11):", {"bold": True, "color": ACCENT}),
+    f"(1) ratify E-D7 = {F.ED7} + D1–D11 (executed and irreversible parts named) · (2) the r2 continue rule per track · "
+    "(3) the real cross-grade of the 24 runs · (4) V1 vs N4, M = 2 vs M = 3 vs B′ — after r1 grades.",
+], size=14, anchor=MSO_ANCHOR.MIDDLE)
+notes(s, SRC_LINES[k] + f". Vectors: rts_criteria_E_decision.json (objectives, alternative_coequal, adjudication_number '{F.ADJ}'); "
+         "the 2–1 vote: RTS_RULE_SELECTION.md §3 (statistics ACCEPT WITH NOTES · audience ACCEPT WITH NOTES · power systems REJECT). "
+         "GP row: gp_trackB_summary.csv (loo_cov95, loo_rms_z, loo_rmse_over_range, loo_r2, cv6_cov95, cv6_rms_z, rule_iv_pass). "
+         "Cross-check: compare_AB_cross.csv shares and the random-vertex min / max rows (prompt 73 §7 item 1 wording). Real round: "
+         "waves/<wave>/SUBMITTED (array / collector JIDs); times = git %ci of the bot commits dbc0858 / 7bfd551; τ_res ratios from "
+         "r1_table_E.py --json (run at build); landing window 21:30–05:00 EST = prompt 73 §7 item 3 (CRC qstat; not a repo file).")
+
+# =============================================================================
+# 3. Math
+# =============================================================================
+s, k = slide("One BO problem, two selection operators: S_rule fixes f and M by noise-bar gates, S_RTS by LOO Q², "
+             "clusters, drop-one and judgment",
+             "ledgers (R, τ_res, q, cap); arms_E.json (C2 / C3 by q); pool_n0E_v2 constants; RTS_RULE_SELECTION.md §6 bars")
+SC = 12.3 / 5010 * 0.985
+text_box(s, Inches(0.45), Inches(1.05), Inches(12), Inches(0.3), "The BO problem (both tracks; tonight's symbols)", size=14, bold=True, color=ACCENT)
+y = 1.36
+for i in range(5):
+    eq(s, FIGS / f"eq_bo_{i + 1}.png", Inches(0.45), Inches(y), SC)
+    y += 0.36
+text_box(s, Inches(0.45), Inches(3.2), Inches(5.9), Inches(0.3), "S_rule (rule v2): fixes f = (V1, E1), M = 2; scale = the noise bar B_j",
+         size=13, bold=True, color=ACCENT)
+text_box(s, Inches(6.4), Inches(3.2), Inches(6.6), Inches(0.3), "S_RTS (RTS criteria): fixes f = (E1, R4, N4), M = 3; scale = LOO RMSE",
+         size=13, bold=True, color=ACCENT)
+SC2 = 12.3 / 5010 * 0.985
+y = 3.55
+for i in range(4):
+    eq(s, FIGS / f"eq_rule_{i + 1}.png", Inches(0.45), Inches(y), SC2)
+    y += 0.36
+y = 5.0
+for i in range(4):
+    eq(s, FIGS / f"eq_rts_{i + 1}.png", Inches(0.45), Inches(y), SC2)
+    y += 0.36
+text_box(s, Inches(0.45), Inches(6.45), Inches(12.4), Inches(0.55), [
+    (f"Same data: the 48 n0_E runs. Same PCM, same R rule, same qNEHVI. The operators differ in what they measure "
+     "against: S_rule asks 'does the objective move above its own noise bar and carry new information?'; S_RTS asks 'is it "
+     "readable, distinct, and does it change the front?'", {"size": 13}),
+], size=13)
+notes(s, SRC_LINES[k] + ". Equations: figs/eq_bo_1..5.png (rendered here; q, cap, R_A, R_B, C2 / C3 from the ledgers and arms_E.json), "
+         "figs/eq_rule_1..4.png (byte copies of deck 67's rule-v2 lines; thresholds 2, 0.01, 2·B_j, 3, 0.90, 0.50 asserted against "
+         "pool_n0E_v2 constants), figs/eq_rts_1..4.png (rendered here; bars from RTS_RULE_SELECTION.md §6: Q² 0.5 / 0.8, r 0.96, "
+         "τ 0.86, ≤ 1 flip, Δ_loc 0.10, M 3–5 target). 'all 29 pool ids': landing_R.json R has 29 ids. 'no noise ruler, no residual "
+         "test': RTS_RULE_SELECTION.md §5.")
+
+# =============================================================================
+# 4. Track B walk (with dissent)
+# =============================================================================
+s, k = slide(f"The RTS criteria read the same 48 runs as B = (E1, R4, N4): no pair clusters, V1 drops by drop-one (0 flips), "
+             f"R4 is seated at Q² {F.Q2['R4']:.2f} — a 2–1 vote, with the dissent on V1 vs N4",
+             "RTS_RULE_SELECTION.md §1–§3; rts_criteria_E_candidates.csv; rts_criteria_E_decision.json")
+cd = F.cands
+rows = [["candidate", "readable (Q², LOO RMSE)", "cluster: r_P / r_S / τ_b vs closest", "drop-one", "location Δ_loc (share of headroom)", "verdict"],
+        ["E1 system cost", f"WELL-MODELLED ({F.Q2['E1']:.3f}, ${F.RMSE_B['E1'] / 1e6:.2f}M)", "R4: −0.74 / −0.76 / −0.58 DISTINCT", f"{F.FLIPS['E1']} flips",
+         f"SENSITIVE (+{F.DLOC['E1']:.3f}, {100 * F.DLOC_SHARE['E1']:.0f} %)", "SEAT (both)"],
+        ["V1 curtailment", f"WELL-MODELLED ({F.Q2['V1']:.3f}, {F.RMSE_B['V1'] / 1e3:.1f}k MWh)", f"N4: {F.V1N4_R:.3f} / 0.966 / 0.858 BORDERLINE", f"{F.FLIPS['V1']} flips",
+         f"INSENSITIVE (+{F.DLOC['V1']:.3f}, {100 * F.DLOC_SHARE['V1']:.0f} % of {F.HEAD['V1']:.3f})", "CO-REPORT B · SEAT B′"],
+        ["R1 load shed", "DEAD (0 on 48/48)", "—", "—", "—", "DROP (guardrail)"],
+        ["R2 reserve shortfall", f"UNREADABLE ({F.Q2['R2']:.3f})", "—", "—", "TILT-ONLY", "DROP (guardrail)"],
+        ["R4 thermal on/offs", f"READABLE ({F.Q2['R4']:.3f}, {F.RMSE_B['R4']:.0f}; range/RMSE {F.R4_RANGE_RMSE:.1f})", "N4: 0.76 / 0.77 / 0.59 DISTINCT", f"{F.FLIPS['R4']} flips",
+         f"TILT-ONLY (+{F.DLOC['R4']:.3f}, {100 * F.DLOC_SHARE['R4']:.0f} %)", "SEAT (thin; both)"],
+        ["N1 all-line congestion", f"WELL-MODELLED ({F.Q2['N1']:.3f}, {F.RMSE_B['N1']:.0f} line-h)", "N4: 0.956 / 0.950 / 0.821 BORDERLINE", f"{F.FLIPS['N1']} flip",
+         f"TILT-ONLY ({MINUS(F.DLOC['N1'], 3)})", "CO-REPORT"],
+        ["N4 L252 flowgate h", f"WELL-MODELLED ({F.Q2['N4']:.3f}, {F.RMSE_B['N4']:.1f} line-h)", f"V1: {F.V1N4_R:.3f} / 0.966 / 0.858 BORDERLINE", f"{F.FLIPS['N4']} flips",
+         f"TILT-ONLY (+{F.DLOC['N4']:.3f}, {100 * F.DLOC_SHARE['N4']:.0f} % of {F.HEAD['N4']:.3f})", "SEAT B · CO-REPORT B′"]]
+table(s, Inches(0.35), Inches(1.05), Inches(12.65), rows, col_widths=[1.65, 2.95, 2.85, 0.8, 2.55, 1.85], size=13, row_h=Inches(0.4))
+F.text_has(F.P["rtsmd"], "R4: −0.742, −0.761, τ −0.577 → DISTINCT", "N4: 0.763, 0.774, τ 0.586 → DISTINCT",
+           "N4: 0.956, 0.950, τ 0.821 → BORDERLINE", "V1: 0.957, 0.966, τ 0.858 → BORDERLINE")
+text_box(s, Inches(0.45), Inches(4.95), Inches(12.4), Inches(0.6), [
+    (f"PROVISIONAL: {B_STR} (Pareto fraction {F.PF['B']:.2f}, {F.PARETO['B']} of 48) · co-equal {BP_STR} ({F.PF['Balt']:.2f}, {F.PARETO['Balt']}) · "
+     f"alternative (E1, N4), M = 2 ({F.PF['E1N4']:.2f}, {F.PARETO['E1N4']}) · track A (V1, E1): {F.PF['A']:.2f}, {F.PARETO['A']}. "
+     f"Pre-registered collapse: M → 2 (E1, N4) if R4's Q² falls below 0.5 on the next wave.", {"bold": True, "color": ACCENT}),
+], size=13)
+votes = [("ACCEPT WITH NOTES", GREEN, "statistics: every number reproduces; the R4 seat is defensible but 0.526 crosses the bar inside its own sampling spread; (V1, E1, R4) is an equally faithful reading."),
+         ("ACCEPT WITH NOTES", GREEN, "audience: faithful item by item; the V1→N4 swap is a hairline judgment (0.957 vs 0.96) that the memo itself undercuts (4 of N4's 5 extra front points within its LOO RMSE)."),
+         ("REJECT → B′", WARN, "power systems: R6 is bounded by 1 − Q²_T, so V1 and N4 cannot be SENSITIVE by construction; the E-D3 slate hides location; V1 (outcome) and N4 (the L252 mechanism) are the same physics on two ledgers.")]
+y = 5.55
+for lab, col, txt in votes:
+    chip(s, Inches(0.45), Inches(y + 0.03), Inches(1.75), Inches(0.42), lab, col, size=13)
+    text_box(s, Inches(2.3), Inches(y), Inches(10.65), Inches(0.48), txt, size=13, anchor=MSO_ANCHOR.MIDDLE, space_after=0)
+    y += 0.49
+F.text_has(F.P["rtsmd"], "R4 seat defensible but 0.526 crosses the bar inside its own sampling spread", "(V1, E1, R4) is an equally faithful reading",
+           "the E-D3 slate (all six sites nonzero, near-equal relief/MW) hides location")
+notes(s, SRC_LINES[k] + ". Table: rts_criteria_E_candidates.csv (q2, rmse, range_over_rmse, dropone_from_survivors_flipped, delta_loc, "
+         "dloc_over_headroom, dloc_headroom, location, readable); cluster triples quoted from RTS_RULE_SELECTION.md §2 (asserted). "
+         "Pareto: rts_criteria_E_decision.json + rts_criteria_E_trackAB.csv. Votes: RTS_RULE_SELECTION.md §3 (verbatim; asserted).")
+
+# =============================================================================
+# 5. Agreement core / one threshold
+# =============================================================================
+s, k = slide(f"The two methods agree on E1 and differ on one third-decimal threshold: V1–N4 r = {F.V1N4_R:.3f} against a 0.96 bar "
+             f"whose 90 % interval [0.931, 0.974] contains the bar",
+             "fig_clustermap_n0E.png, fig_dropone_overlap.png (69); rts_criteria_E_candidates.csv; pool_pairs_v2.csv; screening_v3 reads via 69")
+figure(s, FIGS / "fig_clustermap_n0E.png", Inches(0.3), Inches(1.1), Inches(4.6), Inches(4.65), k, show_path=False)
+figure(s, FIGS / "fig_dropone_overlap.png", Inches(5.0), Inches(1.1), Inches(8.0), Inches(3.1), k, show_path=False)
+bullets(s, Inches(5.05), Inches(4.2), Inches(7.95), Inches(2.8), [
+    f"Agreement core: E1 — rule v2 IDR/B {F.IDRB['E1']:.1f} (family E MUST); RTS Q² {F.Q2['E1']:.3f}, SENSITIVE, {F.FLIPS['E1']} drop-one flips.",
+    f"The split: rule v2 reads raw ρ(N4, V1) = {F.N4V1_RAW:.3f} ≥ 0.90 as REDUNDANT (composition gate failed, Mantel p {F.N4_MANTEL:.4f} > 0.01); "
+    f"the RTS bar is 0.96 on min(r_P, r_S) = {F.V1N4_R:.3f}: BORDERLINE, not clustered. A single-threshold gate decides in the third decimal.",
+    f"Drop-one then prefers N4: V1 flips {F.FLIPS['V1']} points with N4 present, N4 flips {F.FLIPS['N4']} — but 4 of those 5 lie within N4's LOO RMSE.",
+    "The one domain reviewer rejected N4 → B′ = (V1, E1, R4): same physics on two ledgers; V1 is the outcome.",
+    f"Slate artefact: all 48 rows have all six sites nonzero, so Δ_loc is a within-slate read with a 1 − Q²_T ceiling (V1 {F.HEAD['V1']:.3f}); "
+    "screening_v3 (16 sites) grades V1 the most locational id.",
+], size=13, space_after=4)
+bullets(s, Inches(0.35), Inches(5.85), Inches(4.6), Inches(1.15), [
+    ("Clustermap: Pearson (top) / Spearman (bottom) on the 48 rows; no pair reaches 0.96. Bars: drop-one flips from the five-survivor set (red = adds nothing).", {"size": 13, "color": MUTED}),
+], size=13)
+notes(s, SRC_LINES[k] + ". Figures copied byte for byte from analysis/rts_rule_E/figs/ (69). Rule-v2 side: pool_pairs_v2.csv N4|V1 rho_raw, "
+         "pool_ed1b_v2.csv mantel_p_resid, IDR_over_B; RTS side: rts_criteria_E_candidates.csv; '4 of 5 within N4's LOO RMSE', slate artefact "
+         "and screening_v3 read: RTS_RULE_SELECTION.md §3 (asserted). 'The decision hinges on a third-decimal threshold' = prompt 73 §6 item 4 reading.")
+
+# =============================================================================
+# 6. Where they disagree
+# =============================================================================
+s, k = slide("Where the two methods disagree and why: five objectives, three verdicts that flip, and the one statistic behind each",
+             "compare_AB_tables.md §3.1 (vectors); pool_ed1b_v2.csv; pool_pairs_v2.csv; rts_criteria_E_candidates.csv")
+rows = [["objective", "rule v2 (A)", "RTS criteria (B)", "the statistic that decided", "B′"],
+        ["V1 curtailment", f"SEATED (OUTCOME, IDR/B {F.IDRB['V1']:.1f}, RESOLVED)", "CO-REPORTED (drop-one 0 flips with N4; INSENSITIVE within the slate)",
+         f"RTS R5 / R6: 0 flips; Δ_loc +{F.DLOC['V1']:.3f} of a {F.HEAD['V1']:.3f} headroom (η²_T {F.ETA_V1:.3f} says the same; rule v2 does not demote for it)", "SEATED"],
+        ["E1 system cost", f"SEATED (family E MUST, IDR/B {F.IDRB['E1']:.1f})", f"SEATED (Q² {F.Q2['E1']:.3f}, SENSITIVE, strongest trade-off E1–N4 −0.946)", "both: no disagreement", "SEATED"],
+        ["R4 thermal on/offs", f"NOT SEATABLE (PROXY of E2 start-up cost; IDR/B {F.IDRB['R4']:.2f} < 3)", f"SEATED (READABLE Q² {F.Q2['R4']:.3f}; {F.FLIPS['R4']} flips; thin)",
+         f"rule v2's noise bar: IDR is {F.IDRB['R4']:.2f} B_j (bar 3); RTS has no role table and no IDR/B bar", "SEATED"],
+        ["N4 L252 flowgate hours", f"SUPPRESSED (REDUNDANT given V1, ρ {F.N4V1_RAW:.3f} ≥ 0.90; no ESCAPE, residual Mantel p {F.N4_MANTEL:.4f} > 0.01)",
+         f"SEATED (min(r_P, r_S) {F.V1N4_R:.3f} < 0.96 BORDERLINE; {F.FLIPS['N4']} flips)", "the cluster bar: 0.90 on raw ρ with a residual escape (A) vs 0.96 with no residual test (B)", "CO-REPORTED"],
+        ["N1 all-line congestion", "CO-REPORTED (PROXY, REDUNDANT, FLAGGED)", f"CO-REPORTED (≤ 1 flip; NOT LOCATIONAL)", "both: no disagreement", "CO-REPORTED"]]
+table(s, Inches(0.35), Inches(1.1), Inches(12.65), rows, col_widths=[1.5, 2.9, 3.0, 3.6, 1.65], size=13, row_h=Inches(0.72))
+bullets(s, Inches(0.45), Inches(5.6), Inches(12.4), Inches(1.4), [
+    f"Same data, same 48 runs. Rule v2 carries a noise ruler (B_j) and a residual test; the RTS criteria carry neither (RTS_RULE_SELECTION.md §5). "
+    f"Fronts on the 48: A {F.PARETO['A']} of 48 (HV {F.HVBOX['A']:.3f} of its box), B {F.PARETO['B']} ({F.HVBOX['B']:.3f}), B′ {F.PARETO['Balt']} ({F.HVBOX['Balt']:.3f}) — front size is inflation by M, not quality.",
+    "The next dataset is the real test of both operators: rule v2 is pre-registered unchanged; the RTS bars (0.5, 0.96, 0.86, ≤ 1 flip, 0.10) are now written down.",
+], size=13, space_after=4)
+F.text_has(F.P["cmpmd"], "B: SEATED (69 R2 WELL-MODELLED 0.936; R6 SENSITIVE; the one clean trade-off E1–N4 −0.946)")
+F.text_has(F.P["ds"], "Rule v2 is pre-registered unchanged for the next dataset, which is its real test.")
+notes(s, SRC_LINES[k] + ". Verdict strings: compare_AB_tables.md §3.1 and RTS_RULE_SELECTION.md §4 (asserted); numbers: pool_ed1b_v2.csv (IDR_over_B, "
+         "mantel_p_resid, eta2_T), pool_pairs_v2.csv (N4|V1 rho_raw), rts_criteria_E_candidates.csv (q2, delta_loc, dloc_headroom, flips); fronts and HV: "
+         "rts_criteria_E_trackAB.csv (pareto_count, hv_fraction_of_box; HV comparable only within one M).")
+
+# =============================================================================
+# 7. GPs side by side
+# =============================================================================
+s, k = slide(f"Four committed GPs on the same 48 runs: V1, E1 and N4 pass the pre-registered commit rule; R4 fails criterion (iv) under "
+             f"both fit definitions (CV coverage {g[('R4', 'house')]['cv']:.3f}, rms z {g[('R4', 'house')]['cvz']:.2f}) and is FLAGGED",
+             "gp_trackB_summary.csv; committed_configs_trackB.json (commit rule); committed_configs.json (holdout); TRACK_B_GP_BO.md §1")
+figure(s, FIGS / "fig_trackB_parity_loo_committed.png", Inches(0.3), Inches(1.02), Inches(12.7), Inches(2.55), k, show_path=False)
+rows = [["objective (track)", "fit · arm", "LOO cov95", "rms z", "NLPD", "RMSE/range", "RMSE/σ_c", "CV6 cov · z", "rule (ii) · (iii) · (iv)", "holdout (A)"],
+        ["V1 (A, B′)", "house · rbf+std", f"{g[('V1', 'house')]['cov']}/48", f"{g[('V1', 'house')]['rmsz']:.2f}", f"{g[('V1', 'house')]['nlpd']:.3f}", f"{g[('V1', 'house')]['rr']:.3f}", f"{g[('V1', 'house')]['rsc']:.2f}",
+         f"{g[('V1', 'house')]['cv']:.3f} · {g[('V1', 'house')]['cvz']:.2f}", "— · pass · fail (z 0.70)", f"{F.HOLD_A['V1'][0]}/48"],
+        ["V1 fit v2 (rejected)", "v2 · rbf+std", f"{g[('V1', 'v2')]['cov']}/48", f"{g[('V1', 'v2')]['rmsz']:.2f}", f"{g[('V1', 'v2')]['nlpd']:.3f}", f"{g[('V1', 'v2')]['rr']:.3f}", f"{g[('V1', 'v2')]['rsc']:.2f}",
+         f"{g[('V1', 'v2')]['cv']:.3f} · {g[('V1', 'v2')]['cvz']:.2f}", "pass · pass · FAIL", f"{F.HOLD_V1_V2}/48 (retired)"],
+        ["E1 (A, B, B′)", "v2 · m52+std", f"{g[('E1', 'v2')]['cov']}/48", f"{g[('E1', 'v2')]['rmsz']:.2f}", f"{g[('E1', 'v2')]['nlpd']:.3f}", f"{g[('E1', 'v2')]['rr']:.3f}", f"{g[('E1', 'v2')]['rsc']:.2f}",
+         f"{g[('E1', 'v2')]['cv']:.3f} · {g[('E1', 'v2')]['cvz']:.2f}", "pass · pass · pass", f"{F.HOLD_A['E1'][0]}/48"],
+        ["R4 (B, B′)", "house · m52+std", f"{g[('R4', 'house')]['cov']}/48", f"{g[('R4', 'house')]['rmsz']:.2f}", f"{g[('R4', 'house')]['nlpd']:.3f}", f"{g[('R4', 'house')]['rr']:.3f}", f"{g[('R4', 'house')]['rsc']:.2f}",
+         f"{g[('R4', 'house')]['cv']:.3f} · {g[('R4', 'house')]['cvz']:.2f}", f"v2: pass · pass · FAIL ({g[('R4', 'v2')]['cv']:.3f} / {g[('R4', 'v2')]['cvz']:.2f})", "none (new id)"],
+        ["N4 (B)", "v2 · m52+std", f"{g[('N4', 'v2')]['cov']}/48", f"{g[('N4', 'v2')]['rmsz']:.2f}", f"{g[('N4', 'v2')]['nlpd']:.3f}", f"{g[('N4', 'v2')]['rr']:.3f}", f"{g[('N4', 'v2')]['rsc']:.2f}",
+         f"{g[('N4', 'v2')]['cv']:.3f} · {g[('N4', 'v2')]['cvz']:.2f}", "pass · pass · pass", "none (new id)"]]
+table(s, Inches(0.35), Inches(3.6), Inches(12.65), rows, col_widths=[1.75, 1.5, 0.85, 0.65, 0.75, 1.05, 0.95, 1.1, 2.75, 1.3], size=13, row_h=Inches(0.3))
+bullets(s, Inches(0.45), Inches(5.75), Inches(12.4), Inches(1.25), [
+    f"Commit rule (71 §9.3, pre-registered): v2 iff (i) converged, (ii) LOO NLPD better by > 2 paired se, (iii) LOO cov95 ∈ [43, 48], (iv) repeated 6-fold CV coverage ≥ 0.90 and rms z ∈ [0.7, 1.3]. "
+    f"On A's V1 it rejects v2 by (iv), the direction of the retired holdout ({F.HOLD_V1_V2}/48). R4's (iv) verdict is marginal (se ≈ 0.04): a flag, not a measured miscalibration.",
+    f"B's round 1 runs on an R4 GP that fails the commit rule; row 9 of its batch (interior, smallest R4 sd) is the test. Holdout retired (exposure 10/24): B is graded by LOO + repeated 6-fold CV; A's copied V1 / E1 keep their holdout grades.",
+], size=13, space_after=2)
+notes(s, SRC_LINES[k] + ". Figure: top row of analysis/rts_rule_E/figs/fig_trackB_parity_loo.png (committed definition per objective), cropped. Table: gp_trackB_summary.csv "
+         "(loo_cov95, loo_rms_z, loo_nlpd, loo_rmse_over_range, loo_rmse_over_sigma_c, cv6_cov95, cv6_rms_z, rule_ii/iii/iv_pass); holdout: committed_configs.json "
+         "holdout_cov95 / holdout_v2. Commit rule: committed_configs_trackB.json commit_rule (asserted). 'se ≈ 0.04', 'flag not a measurement': TRACK_B_GP_BO.md §1.2.")
+
+# =============================================================================
+# 8. Emulator BO side by side (overlap check)
+# =============================================================================
+s, k = slide("Emulator overlap check, pending the real cross-grade: each track's BO reaches 0.90–0.98 of its own reference, and the "
+             "A↔B transfer shares sit inside the random-vertex band",
+             "compare_AB.csv, compare_AB_cross.csv (§9.4 / §9.5); fig_AB_share.png (71 fix commit); TRACK_B_GP_BO.md §0, §3.2")
+figure(s, FIGS / "fig_AB_share.png", Inches(0.3), Inches(1.05), Inches(7.1), Inches(3.9), k, show_path=False)
+rows = [["track (M)", "r0 → r4 HV of own ref.", "plug-in spread", "vertices p95", "qNEHVI s / round"],
+        ["A (2)", f"{F.HV0['A']:.3f} → {hv('A')}", f"{F.SPREAD['A']:.3f}", f"{F.VP95['A']:.3f}", f"{F.QSEC['A']:.1f}"],
+        ["B (3)", f"{F.HV0['B']:.3f} → {hv('B')}", f"{F.SPREAD['B']:.3f}", f"{F.VP95['B']:.3f}", f"{F.QSEC['B']:.1f}"],
+        ["B′ (3)", f"{F.HV0['Balt']:.3f} → {hv('Balt')}", f"{F.SPREAD['Balt']:.3f}", f"{F.VP95['Balt']:.3f}", f"{F.QSEC['Balt']:.1f}"]]
+table(s, Inches(7.55), Inches(1.1), Inches(5.45), rows, col_widths=[0.8, 1.75, 1.0, 0.95, 0.95], size=13, row_h=Inches(0.36))
+bullets(s, Inches(7.55), Inches(3.0), Inches(5.45), Inches(2.0), [
+    "Cross-evaluation uses the other track's committed GP as truth — plug-in, not PCM. References differ by M, so the fractions are not a ranking.",
+    f"Floors (share): random vertices p50 {F.FLOOR_V['A']:.2f} / {F.FLOOR_V['B']:.2f} / {F.FLOOR_V['Balt']:.2f}; plug-in random {F.FLOOR_P['A']:.2f} / {F.FLOOR_P['B']:.2f} / {F.FLOOR_P['Balt']:.2f} (A / B / B′).",
+], size=13, space_after=4)
+bullets(s, Inches(0.45), Inches(5.05), Inches(12.5), Inches(1.95), [
+    f"Random-vertex SHARE band (min–max of the vertex baseline): A {F.VBAND['A'][0]:.2f}–{F.VBAND['A'][1]:.2f}, B {F.VBAND['B'][0]:.2f}–{F.VBAND['B'][1]:.2f}, "
+    f"B′ {F.VBAND['Balt'][0]:.2f}–{F.VBAND['Balt'][1]:.2f}. Only A→B {F.SHARE[('A', 'B')]:.2f} and B→A {F.SHARE[('B', 'A')]:.2f} sit inside the receiving column's band; "
+    f"B′→A {F.SHARE[('Balt', 'A')]:.2f} sits at A's plug-in-random floor ({F.FLOOR_P['A']:.2f}); B→B′ {F.SHARE[('B', 'Balt')]:.2f} and A→B′ {F.SHARE[('A', 'Balt')]:.2f} are above both floors.",
+    "Memo reading (71): the share measures objective-space overlap, not transferable BO value. The real cross-grade of the 24 PCM runs (slide 11, row 3) replaces this table.",
+    f"Knees: B's K2 knee = 110+163+270+274 at pmax; A's truth prices that move at $10.3M more E1 for 0.10 TWh less V1 than A's knee (140+163+270+274). "
+    f"r1 pattern (5 lanes × 8): exact-vertex fraction A {F.VFRAC['A']:.3f} / B {F.VFRAC['B']:.3f} / B′ {F.VFRAC['Balt']:.3f}; unique {F.UNIQ['A']} / {F.UNIQ['B']} / {F.UNIQ['Balt']} of 40.",
+], size=13, space_after=3)
+notes(s, SRC_LINES[k] + ". HV fractions, spreads, vertices p95, qNEHVI seconds: compare_AB.csv per track (§9.5). Shares and floors: compare_AB_cross.csv "
+         "(share column; vertex band recomputed as (min − r0) / (Cell(Y,Y) − r0) from the vertex row's min / max: A 0.596–0.817, B 0.398–0.627, B′ 0.501–0.678; "
+         "prompt 73 §7 item 1 rounds B to 0.39–0.62). Knee pricing: TRACK_B_GP_BO.md §3.2 (asserted). Figure: analysis/rts_rule_E/figs/fig_AB_share.png (c98e8e1), copied.")
+
+# =============================================================================
+# 9. The first real round (authority, designs, batch-size row, landing)
+# =============================================================================
+s, k = slide(f"Round 1 is running on both tracks (2 × {F.Q} PCM runs, submitted {F.SUBMIT_TIME['A'].split(' EST')[0]} / {F.SUBMIT_TIME['B'].split(' EST')[0]} EST 11-30); "
+             "every run feeds both tracks' GPs, so nothing is wasted by today's vector decision",
+             "waves/<wave>/{design_matrix,predictions}.csv + SUBMITTED; r1_table_E.py --json; ledgers; batch_size_E_queue.csv", "AMEND. 12-01")
+card(s, Inches(0.35), Inches(1.02), Inches(12.65), Inches(0.52), fill=L.HEADER_BG)
+text_box(s, Inches(0.45), Inches(1.02), Inches(12.45), Inches(0.52),
+         f"Submitted {F.SUBMIT_TIME['A'].split(' EST')[0]} / {F.SUBMIT_TIME['B'].split(' EST')[0]} EST 11-30 under Kay's per-night qsub grant (arrays {F.JID['A'][0]} / {F.JID['B'][0]}); "
+         f"{F.TASKS2} runs ≈ {F.COREH2[0]:.0f}–{F.COREH2[1]:,.0f} core-h, sunk. Every run returns all {F.N_POOL_IDS} pool ids → both tracks' GPs go to n = {F.N0 + F.TASKS2} "
+         "whichever vector is ratified.", size=13, bold=True, color=ACCENT, anchor=MSO_ANCHOR.MIDDLE)
+
+
+def r1_rows(t):
+    hdr = ["#", "u (110 … 274)", "ΣMW"]
+    objs = F.LED[t]["objectives"]
+    unit = {"V1": "V1 TWh", "E1": "E1 $M", "R4": "R4 on/off", "N4": "N4 line-h"}
+    hdr += [unit[o] for o in objs] + ["v"]
+    out = [hdr]
+    for i, r in enumerate(F.R1[t]["rows"], 1):
+        cells = [str(i), ustr(r["u"]), f"{r['sum_MW']:,.0f}"]
+        for o in objs:
+            m_, sd = r[f"{o}_mean"], r[f"{o}_sd"]
+            if o == "V1":
+                cells.append(f"{m_ / 1e6:.2f} ± {sd / 1e6:.2f}")
+            elif o == "E1":
+                cells.append(f"{m_ / 1e6:,.0f} ± {sd / 1e6:.1f}")
+            elif o == "R4":
+                cells.append(f"{m_:,.0f} ± {sd:.0f}")
+            else:
+                cells.append(f"{m_:,.0f} ± {sd:.0f}")
+        cells.append("Y" if r["vertex"] else "")
+        out.append(cells)
+    return out
+
+
+text_box(s, Inches(0.35), Inches(1.57), Inches(6.1), Inches(0.26),
+         f"Arm A (V1, E1): {F.NVERT['A']} vertices, 0/12 in hull; gain {F.GAIN_TAU['A']:.1f} τ_res ({F.GAIN_PCT['A']:.0f} % of HV_0)",
+         size=13, bold=True, color=ACCENT, space_after=0)
+table(s, Inches(0.35), Inches(1.84), Inches(6.1), r1_rows("A"), col_widths=[0.42, 1.9, 0.7, 1.25, 1.3, 0.3], size=13, row_h=Inches(0.26))
+text_box(s, Inches(6.55), Inches(1.57), Inches(6.5), Inches(0.26),
+         f"Arm B (E1, R4, N4): {F.NVERT['B']} vtx + 8 on the 140=0/274=1 face; gain {F.GAIN_TAU['B']:.1f} τ_res ({F.GAIN_PCT['B']:.0f} %)",
+         size=13, bold=True, color=ACCENT, space_after=0)
+table(s, Inches(6.55), Inches(1.84), Inches(6.5), r1_rows("B"), col_widths=[0.42, 1.5, 0.7, 1.2, 1.3, 1.1, 0.28], size=13, row_h=Inches(0.26))
+bullets(s, Inches(0.35), Inches(5.64), Inches(12.7), Inches(1.4), [
+    f"q = {F.Q} (70): HV per run flat for q 4–16; one round of 12 → {F.R1HV[12]:.3f} vs 8 → {F.R1HV[8]:.3f} vs 16 → {F.R1HV[16]:.3f} (mmB); refit payoff equal at 12 and 16 (V1 regret {F.REG[12]:.3f} vs {F.REG[16]:.3f} B); backup B3.",
+    f"Landing window {F.LANDING_WINDOW} (the study's 14:48 assumed a 02:00 submission); P(any slow) {F.PSLOW:.2f} per track; wall {F.WALLH[0]} / {F.WALLH[1]} h; cross-arm duplicates 0 (nearest B12 ↔ A4, {F.NEAREST_D:.3f} u); BLOCKER (array -o / -j y) fixed before submission.",
+    f"Look first — A: rows 11 / 10 / 5 (no-110 corners) + row 1 (110 at 23.8 MW), E1 ${min(F.BELOW.values()):.0f}–{max(F.BELOW.values()):.0f}M below the lowest observed; row 6 knee; row 4 = 163+270+274 (tightest E1 band ${F.E1SD_A.loc[4] / 1e6:.2f}M). "
+    f"B: rows 2 / 8 (N4 {min(F.N4Z.values()):.1f}–{max(F.N4Z.values()):.1f} sd below the observed ideal), row 9 (interior, cleanest R4 test), row 3 (B's knee).",
+], size=13, space_after=0)
+notes(s, SRC_LINES[k] + ". Tables: r1_table_E.py --json (run at build; u, Σ MW, vertex flag, hull count, predicted HV gain / τ_res) checked against "
+         "waves/<wave>/design_matrix.csv and predictions.csv. Station counts recomputed from design_matrix.csv (B: 163 at pmax 9/12 — the amendment's arm-B "
+         "paragraph says 10 of 12; the csv value governs). Authority and sunk cost: SUBMITTED markers, git %ci of dbc0858 / 7bfd551, batch_size_E_queue.csv "
+         "(coreh_two_tracks fast / slow), landing_R.json (29 ids). Batch-size row: batch_size_E_summary.csv (mmB r1_hv_frac_mean, b48_delta_vs_q8_mean, "
+         "pm_opt_V1_regret_B_r1_mean). Landing window: prompt 73 §7 item 3 (CRC qstat; first A run landed 21:55 EST). Look-first rows: predictions.csv vs "
+         "rts_criteria_E_candidates.csv y_min (E1 8107.63 $M; N4 3777 line-h); reviewer wording from admin PROGRESS (72 r1 reviews). BLOCKER: PROGRESS.md "
+         "prompt 72 phase 2a.1.")
+
+# =============================================================================
+# 10. What this night cannot show
+# =============================================================================
+s, k = slide("What this night cannot show: one seed lane, one round, emulator truths that are the GPs themselves, no holdout for the "
+             "new fits, and eleven PROVISIONAL decisions",
+             "TRACK_B_GP_BO.md §0 item 5, §1.2; EMULATOR_BO.md; committed_configs_trackB.json; plan AMENDMENT 2026-12-01; arms_E.json")
+bullets(s, Inches(0.45), Inches(1.2), Inches(12.4), Inches(5.8), [
+    f"GP grading: the holdout is retired (exposure 10/24). B's new fits (R4, N4) are graded by LOO + repeated 6-fold CV only; A's V1 / E1 keep their holdout grades. "
+    f"LOO on a Sobol prefix is optimistic (V1 v2: LOO cov95 {g[('V1', 'v2')]['cov']}/48, CV {g[('V1', 'v2')]['cv']:.3f}, holdout {F.HOLD_V1_V2}/48).",
+    f"R4 has no out-of-sample-calibrated fit: both definitions fail CV criterion (iv) by about one se (0.04). Its LOO RMSE is {g[('R4', 'house')]['rr']:.2f} of the range (Q² {g[('R4', 'house')]['r2']:.2f}); "
+    "C2 on R4 is nearly powerless, so 'no flag' is not 'calibrated'.",
+    f"Emulator BO ≈ plug-in on a self-consistent truth: the truth is the committed GP's own posterior mean, so A's BO ends {F.HVR4['A'][0]:.3f}–{F.HVR4['A'][1]:.3f} against a no-search spread of {F.SPREAD['A']:.3f}. "
+    "The cross-evaluation inherits this: shares measure overlap, not value.",
+    f"One seed lane per arm (D2), one round, cap 4: no seed-dispersion claim, no stop-rule evidence (τ_exact = 0 → cap only; τ_res report-only).",
+    "Both vectors are PROVISIONAL: B by a 2–1 vote with a co-equal B′; A's rule v2 is post hoc (disclosed) and pre-registered unchanged for the next dataset.",
+    "D1–D11 are PROVISIONAL (Kay's 11-30 overnight instruction; PI to ratify); the first real round ran before ratification, under the per-night qsub grant. "
+    "Both ROUND_LOG headers name the plan block 'AMENDMENT 2026-11-30'; the plan names it 'AMENDMENT 2026-12-01' (a known inconsistency).",
+    f"Round 1 cannot resolve a one-bar V1 difference anywhere in the box (V1 house noise sd = {g[('V1', 'house')]['noise_sc']:.2f} σ_c; deck 67 B7).",
+], size=14, space_after=8)
+F.text_has(F.EMU / "KNEE_UNCERTAINTY_E.md", "The first real round cannot resolve a one-bar V1 difference anywhere in the box.")
+notes(s, SRC_LINES[k] + ". Holdout retired, LOO + CV: committed_configs_trackB.json holdout / commit_rule; optimistic LOO: TRACK_B_GP_BO.md §0 item 5. R4: "
+         "gp_trackB_summary.csv + TRACK_B_GP_BO.md §1.2 (se ≈ 0.04); 'C2 on R4 nearly powerless': admin PROGRESS (B r1 review). Emulator ≈ plug-in: "
+         "compare_AB.csv (A hv_frac_r4 vs plug-in spread). One lane: arms_E.json seed_ids [0]; D2. PROVISIONAL: plan AMENDMENT 2026-12-01 header + disclosure; "
+         "ROUND_LOG.md headers (asserted). One-bar V1: KNEE_UNCERTAINTY_E.md §2 (asserted); noise / σ_c: gp_trackB_summary.csv.")
+
+# =============================================================================
+# 11. Decision page
+# =============================================================================
+s, k = slide("Four decisions today: ratify what already ran, fix the r2 continue rule before the results land, approve the real cross-grade, "
+             "and adjudicate V1 vs N4 after r1 grades",
+             "plan AMENDMENT 2026-12-01 (D1–D11); batch_size_E_queue.csv / _calibration.csv; ledgers (C2 7 / C3 4); TRACK_B_GP_BO.md; rts decision json")
+rows = [["decision", "options", "cost", "recommendation (strategy's, not the files')", "what would change it"],
+        ["(1a) Acknowledge: executed and irreversible", f"E-D7 = {F.ED7}; q = {F.Q}; one lane per arm (D2); D4 radius 0.05 u; D6 incumbents; D7 both arms in full; D8 τ_res; D9 flags; D11 C2 ≤ {F.C2_12} / C3 ≥ {F.C3_12} at q = 12 — baked into the 24 runs",
+         f"sunk: {F.COREH2[0]:.0f}–{F.COREH2[1]:,.0f} core-h", "Ratify as executed (PROVISIONAL → ratified).", "Only a HALT-class finding in r1 (C1 fail, R1 violation, SUSPECT ≥ 2)."],
+        ["(1b) Decide the D-items still reversible before r2", "D4 re-proposal rule for r2; D10 HOLD_FOR_KAY release (rename lane file + remove wave marker); D5 reading of a C2 on replicates (REVIEW only)",
+         "none", "Keep D4 / D5; release HOLD only after the r1 grade is read.", "A replicate-heavy r2 proposal (> q/2 replicate slots → REVIEW)."],
+        ["(2) Continue a track to r2 iff", f"(i) ≥ {F.BAND12[0]}/{F.Q} r1 points inside the 95 % band per objective (Binomial(12, 0.95) 5–95 % band; live gate C2 cov95 ≤ {F.C2_12}); "
+         f"(ii) realized HV gain ≥ 0.5 × predicted; (iii) B only: R4 refit at n = 60 passes rule (iv) — MANUAL (gp_trackB.py CV path); else HOLD_FOR_KAY",
+         f"r2 per track {F.COREH[0]:.0f}–{F.COREH[1]:.0f} core-h; wall {F.WALLH[0]} h all-fast / {F.WALLH[1]} h any-slow", "Adopt (i)–(iii) now, before the results land; (i) is the strategy's stricter reading of C2.",
+         "r1 lands with a C2 / C3 REVIEW flag, or a predicted-vs-realized gain below 0.5."],
+        ["(3) Approve the r1 cross-grading", "score B's 12 runs in (V1, E1) and A's 12 runs in (E1, R4, N4) from the same slim tables (every run carries all 29 ids); report HV gain under each truth",
+         "none (analysis only)", "Approve: this is the real cross-evaluation that replaces the emulator shares of slide 8.", "Nothing: both arms' outputs carry every id."],
+        ["(4) M = 2 (A) vs B vs B′", f"V1–N4 min(r_P, r_S) {F.V1N4_R:.3f} vs the 0.96 bar (90 % [0.931, 0.974]); N4's extra front points 4 of 5 within its LOO RMSE; R4 FLAGGED (Q² {g[('R4', 'house')]['r2']:.2f}); the memo's own evidence favours B′",
+         "no new runs", "Decide after r1 grades and the cross-grade (row 3); until then both arms continue under rule (2).", "The cross-grade: if one vector's designs deliver the other's gain, the split is moot."]]
+shp11 = table(s, Inches(0.35), Inches(1.05), Inches(12.65), rows, col_widths=[1.7, 4.7, 1.55, 2.6, 2.1], size=13, row_h=Inches(0.92))
+shp11.table.rows[0].height = Inches(0.42)
+F.text_has(F.PLAN, "Kay releases by renaming the lane file and removing the wave marker", "more than q/2 replicate slots → REVIEW flag")
+notes(s, SRC_LINES[k] + ". Rows (1a) / (1b): plan AMENDMENT 2026-12-01 D1–D11 (asserted); sunk core-h: batch_size_E_queue.csv coreh_two_tracks fast / slow. Row (2): "
+         "band 10–12 = batch_size_E_calibration.csv cov95_band_5pct / 95pct at q = 12; C2 7 = ledger calibration_thresholds; r2 cost and wall: batch_size_E_queue.csv "
+         "q = 12 (coreh_per_round fast / slow; round_wall_h all-fast / any-slow); rule (iii) is a manual step (prompt 73 §7 item 10). Row (3): landing_R.json 29 ids. "
+         "Row (4): rts_criteria_E_decision.json adjudication_number; TRACK_B_GP_BO.md executor's reading; admin PROGRESS 71 acceptance. Every 'recommendation' "
+         "is the strategy session's, not a file statement. The next-dataset hybrid (pool freeze + role gate + noise ruler + family cap + override protocol; "
+         "single-threshold gates → interval reports + human call; location / front sensitivity as descriptive evidence; a small independent selection set) is "
+         "backup B0's closing line.")
+
+# =============================================================================
+# Backup divider
+# =============================================================================
+k = nxt()
+section_slide(prs, "BACKUP", "Backup slides B0–B6 and Appendices A–D",
+              "B0 method table (rule v2 vs RTS) · B1 track-B emulator HV and knees · B2 track-B GP curves, CV and uncertainty · "
+              "B3 batch-size study · B4 prompt-72 code changes and tests · B5 knee point (67 B6 copy) · B6 CRC submission record · "
+              "A process log (git times) · B the 13-item checklist after 72 · C AMENDMENT 2026-12-01 verbatim · D review verdicts", n=k)
+SRC_LINES[k] = ""
+
+# B0 method table
+s, k = slide("B0 · Rule v2 vs the RTS criteria on the same 48 runs: which rule-v2 reasons the RTS read accepts or rejects (8 of 10 rows)",
+             "RTS_RULE_SELECTION.md §4 (rows quoted, asserted); artifact §5 method table not read (the §4 table is the in-repo copy)")
+rows = [["rule-v2 reason (track A)", "RTS criteria read"]] + [list(r_) for r_ in F.B0_ROWS]
+table(s, Inches(0.35), Inches(1.1), Inches(12.65), rows, col_widths=[5.4, 7.25], size=13, row_h=Inches(0.5))
+text_box(s, Inches(0.45), Inches(5.75), Inches(12.4), Inches(1.25), [
+    ("Next-dataset hybrid (strategy's proposal, not a file statement): keep the pool freeze, role gate, noise ruler, family cap and override protocol; "
+     "replace single-threshold gates by interval reports + a human call; use location / front sensitivity as descriptive evidence; hold out a small "
+     "independent selection set outside the BO starts.", {"size": 13, "color": MUTED}),
+], size=13)
+notes(s, SRC_LINES[k] + ". Rows: RTS_RULE_SELECTION.md §4 'Which rule-v2 reasons would the RTS criteria accept or reject' (10 rows; the R2-guard and "
+         "trade-off-residual rows are omitted here). The hybrid: prompt 73 §5 decision row (4).")
+
+# B1 track-B emulator
+s, k = slide(f"B1 · Track B on the emulator: five lanes reach {hv('B')} of B's best-known HV from {F.HV0['B']:.3f}; its K2 knee turns site 110 on and 140 off",
+             "fig_B_hv.png, fig_B_knee.png (71); emulator_B_summary.json; compare_AB_tables.md knees")
+figure(s, FIGS / "fig_B_hv.png", Inches(0.3), Inches(1.05), Inches(6.2), Inches(3.95), k, show_path=False)
+figure(s, FIGS / "fig_B_knee.png", Inches(6.6), Inches(1.05), Inches(6.45), Inches(3.95), k, show_path=False)
+bullets(s, Inches(0.45), Inches(5.1), Inches(12.4), Inches(1.9), [
+    f"Machinery on B: 5/5 lanes to the cap, C1 20/20, fit v2 converged 40/40 (E1, N4), C2 0 / C3 0 in the multi path (R4 single path: C2 1); HV fraction r4 {hv('B')} (mean {F.HVR4['B'][2]:.3f}).",
+    "B's emulator knee (K2, M-general) is the vertex 110+163+270+274 at pmax on every lane and the plug-in; A's knee is 140+163+270+274 (B5). The two differ by one site swap.",
+    f"Full panel figure (LOO parity · HV · front with knee · r1 station pattern for A, B, B′): analysis/rts_rule_E/figs/fig_AB_panels.png ({F.TX123}).",
+], size=13, space_after=4)
+assert all(p_["pass"] for p_ in F.emuB["pass_fail"] if p_["n"] in (1, 2, 6, 7))
+F.CHECKS.append("emulator_B_summary.json pass_fail 1, 2, 6, 7 PASS; 8: '0.904–0.917 (mean 0.911)'")
+notes(s, SRC_LINES[k] + ". pass_fail: emulator_B_summary.json; hv_frac_r4: compare_AB.csv; knees: compare_AB_tables.md 'Knees under every truth'. Figures copied byte for byte.")
+
+# B2 track-B GPs
+s, k = slide("B2 · Track-B GP study: R4's LOO RMSE ratio is still 1.0 at n = 44 → 48 under v2 (non-monotone), N4 converges; the repeated-CV criterion (iv) and the uncertainty maps",
+             "fig_trackB_training_curves_v2.png (R4, N4 crop), fig_trackB_cv6.png, fig_trackB_uncertainty.png (71); gp_trackB_summary.csv")
+figure(s, FIGS / "fig_trackB_training_curves_v2_R4N4.png", Inches(0.3), Inches(1.05), Inches(4.3), Inches(5.9), k, show_path=False)
+figure(s, FIGS / "fig_trackB_cv6.png", Inches(4.7), Inches(1.05), Inches(8.3), Inches(3.1), k, show_path=False)
+figure(s, FIGS / "fig_trackB_uncertainty.png", Inches(4.7), Inches(4.2), Inches(8.3), Inches(2.0), k, show_path=False)
+text_box(s, Inches(4.75), Inches(6.25), Inches(8.25), Inches(0.75), [
+    (f"R4 latent sd / B_j: 0.15 in hull, 0.20 outside, 0.37 at the vertices (never above 1 — the bar is 4× its σ_c); N4: 0.22 / 0.39 / 1.53 (max 1.85). "
+     f"CV: V1 v2 {g[('V1', 'v2')]['cv']:.3f} / {g[('V1', 'v2')]['cvz']:.2f}, R4 house {g[('R4', 'house')]['cv']:.3f} / {g[('R4', 'house')]['cvz']:.2f}, R4 v2 {g[('R4', 'v2')]['cv']:.3f} / {g[('R4', 'v2')]['cvz']:.2f}.", {"size": 13}),
+], size=13)
+F.text_has(F.P["tbmd"], "its LOO RMSE ratio is still 1.0 at n = 44 → 48 under v2 with a non-monotone curve")
+notes(s, SRC_LINES[k] + ". Uncertainty numbers: TRACK_B_GP_BO.md §1.2 (asserted); CV: gp_trackB_summary.csv cv6_*. Figures: byte copies / crop (R4, N4 columns + legend strip).")
+
+# B3 batch size
+s, k = slide(f"B3 · Batch-size study (70, EMULATOR): HV per PCM run is flat over q = 4–16; one round of 12 reaches {F.R1HV[12]:.3f} on mmB; "
+             f"two tracks at q = 12 = {F.TASKS2} runs / {F.SLOTS2} slots / {F.COREH2[0]:.0f}–{F.COREH2[1]:,.0f} core-h",
+             "batch_size_E_summary.csv, batch_size_E_queue.csv, batch_size_E_calibration.csv; BATCH_SIZE_E.md §0, §2; fig_batch_size_mmB.png")
+figure(s, FIGS / "fig_batch_size_mmB_b.png", Inches(0.3), Inches(1.05), Inches(4.4), Inches(2.9), k, show_path=False)
+rows = [["q (mmB truth)", "one round HV", "16 new runs", "48 new runs", "Δ vs q = 8 at 48", "V1 regret after r1 (B)", "core-h / round (fast / slow)", "two tracks: tasks / slots"]]
+for q_ in (4, 8, 12, 16):
+    r_ = F.bss.loc[("mmB", q_)]; qq = F.bsq.loc[q_]
+    b16 = r_["b16_hv_frac_mean"]
+    rows.append([str(q_), f"{r_['r1_hv_frac_mean']:.3f}", "—" if b16 != b16 else f"{b16:.3f}", f"{r_['b48_hv_frac_mean']:.4f}", MINUS(float(r_["b48_delta_vs_q8_mean"]), 4),
+                 f"{r_['pm_opt_V1_regret_B_r1_mean']:.3f}", f"{qq['coreh_per_round_fast']:.0f} / {qq['coreh_per_round_slow']:.0f}", f"{int(qq['tasks_two_tracks'])} / {int(qq['slots_two_tracks'])}"])
+table(s, Inches(4.85), Inches(1.1), Inches(8.15), rows, col_widths=[0.9, 1.0, 0.95, 1.0, 1.15, 1.2, 1.3, 1.1], size=13, row_h=Inches(0.42))
+figure(s, FIGS / "fig_batch_size_mmB_cd.png", Inches(0.3), Inches(4.0), Inches(7.6), Inches(3.0), k, show_path=False)
+bullets(s, Inches(8.05), Inches(3.9), Inches(4.95), Inches(3.1), [
+    "DECISION q = 12 on both tracks (BO statistics ACCEPT WITH NOTES · budget / execution ACCEPT WITH NOTES); the executor's first pick was 16.",
+    f"P(all 12 fast) {F.PFAST:.3f} per track; the round ends with its slowest task: wall {F.WALLH[0]} / {F.WALLH[1]} h; for a 02:00 submission 08:30 / 14:48.",
+    f"q-scaled gates at 12: C2 cov95 ≤ {F.C2_12}, C3 n3 ≥ {F.C3_12}; the q = 8 constants would be disabled at q = 12 (false alarm 1.6e-08).",
+    "Prompt 21's 'batch 8' evidence was a smoke, not a study.",
+], size=13, space_after=4)
+notes(s, SRC_LINES[k] + ". Table: batch_size_E_summary.csv (variant mmB: r1_hv_frac_mean, b16_hv_frac_mean, b48_hv_frac_mean, b48_delta_vs_q8_mean, "
+         "pm_opt_V1_regret_B_r1_mean) and batch_size_E_queue.csv (coreh_per_round_fast / slow, tasks / slots two tracks, p_all_fast, round_wall_h). "
+         "Decision, votes, first pick, smoke: BATCH_SIZE_E.md §0 / §3 (asserted). Figure: panels (b), (c), (d) of fig_batch_size_mmB.png, cropped.")
+
+# B4 prompt-72 code changes
+s, k = slide(f"B4 · Prompt 72 machinery (55 Part B): eleven D-items as code, {F.N_TESTS} tests green, one review BLOCKER fixed before submission",
+             "PROGRESS.md prompt 72 phases 1 / 2a / 2a.1 / 2b; plan AMENDMENT 2026-12-01; git log c1b1dd3..c98e8e1")
+bullets(s, Inches(0.45), Inches(1.15), Inches(12.4), Inches(5.85), [
+    "Phase 1 (009f8af): per-arm overrides (objectives / configs / design space); Part B asserts + pre-flight per arm; q-general gates with C2 / C3 by q (D11); "
+    "re-proposal rule with one re-optimisation and replicate slots (D4); replicate-C2 reading (D5); posterior-mean incumbents + knee (D6); HOLD_FOR_KAY after round 1 (D10); "
+    "-w n on every qsub; idempotent grade; R3 / N3 / N1_off round flags (D9; via pool_row — the live pool_full_metrics.json lacks them); τ_res in the ledger (D8); "
+    "cross-arm duplicate report (D7); real-loader ingest test on a fake __ALL__ wave; stale text (item 9); tests 54 → 64.",
+    f"Phase 2a (3160241): q = {F.Q}, part B, seed_ids [0], hold_after_round 1; D1 E-D7 = {F.ED7}; plan AMENDMENT 2026-12-01; arm A init + r1 proposal.",
+    "Phase 2a.1 (2dc012e, machinery-review BLOCKER): the array qsub had no -o, so the collector's job-log glob would miss, identity.txt never written, C1 '0 of 12' → FAILED_r1. "
+    "Fix: -o waves/<wave> -j y + a row-count assert before -t 1-q; test evaluates the collector's own JOBLOG line. Tests 66.",
+    "Flock path (9dfae7e, b6b34d7, b2479f3): the CRC clone is a worktree (.git is a file) → git rev-parse --git-dir in the acquisition job, the collector template and the Python repo_lock.",
+    f"Phase 2b (cce8a92): arm qnehvi_B = track B init (E1 · R4 · N4; configs from analysis/rts_rule_E/), pre-flight PASS, r1 proposal, D7 report (0 duplicates). Tests {F.N_TESTS} green (methods_E + emulator + rts_rule_E).",
+    "Bot commits dbc0858 / 7bfd551: SUBMITTED markers after each qsub (16:15:43 / 17:07:41 -0500).",
+], size=14, space_after=8)
+notes(s, SRC_LINES[k] + ". Every line: PROGRESS.md prompt 72 section (asserted snippets) and git log (SHAs asserted as ancestors of c98e8e1). "
+         "'89 tests' is the PROGRESS claim ('Tests 89 green'), cited, not re-run at build (prompt 73 §7 item 8).")
+
+# B5 knee (67 B6 copy)
+s, k = slide("B5 · Reference (deck 67 B6): on A's emulator all seven fronts share one knee vertex, 140+163+270+274 at pmax (1.711 TWh, $8,125.5M)",
+             "analysis/emulator_E/figs/fig_knee_committed.png (68; crop as deck 67 v1.2 B6); KNEE_UNCERTAINTY_E.md §1")
+figure(s, FIGS / "fig_knee_committed_panels.png", Inches(0.3), Inches(1.08), Inches(12.7), Inches(4.6), k, show_path=False)
+bullets(s, Inches(0.45), Inches(5.75), Inches(12.4), Inches(1.25), [
+    "A's knee is non-dominated under all three truths (A, B, B′); B's K2 knee (110 on, 140 off) is dominated under A by 0.027 of A's front range (compare_AB_tables.md). "
+    "A's r1 row 6 and B's r1 row 3 are these two knees; both are in flight.",
+], size=13)
+F.text_has(F.EMU / "KNEE_UNCERTAINTY_E.md", "The knee is one vertex, on every front.")
+F.text_has(F.P["tbmd"], "A's K1 knee (140+163+270+274) is non-dominated under all three truths")
+notes(s, SRC_LINES[k] + ". Figure: byte copy of analysis/emulator_E/figs/fig_knee_committed.png with the suptitle cropped (as deck 67 v1.2 B6). Knee dominance: TRACK_B_GP_BO.md §3.2 (asserted).")
+
+# B6 CRC submission record
+s, k = slide("B6 · CRC submission record: two arrays of 12 tasks, two collectors held on them, times from git and qstat",
+             "waves/<wave>/SUBMITTED; git %ci of dbc0858 / 7bfd551; round_records.json proposed_at; admin PROGRESS (qstat lines; frozen)")
+rows = [["arm", "wave", "proposed (UTC → EST)", "array JID (12 tasks)", "collector JID", "SUBMITTED bot commit (git %ci)", "nodes (qstat, admin PROGRESS)"],
+        ["A: qnehvi (V1, E1)", F.WAVE["A"], "19:57:35 → 14:57 EST", F.JID["A"][0], F.JID["A"][1], f"dbc0858 · {F.BOT['dbc0858']}", "all started 16:15:41 on d12chas350/348 + d32cepyc128, 4 slots each"],
+        ["B: qnehvi_B (E1, R4, N4)", F.WAVE["B"], "22:00:08 → 17:00 EST", F.JID["B"][0], F.JID["B"][1], f"7bfd551 · {F.BOT['7bfd551']}", "all started on d32cepyc127"]]
+table(s, Inches(0.35), Inches(1.15), Inches(12.65), rows, col_widths=[1.6, 2.1, 1.5, 1.2, 1.0, 2.3, 2.95], size=13, row_h=Inches(0.6))
+bullets(s, Inches(0.45), Inches(3.3), Inches(12.4), Inches(3.7), [
+    f"Before submission: 72 integrated into tx123; check-env PASS; dry-run showed exactly array + collector; CRC clone synced to {F.TX123} after the 71 fix commit.",
+    f"Landing window {F.LANDING_WINDOW} (first A run landed 21:55 EST after 4 h 40 min; prompt 73 §7). Collector writes extracts/<wave>/COLLECTED; then "
+    "`acquire_E.py run --arm <arm> --seed 0 --round 1 --no-submit --no-push` grades r1 and proposes r2 under HOLD_FOR_KAY.",
+    "Stop now: `touch analysis/methods_E/<arm>/s0/STOP` on the CRC clone, then qdel the lane's JIDs (ROUND_LOG.md header).",
+    f"Both arms' ROUND_LOG.md headers cite 'AMENDMENT 2026-11-30, PROVISIONAL'; the plan block is 'AMENDMENT 2026-12-01' (inconsistency, cited).",
+], size=14, space_after=8)
+F.text_has(F.ME / "qnehvi" / "s0" / "ROUND_LOG.md", "Stop NOW: `touch analysis/methods_E/qnehvi/s0/STOP` on the CRC clone, then qdel the lane's JIDs.")
+notes(s, SRC_LINES[k] + ". JIDs: SUBMITTED markers (asserted); times: round_records.json proposed_at (UTC) and git %ci (-0500); node lines: admin PROGRESS 11-30 "
+         "entries (external; frozen in external_snippets.json). This deck used no ssh and read no extracts.")
+
+# Appendix A (two slides)
+verdict = {"8ec3817": "69 stage 1", "0a2afbc": "69 stage 2", "46e30d0": "69 acceptance: stats · audience ACCEPT WITH NOTES, power systems REJECT → B′",
+           "b1e0c5b": "70 study (first pick q = 16)", "73f0cad": "70 acceptance ×2 ACCEPT WITH NOTES → q = 12",
+           "009f8af": "72 phase 1 (tests 54 → 64)", "3160241": "72 phase 2a: arm A r1 — BO stats GO", "2dc012e": "72 2a.1: machinery review NO-GO → BLOCKER fixed",
+           "dbc0858": "ARM A SUBMITTED (bot)", "2363c87": "71 — acceptance ×2 ACCEPT WITH NOTES", "cce8a92": "72 phase 2b: arm B r1 — BO review GO (89 tests)",
+           "7bfd551": "ARM B SUBMITTED (bot)", "c98e8e1": "71 acceptance fixes (random floor etc.)", "240fc95": "67 v1.2 deck (68 figures)"}
+rowsA = [[h, when[5:19], subj if len(subj) <= 70 else subj[:67] + "…", verdict.get(h, "")] for h, when, subj in reversed(F.GITLOG)]
+assert all(when.endswith("-0500") for _, when, _ in F.GITLOG)
+for part, chunk in ((1, rowsA[:7]), (2, rowsA[7:14]), (3, rowsA[14:])):
+    s, k = slide(f"Appendix A ({part}/3): process log — SHA · commit time (git %ci, 2026, EST) · subject · review / event; oldest first",
+                 "git log --format='%h %ci %s' c1b1dd3..c98e8e1; reviews: admin PROGRESS 11-30 entries (external, frozen); prompts 69–72 review sections")
+    table(s, Inches(0.35), Inches(1.1), Inches(12.65), [["SHA", "time (git %ci)", "subject", "review / event"]] + chunk,
+          col_widths=[0.9, 1.55, 6.4, 3.8], size=13, row_h=Inches(0.42))
+    if part == 3:
+        text_box(s, Inches(0.45), Inches(4.6), Inches(12.4), Inches(2.3), [
+            ("Pre-execution reviews: 68: 0 (strategy look); 69: 3 (GP/statistics · power systems · exec-feasibility); 70: 3 (BO statistics · audience · CRC/exec); "
+             "71: 2 (execution feasibility · GP/BO statistics); 72: 2 (CRC/SGE execution · BO machinery) + 1 proposal review per arm + 1 machinery review. "
+             "Acceptance: 69: 3 votes; 70: 2; 71: 2. At least three rate-limit interruptions (two strategy handoffs, the 71 executor); executors resumed from saved state. "
+             "All times are git commit times (-0500); the admin board's '12-01 hh:xx' labels are the strategy session's own clock and are not used here.", {"size": 13, "color": MUTED}),
+        ], size=13)
+    notes(s, SRC_LINES[k] + ". SHAs and times: git log on ercot/tx123 (19 commits c1b1dd3..c98e8e1; all asserted). Review labels: admin PROGRESS 11-30 entries and the prompts' "
+             "v1 → v1.1 review headers (asserted, external snippets frozen).")
+
+# Appendix B checklist
+s, k = slide("Appendix B: the 55 Part B checklist (EMULATOR_BO.md §8, 13 items) after prompt 72 — all 13 closed, six of them PROVISIONALLY (D-items)",
+             "EMULATOR_BO.md §8; plan AMENDMENT 2026-12-01 (D1–D11); PROGRESS.md prompt 72 phases; admin PROGRESS (check-env / dry-run)")
+y = 1.1
+for num, txt, st, how in F.CHK13:
+    col = GREEN if st == "DONE" else AMBER
+    chip(s, Inches(0.4), Inches(y + 0.04), Inches(1.9), Inches(0.36), st, col, size=13)
+    text_box(s, Inches(2.4), Inches(y), Inches(10.6), Inches(0.44), f"{num}. {txt} — {how}", size=13, anchor=MSO_ANCHOR.MIDDLE)
+    y += 0.45
+notes(s, SRC_LINES[k] + ". Items 1–13 from EMULATOR_BO.md §8 (asserted header + item 13); closure evidence: plan AMENDMENT 2026-12-01 D-items and PROGRESS.md "
+         "prompt 72 phase 1 / 2a / 2a.1 / 2b lines (asserted). 'PROVISIONAL' = closed by Kay's 11-30 overnight instruction, PI to ratify; item 10's dry round was "
+         "aligned but not re-run (25 min); item 12 deferred by D7 (both arms run in full; 0 duplicates found).")
+
+# Appendix C: amendment verbatim (split into slides of ~22 lines at 13 pt)
+paras = [p_ for p_ in F.AMEND_TEXT.split("\n") if p_.strip()]
+chunks, cur, cur_len = [], [], 0
+for p_ in paras:
+    L_ = max(1, len(p_) // 150 + 1)
+    if cur and cur_len + L_ > 20:
+        chunks.append(cur); cur, cur_len = [], 0
+    cur.append(p_); cur_len += L_
+chunks.append(cur)
+for i, ch in enumerate(chunks, 1):
+    s, k = slide(f"Appendix C ({i}/{len(chunks)}): ERCOT_BO_PLAN.md AMENDMENT 2026-12-01, verbatim", "ERCOT_BO_PLAN.md (the block from its header to the next '## ')")
+    text_box(s, Inches(0.45), Inches(1.1), Inches(12.4), Inches(5.9), [(p_, {"size": 13}) for p_ in ch], size=13, space_after=4)
+    notes(s, SRC_LINES[k] + ". Verbatim text (markdown markers kept). Split by length only.")
+
+# Appendix D review verdicts
+s, k = slide("Appendix D: review verdicts — every reviewer, every round (prompts 68–72)",
+             "RTS_RULE_SELECTION.md §3 (69 votes verbatim); BATCH_SIZE_E.md §0 (70); admin PROGRESS 11-30 (71, 72; frozen); prompts' review sections")
+rows = [["prompt", "pre-execution reviews", "acceptance", "verdicts"]] + [[p_, *v_[:1], v_[1], v_[2]] for p_, v_ in F.REVIEWS.items()]
+table(s, Inches(0.35), Inches(1.1), Inches(12.65), rows, col_widths=[0.8, 3.0, 1.6, 7.25], size=13, row_h=Inches(0.85))
+text_box(s, Inches(0.45), Inches(6.35), Inches(12.4), Inches(0.6), [
+    ("Prompt 73 (this deck): storyboard fact-check + PI-persona review before the build (§6, §7 applied); the post-build reviews on the rendered PNGs follow.", {"size": 13, "color": MUTED}),
+], size=13)
+notes(s, SRC_LINES[k] + ". 69: RTS_RULE_SELECTION.md §3 acceptance votes (verbatim, asserted). 70: BATCH_SIZE_E.md §0 decision line. 71 / 72: admin PROGRESS "
+         "11-30 entries (asserted; external snippets frozen). Pre-execution counts: the prompts' v1 → v1.1 headers (asserted).")
+
+# =============================================================================
+# write
+# =============================================================================
+scripts_pass(prs)
+out = HERE / ARGS.out
+prs.save(out)
+F.save_frozen()
+copies = {name: (src, MF.src_commit(src), MF.md5(src)) for name, src in MF.COPIES.items()}
+with open(HERE / "FIGURES_USED.md", "w") as fh:
+    fh.write(f"# Figures used in {ARGS.out} (slide → path, origin; tx123 {F.TX123})\n\n")
+    seen = set()
+    for sl, p in L.FIGURES_USED:
+        name = Path(p).name
+        if (sl, name) in seen:
+            continue
+        seen.add((sl, name))
+        if name in MF.CROPS:
+            srcname, what = MF.CROPS[name]
+            src, com, h = copies[srcname]
+            origin = f"CROPPED from `{src.relative_to(F.REPO)}` @ {com} ({what}); no pixel redrawn"
+        elif name in copies:
+            src, com, h = copies[name]
+            origin = f"COPIED byte for byte from `{src.relative_to(F.REPO)}` @ {com} (md5 {h})"
+        else:
+            origin = "NEW, make_ab_figs.py equations() (pre_can mathtext recipe; numbers from ab_facts.py)"
+        fh.write(f"- slide {sl}: `figs/{name}` — {origin}\n")
+    if L.MISSING:
+        fh.write("\n## Missing at build time\n\n" + "\n".join(f"- `{m}`" for m in L.MISSING) + "\n")
+with open(HERE / "SLIDE_TEXT.md", "w") as fh:
+    fh.write(f"# {ARGS.out} — slide text, source line and speaker notes (results {ARGS.results})\n\n")
+    for i, sl in enumerate(prs.slides, 1):
+        fh.write(f"## Slide {i}\n\n**Source line:** {SRC_LINES.get(i, '')}\n\n")
+        for sh in sl.shapes:
+            if sh.has_text_frame and sh.text_frame.text.strip() and sh.text_frame.text.strip() != "#":
+                for para in sh.text_frame.paragraphs:
+                    t = "".join(r.text for r in para.runs).strip()
+                    if t and not t.startswith("Source: "):
+                        fh.write(t + "\n")
+                fh.write("\n")
+            if sh.has_table:
+                for r in sh.table.rows:
+                    fh.write("| " + " | ".join(c.text_frame.text.replace("\n", " ") for c in r.cells) + " |\n")
+                fh.write("\n")
+        if sl.has_notes_slide and sl.notes_slide.notes_text_frame.text.strip():
+            fh.write("**Notes:** " + sl.notes_slide.notes_text_frame.text.strip() + "\n\n")
+with open(HERE / "OUTLINE.md", "w") as fh:
+    fh.write(f"# ERCOT A-vs-B selection deck — outline (prompt 73 v1.1, {DATE}; {ARGS.out}; results {ARGS.results})\n\n")
+    fh.write("Built by `make_ab_deck.py` on `deck_lib.py` (byte copy of pi_overnight_1124's) and the ND group-meeting template. Slides 1–11 = main "
+             "(prompt 73 §6 item 8 order); slide 12 = Backup divider; B0–B6; Appendices A (3 slides), B, C (verbatim amendment, several slides), D.\n\n")
+    fh.write(f"## Slide list (as built, {len(prs.slides)} slides)\n\n| # | Title | Figures | Source line |\n|---|---|---|---|\n")
+    counts = {}
+    for sl_, _ in L.FIGURES_USED:
+        counts[sl_] = counts.get(sl_, 0) + 1
+    for i, sl in enumerate(prs.slides, 1):
+        t = sl.shapes.title.text_frame.text if sl.shapes.title is not None else ""
+        if not t:
+            texts = [sh.text_frame.text.strip() for sh in sl.shapes if sh.has_text_frame and sh.text_frame.text.strip() not in ("", "#")]
+            t = texts[1] if len(texts) > 1 else texts[0]
+        fh.write(f"| {i} | {t} | {counts.get(i, 0)} | {SRC_LINES.get(i, '')} |\n")
+with open(HERE / "ASSERTIONS.md", "w") as fh:
+    fh.write("# Build-time assertions (ab_facts.py + make_ab_deck.py; every one passed at build)\n\n")
+    fh.write(f"Data state: ercot/tx123 {F.TX123}; results {ARGS.results}; r1 tables from r1_table_E.py --json at build.\n\n")
+    fh.write("\n".join(f"- {c}" for c in F.CHECKS) + "\n")
+    if F.WARNINGS:
+        fh.write("\n## Warnings\n\n" + "\n".join(f"- {w}" for w in F.WARNINGS) + "\n")
+print("wrote", out, "slides:", len(prs.slides), "missing figures:", len(L.MISSING), "assertions:", len(F.CHECKS))

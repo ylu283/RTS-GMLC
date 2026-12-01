@@ -1,0 +1,311 @@
+# Build-time assertions (ab_facts.py + make_ab_deck.py; every one passed at build)
+
+Data state: ercot/tx123 c98e8e1; results pending; r1 tables from r1_table_E.py --json at build.
+
+- git rev-parse ercot/tx123 = c98e8e1 == c98e8e1
+- design_space_E_2026-11-24.json: objectives V1, E1; M = 2; N1 and N4 co_reported
+- V1 IDR/B (rule v2): 80.5024 ≈ 80.5 (± 0.05)
+- E1 IDR/B (rule v2): 17.9905 ≈ 18.0 (± 0.05)
+- R4 IDR/B (rule v2; < 3 → NOT SEATABLE): 1.24037 ≈ 1.24 (± 0.005)
+- N4 IDR/B (rule v2): 14.237 ≈ 14.24 (± 0.005)
+- N4 residual Mantel p (rule v2 composition gate, bar 0.01): 0.0253 ≈ 0.0253 (± 5e-05)
+- V1 η²_T (rule v2): 0.978038 ≈ 0.978 (± 0.0005)
+- pool_ed1b_v2.csv: V1, E1 SEATED; N4 SUPPRESSED (REDUNDANT given V1); R4 PROXY(E2); N1 PROXY
+- N4|V1 raw ρ (rule v2, bar 0.90): 0.966131 ≈ 0.966 (± 0.0005)
+- rule-v2 threshold pool_n0E_v2.RESOLVED_LO (slide-3 S_rule lines): 2 ≈ 2.0 (± 0)
+- rule-v2 threshold pool_n0E_v2.MANTEL_ALPHA (slide-3 S_rule lines): 0.01 ≈ 0.01 (± 0)
+- rule-v2 threshold pool_n0E_v2.FLOOR_BARS (slide-3 S_rule lines): 2 ≈ 2.0 (± 0)
+- rule-v2 threshold pool_n0E_v2.FLAGGED (slide-3 S_rule lines): 3 ≈ 3.0 (± 0)
+- rule-v2 threshold pool_n0E_v2.RHO_RED (slide-3 S_rule lines): 0.9 ≈ 0.9 (± 0)
+- rule-v2 threshold pool_n0E_v2.RHO_RESID (slide-3 S_rule lines): 0.5 ≈ 0.5 (± 0)
+- committed_configs.json n_star: 48 ≈ 48 (± 0)
+- committed_configs.json E-D7_decided (D1, PROVISIONAL): 48 ≈ 48 (± 0)
+- V1 fit-v2 holdout cov95 (retired holdout; 54 §13.1b): 37 ≈ 37 (± 0)
+- committed_configs.json: holdout V1 house 45/48, E1 v2 48/48 (A's copied entries keep their holdout grades)
+- rts_criteria_E_decision.json: B = (E1, R4, N4), M = 3, PROVISIONAL; co-equal B′ = (V1, E1, R4); alt 2 (E1, N4)
+- E1 LOOCV Q²: 0.936289 ≈ 0.936 (± 0.0005)
+- V1 LOOCV Q²: 0.99295 ≈ 0.993 (± 0.0005)
+- R4 LOOCV Q² (bar 0.5): 0.526089 ≈ 0.526 (± 0.0005)
+- N1 LOOCV Q²: 0.908835 ≈ 0.909 (± 0.0005)
+- N4 LOOCV Q²: 0.95458 ≈ 0.955 (± 0.0005)
+- R2 LOOCV Q² (UNREADABLE): 0.0643116 ≈ 0.064 (± 0.0005)
+- E1 LOO RMSE ($M): 3.3012 ≈ 3.3 (± 0.005)
+- V1 LOO RMSE (MWh): 49842.6 ≈ 49843 (± 1)
+- R4 LOO RMSE (on/offs): 81.0589 ≈ 81.1 (± 0.05)
+- N4 LOO RMSE (line-h): 54.4583 ≈ 54.5 (± 0.05)
+- N1 LOO RMSE (line-h): 88.5617 ≈ 88.6 (± 0.05)
+- R4 range / RMSE: 6.67416 ≈ 6.7 (± 0.05)
+- R4 LOO cov95 (69 read): 44 ≈ 44 (± 0)
+- drop-one flips from the five-survivor set: E1 20, V1 0, R4 6, N1 1, N4 5 (rts_criteria_E_candidates.csv)
+- E1 Δ_loc: 0.247271 ≈ 0.247 (± 0.0005)
+- V1 Δ_loc: 0.00152602 ≈ 0.0015 (± 0.0001)
+- N4 Δ_loc: 0.0474172 ≈ 0.047 (± 0.0005)
+- R4 Δ_loc: 0.0592873 ≈ 0.059 (± 0.0005)
+- N1 Δ_loc: -0.0125574 ≈ -0.013 (± 0.0005)
+- V1 Δ_loc headroom 1 − Q²_T: 0.00857573 ≈ 0.009 (± 0.0005)
+- N4 headroom: 0.0928371 ≈ 0.093 (± 0.0005)
+- V1 Q²_T (total MW alone): 0.991424 ≈ 0.991 (± 0.0005)
+- V1–N4 min(r_P, r_S) (bar 0.96): 0.957233 ≈ 0.957 (± 0.0005)
+- N4's closest readable is V1 (same value): 0.957233 ≈ 0.957233 (± 1e-09)
+- track A Pareto count of 48: 9 ≈ 9 (± 0)
+- track B Pareto count of 48: 21 ≈ 21 (± 0)
+- B′ Pareto count of 48: 16 ≈ 16 (± 0)
+- track A Pareto fraction: 0.1875 ≈ 0.19 (± 0.005)
+- track B Pareto fraction: 0.4375 ≈ 0.44 (± 0.005)
+- B′ Pareto fraction: 0.333333 ≈ 0.33 (± 0.005)
+- (E1, N4) Pareto fraction: 0.270833 ≈ 0.27 (± 0.005)
+- track A HV fraction of the reference box: 0.700475 ≈ 0.7 (± 0.0005)
+- track B HV fraction: 0.45052 ≈ 0.451 (± 0.0005)
+- B′ HV fraction: 0.549536 ≈ 0.55 (± 0.0005)
+- rts_criteria_E_decision.json adjudication_number: 'V1–N4 min(r_P,r_S) 0.957 vs bar 0.96 (Fisher-z 90 % [0.931, 0.974])'
+- text in RTS_RULE_SELECTION.md: '**B = (E1, R4, N4), M = 3**, all minimize'
+- text in RTS_RULE_SELECTION.md: 'min(r_P, r_S) 0.957 against the 0.96 bar (Fisher-z 90 % interval [0.931, 0.974]; τ_b 0.858 against 0.86)'
+- text in RTS_RULE_SELECTION.md: '4 of 5 lie within N4's LOO RMSE (54 line-h)'
+- text in RTS_RULE_SELECTION.md: 'all 48 rows have all six sites nonzero'
+- text in RTS_RULE_SELECTION.md: 'grades V1 the MOST locational id (HL/B −33, Holm p 0.036)'
+- text in RTS_RULE_SELECTION.md: '*statistics* — ACCEPT WITH NOTES'
+- text in RTS_RULE_SELECTION.md: '*power systems* — REJECT B; seat (V1, E1, R4). R6 is bounded by 1 − Q²_T so V1 and N4 cannot be SENSITIVE by construction'
+- text in RTS_RULE_SELECTION.md: 'V1 (outcome) and N4 (the L252 mechanism) are the same physics on two ledgers and B seats the mechanism and footnotes the outcome'
+- text in RTS_RULE_SELECTION.md: '*audience* — ACCEPT WITH NOTES'
+- text in RTS_RULE_SELECTION.md: 'the V1→N4 swap is a hairline judgment (0.957 vs 0.96)'
+- text in RTS_RULE_SELECTION.md: 'Bars: Q² 0.5 / 0.8; r 0.96 (complete linkage; Fisher-z 90 %); middle 0.79; τ 0.86; ≤ 1 flip; Δ_loc 0.10; S′ 0.5 at ≥ 2 of 3; M 2–5.'
+- text in RTS_RULE_SELECTION.md: 'The RTS criteria carry no noise ruler and no residual test.'
+- text in RTS_RULE_SELECTION.md: 'RTS has no residual Mantel test and no composition-resolvability gate'
+- text in RTS_RULE_SELECTION.md: 'RTS has no role table and no IDR/B bar'
+- text in RTS_RULE_SELECTION.md: 'M collapses to 2, (E1, N4), if R4's LOOCV Q² falls below 0.5 on the next wave'
+- text in RTS_RULE_SELECTION.md: 'E1 SENSITIVE (+0.247 = 80 % of headroom 0.311'
+- text in RTS_RULE_SELECTION.md: 'V1 INSENSITIVE (+0.002 = 18 % of headroom 0.009'
+- text in RTS_RULE_SELECTION.md: 'N4 TILT-ONLY (+0.047 = 51 % of headroom 0.093'
+- text in RTS_RULE_SELECTION.md: 'R4 TILT-ONLY (+0.059 = 11 % of 0.533'
+- text in RTS_RULE_SELECTION.md: 'V1 SEATED: role OUTCOME, IDR/B 80.5, floor pass, RESOLVED'
+- text in RTS_RULE_SELECTION.md: 'ACCEPT "readable" (Q² 0.993); the seat is the adjudicated point'
+- text in RTS_RULE_SELECTION.md: 'E1 SEATED: family E MUST, IDR/B 18.0'
+- text in RTS_RULE_SELECTION.md: 'ACCEPT: WELL-MODELLED (0.936), SENSITIVE, the strongest trade-off in the pool'
+- text in RTS_RULE_SELECTION.md: 'N4 SUPPRESSED: REDUNDANT given V1 (raw ρ 0.966 ≥ 0.90); no ESCAPE (residual Mantel p 0.025 > 0.01)'
+- text in RTS_RULE_SELECTION.md: 'REJECT: the RTS bar is 0.96 on min(r_P, r_S) = 0.957, so the pair is BORDERLINE, not redundant'
+- text in RTS_RULE_SELECTION.md: 'N1 role PROXY, REDUNDANT given V1 / E6 / N4, FLAGGED, co-reported'
+- text in RTS_RULE_SELECTION.md: 'ACCEPT in effect: N1 adds ≤ 1 flip (R5), TILT-ONLY (R6)'
+- text in RTS_RULE_SELECTION.md: 'R4 role PROXY (E2 start-up cost), NOT SEATABLE (IDR/B 1.24 < 3)'
+- text in RTS_RULE_SELECTION.md: 'REJECT: RTS has no role table and no IDR/B bar'
+- text in RTS_RULE_SELECTION.md: 'X1 SUPPRESSED, REDUNDANT given E1 (0.982)'
+- text in RTS_RULE_SELECTION.md: 'AGREE: X1 is a diagnostic column by R1 and tracks E1 (0.989 / 0.982)'
+- text in RTS_RULE_SELECTION.md: 'one seat per family (family cap), global survivor order'
+- text in RTS_RULE_SELECTION.md: 'NOT an RTS item; B is one seat per family by outcome (E, R, N; V empty)'
+- text in RTS_RULE_SELECTION.md: 'M = 2 as walked'
+- text in RTS_RULE_SELECTION.md: 'RTS R8 targets 3–5; V1 · E1 leaves 9 of 48 rows non-dominated (0.19)'
+- V1 house LOO cov95: 47 ≈ 47 (± 0)
+- V1 house LOO rms z: 0.67431 ≈ 0.67 (± 0.005)
+- V1 house LOO RMSE % of range: 1.31199 ≈ 1.3 (± 0.05)
+- E1 v2 LOO cov95: 45 ≈ 45 (± 0)
+- E1 v2 LOO rms z: 0.916087 ≈ 0.92 (± 0.005)
+- E1 v2 LOO RMSE % of range: 3.83648 ≈ 3.8 (± 0.05)
+- N4 v2 LOO cov95: 47 ≈ 47 (± 0)
+- N4 v2 LOO rms z: 0.878495 ≈ 0.88 (± 0.005)
+- N4 v2 LOO RMSE % of range: 2.38828 ≈ 2.4 (± 0.05)
+- N4 v2 CV6 coverage: 0.908333 ≈ 0.908 (± 0.0005)
+- R4 house LOO cov95: 44 ≈ 44 (± 0)
+- R4 house LOO rms z: 1.00945 ≈ 1.01 (± 0.005)
+- R4 house LOO RMSE % of range: 14.9831 ≈ 15 (± 0.05)
+- R4 house LOO Q²: 0.526089 ≈ 0.53 (± 0.005)
+- R4 house CV6 coverage: 0.864583 ≈ 0.865 (± 0.0005)
+- R4 house CV6 rms z: 1.32735 ≈ 1.33 (± 0.005)
+- R4 v2 CV6 coverage: 0.852083 ≈ 0.852 (± 0.0005)
+- R4 v2 CV6 rms z: 1.43507 ≈ 1.44 (± 0.005)
+- gp_trackB_summary.csv: R4 fails rule (iv) under both fit definitions → FLAGGED
+- V1 v2 CV6 coverage: 0.85625 ≈ 0.856 (± 0.0005)
+- V1 v2 CV6 rms z: 1.33109 ≈ 1.33 (± 0.005)
+- V1 v2 LOO cov95: 44 ≈ 44 (± 0)
+- gp_trackB_summary.csv: V1 v2 passes (ii), (iii), fails (iv) → house (the rule agrees in direction with the retired holdout 37/48)
+- N4 v2 LOO NLPD: 4.43886 ≈ 4.439 (± 0.0005)
+- N4 house LOO NLPD: 5.16489 ≈ 5.165 (± 0.0005)
+- V1 house noise / σ_c: 3.96881 ≈ 3.97 (± 0.005)
+- text in committed_configs_trackB.json: 'fit v2 is committed iff (i) converged (>= 2 restarts within 1e-3 n nats of the best MAP); (ii) LOO NLPD below the house fit's by > 2 paired se'
+- text in committed_configs_trackB.json: '(iii) LOO cov95 in [43, 48]; (iv) repeated 6-fold CV (8 held out per fold, 10 random partitions, numpy default_rng(71), hyperparameters refit per fold) pooled coverage >= 0.90 and pooled rms z in [0.7, 1.3]. Else house.'
+- text in committed_configs_trackB.json: 'The holdout (random_E) is RETIRED (exposure 10/24) and was not read.'
+- text in TRACK_B_GP_BO.md: '**R4 is FLAGGED: no fit definition passes (iv)**'
+- text in TRACK_B_GP_BO.md: 'the binomial se of a coverage near 0.90 is ≈ 0.04'
+- text in TRACK_B_GP_BO.md: 'the verdict is a flag, not a measurement of miscalibration'
+- text in TRACK_B_GP_BO.md: 'the CV agrees in direction with the holdout on both copied ids — V1 v2 rejected, E1 v2 accepted'
+- text in TRACK_B_GP_BO.md: 'LOO on a Sobol prefix is optimistic, 54 §13.1b'
+- text in TRACK_B_GP_BO.md: 'R4 latent sd / B_j is 0.15 inside the start hull, 0.20 outside, 0.37 at the vertices, never above 1'
+- text in TRACK_B_GP_BO.md: 'N4 latent sd / B_j is 0.22 in hull, 0.39 outside, 1.53 at the vertices (max 1.85)'
+- A r4 HV fraction min: 0.970915 ≈ 0.971 (± 0.0005)
+- A r4 HV fraction max: 0.980189 ≈ 0.98 (± 0.0005)
+- B r4 HV fraction min: 0.903655 ≈ 0.904 (± 0.0005)
+- B r4 HV fraction max: 0.916827 ≈ 0.917 (± 0.0005)
+- B′ r4 HV fraction min: 0.905701 ≈ 0.906 (± 0.0005)
+- B′ r4 HV fraction max: 0.93245 ≈ 0.932 (± 0.0005)
+- A r0 HV fraction: 0.660058 ≈ 0.66 (± 0.0005)
+- B r0 HV fraction: 0.599437 ≈ 0.599 (± 0.0005)
+- B′ r0 HV fraction: 0.610502 ≈ 0.611 (± 0.0005)
+- A plug-in spread: 0.966112 ≈ 0.966 (± 0.0005)
+- B plug-in spread: 0.855257 ≈ 0.855 (± 0.0005)
+- B′ plug-in spread: 0.825426 ≈ 0.825 (± 0.0005)
+- A random-vertices p95 at r4: 0.918168 ≈ 0.918 (± 0.0005)
+- B vertices p95: 0.794908 ≈ 0.795 (± 0.0005)
+- B′ vertices p95: 0.822057 ≈ 0.822 (± 0.0005)
+- share A→B (A's designs under B's truth): 0.605438 ≈ 0.61 (± 0.005)
+- share B→A: 0.661535 ≈ 0.66 (± 0.005)
+- share B′→A: 0.889477 ≈ 0.89 (± 0.005)
+- share B′→B: 0.79558 ≈ 0.8 (± 0.005)
+- share A→B′: 0.782471 ≈ 0.78 (± 0.005)
+- share B→B′: 0.849244 ≈ 0.85 (± 0.005)
+- share A→A = 1 (diagonal): 1 ≈ 1.0 (± 1e-09)
+- share B→B = 1 (diagonal): 1 ≈ 1.0 (± 1e-09)
+- share Balt→Balt = 1 (diagonal): 1 ≈ 1.0 (± 1e-09)
+- random-vertex floor share, truth A: 0.716582 ≈ 0.72 (± 0.005)
+- random-vertex floor share, truth B: 0.54538 ≈ 0.55 (± 0.005)
+- random-vertex floor share, truth B′: 0.595267 ≈ 0.6 (± 0.005)
+- plug-in-random floor share, truth A: 0.900173 ≈ 0.9 (± 0.005)
+- plug-in-random floor share, truth B: 0.678632 ≈ 0.68 (± 0.005)
+- plug-in-random floor share, truth B′: 0.625358 ≈ 0.63 (± 0.005)
+- random-vertex share band lo, A (recomputed: (min − r0) / (Cell(A,A) − r0)): 0.595729 ≈ 0.6 (± 0.005)
+- random-vertex share band hi, A: 0.816623 ≈ 0.82 (± 0.005)
+- random-vertex share band lo, B (csv 0.398 → printed 0.40; prompt 73 §7 says 0.39): 0.397903 ≈ 0.39 (± 0.01)
+- random-vertex share band hi, B (csv 0.627 → printed 0.63; prompt 73 §7 says 0.62): 0.627088 ≈ 0.62 (± 0.01)
+- random-vertex share band lo, B′: 0.500593 ≈ 0.5 (± 0.005)
+- random-vertex share band hi, B′: 0.677661 ≈ 0.68 (± 0.005)
+- only A→B 0.61 and B→A 0.66 lie inside the receiving column's random-vertex share band; B′→A 0.89 sits at A's plug-in-random floor 0.90; B→B′ 0.85 and A→B′ 0.78 are above both floors (prompt 73 §7 item 1; recomputed from compare_AB_cross.csv)
+- text in TRACK_B_GP_BO.md: 'the share mostly measures the geometric overlap of the two objective spaces, not a transferable BO value'
+- text in TRACK_B_GP_BO.md: 'a move A's truth prices at $10.3M more E1 for 0.10 TWh less V1 (1.608 TWh / $8,135.8M against A's knee 1.711 TWh / $8,125.5M)'
+- text in TRACK_B_GP_BO.md: 'the two fractions are not a ranking of the tracks'
+- text in TRACK_B_GP_BO.md: 'f_Y = the posterior means of Y's committed GPs (Y's emulator truth)'
+- text in compare_AB_tables.md: '| B | best_known | K2 | M-general (all objectives) | 1.000/0.000/0.062/1.000/1.000/1.000 | 1.608, 8136; DOM; 0.027'
+- A r1 exact-vertex fraction (emulator, 5 lanes × 8): 0.525 ≈ 0.525 (± 1e-06)
+- B r1 vertex fraction: 0.125 ≈ 0.125 (± 1e-06)
+- B′ r1 vertex fraction: 0.225 ≈ 0.225 (± 1e-06)
+- A wall s per round: 8.50366 ≈ 8.5 (± 0.05)
+- B wall s per round: 31.6912 ≈ 31.7 (± 0.05)
+- B′ wall s per round: 27.2781 ≈ 27.3 (± 0.05)
+- A qNEHVI s per round: 6.91 ≈ 6.9 (± 0.05)
+- B qNEHVI s per round: 30.195 ≈ 30.2 (± 0.05)
+- B′ qNEHVI s per round: 25.75 ≈ 25.8 (± 0.051)
+- emulator_E_summary_committed.json pass_fail: 's0 r4 0.971–0.980' (A)
+- text in EMULATOR_BO.md: 'Both optima are still box vertices outside the data.'
+- one round of q = 12 → HV fraction (mmB): 0.959964 ≈ 0.96 (± 0.0005)
+- one round of q = 8 (mmB): 0.938966 ≈ 0.939 (± 0.0005)
+- one round of q = 16 (mmB): 0.973906 ≈ 0.974 (± 0.0005)
+- one round of q = 4 (mmB): 0.872433 ≈ 0.872 (± 0.0005)
+- largest |paired Δ vs q = 8| at 48 new runs, either truth (HV per PCM run flat over q 4–16): 0.00337163 ≈ 0.0034 (± 0.0001)
+- posterior-mean V1 regret after one round, q = 12 (B): 0.619035 ≈ 0.619 (± 0.0005)
+- same at q = 16: 0.617829 ≈ 0.618 (± 0.0005)
+- same at q = 8: 0.858789 ≈ 0.859 (± 0.0005)
+- core-h per round per track, fast (q = 12): 252 ≈ 252 (± 0.5)
+- core-h per round per track, slow: 535.2 ≈ 535 (± 0.5)
+- core-h two tracks, fast: 504 ≈ 504 (± 0.5)
+- core-h two tracks, slow: 1070.4 ≈ 1070 (± 0.5)
+- share of option C, lo %: 7.06278 ≈ 7 (± 0.1)
+- share of option C, hi %: 31.8571 ≈ 32 (± 0.2)
+- P(all 12 tasks fast) per track: 0.0176386 ≈ 0.018 (± 0.0005)
+- P(any slow) per track = 1 − 0.018: 0.982361 ≈ 0.98 (± 0.005)
+- batch_size_E_queue.csv q = 12: 24 tasks / 96 slots, wall 6.5 / 12.8 h, landing 08:30 / 14:48 for a 02:00 submission
+- batch_size_E_calibration.csv q = 12: Binomial(12, 0.95) 5–95 % band 10–12; C2 cov95 ≤ 7; C3 n3 ≥ 4
+- text in BATCH_SIZE_E.md: '**Decision: q = 12 on both tracks**'
+- text in BATCH_SIZE_E.md: 'BO statistics: ACCEPT WITH NOTES, q = 12; budget / execution: ACCEPT WITH NOTES, q = 12'
+- text in BATCH_SIZE_E.md: 'The executor's first pick was q = 16'
+- text in BATCH_SIZE_E.md: '**(i) Prompt 21 was a smoke, not a study.**'
+- text in BATCH_SIZE_E.md: 'a larger batch buys nights, not efficiency'
+- text in BATCH_SIZE_E.md: 'the ledger's q = 8 C2 (cov95 ≤ 4 of 12) is effectively disabled (false alarm 1.6e-08)'
+- arms_E.json q: 12 ≈ 12 (± 0)
+- arms_E.json: q = 12, part B, hold_after_round 1, one seed lane per arm, C2(12) = 7 / C3(12) = 4
+- landing_R.json: all 29 pool ids (every PCM run returns all of them): 29 ≈ 29 (± 0)
+- A τ_res (HV units): 4.47414 ≈ 4.474 (± 0.0005)
+- B τ_res (HV units): 9.32687 ≈ 9.327 (± 0.0005)
+- A HV_0 at R: 1.00918 ≈ 1.00918 (± 5e-06)
+- B HV_0 at R: 1.91735 ≈ 1.91735 (± 5e-06)
+- round_records.json proposed_at: A 2026-11-30 19:57:35 UTC (14:57 EST), B 22:00:08 UTC (17:00 EST)
+- text in ROUND_LOG.md: 'AMENDMENT 2026-11-30, PROVISIONAL'
+- text in ROUND_LOG.md: 'AMENDMENT 2026-11-30, PROVISIONAL'
+- both ROUND_LOG.md headers name the plan block 'AMENDMENT 2026-11-30' while ERCOT_BO_PLAN.md names it 'AMENDMENT 2026-12-01' (cited as an inconsistency)
+- A predicted HV gain / τ_res: 98.6609 ≈ 98.7 (± 0.05)
+- B predicted HV gain / τ_res: 8.08257 ≈ 8.1 (± 0.05)
+- A predicted HV gain (×1e13): 4.41423 ≈ 4.41 (± 0.005)
+- B predicted HV gain (×1e12): 7.53851 ≈ 7.54 (± 0.005)
+- A predicted gain as % of HV_0: 43.7409 ≈ 44 (± 0.5)
+- B predicted gain as % of HV_0: 39.3174 ≈ 39 (± 0.5)
+- A min pairwise distance (u): 0.0702845 ≈ 0.07 (± 0.0005)
+- B min pairwise distance (u): 0.277265 ≈ 0.277 (± 0.0005)
+- A min distance to the starts: 0.39435 ≈ 0.39 (± 0.005)
+- A max distance to the starts: 0.816987 ≈ 0.82 (± 0.005)
+- B min distance to the starts: 0.383455 ≈ 0.38 (± 0.005)
+- B max distance to the starts: 0.942139 ≈ 0.94 (± 0.005)
+- design_matrix.csv: A r1 has 163 at pmax 12/12, 270 at pmax 10/12; B r1 has 140 = 0 and 274 = pmax 12/12, 163 at pmax 9/12 (the plan AMENDMENT 2026-12-01 arm-B paragraph says '10 of 12 have 163 at pmax'; the design matrix gives 9 — the csv value is printed)
+- nearest cross-arm pair B12 ↔ A4 (u): 0.0168776 ≈ 0.017 (± 0.0005)
+- B row 12: site 146 at 4.5 MW (vs 0 in A row 4): 4.52319 ≈ 4.5 (± 0.05)
+- lowest observed E1 ($M; rts_criteria_E_candidates.csv y_min): 8107.63 ≈ 8107.63 (± 0.005)
+- lowest observed N4 (line-h; = the observed ideal): 3777 ≈ 3777 (± 0)
+- A rows 11/10/5/1: smallest E1 shortfall below the lowest observed ($M): 8.80527 ≈ 9 (± 0.5)
+- A rows 11/10/5/1: largest E1 shortfall below the lowest observed ($M): 22.7551 ≈ 23 (± 0.5)
+- A row 4: tightest E1 band ($M): 2.68189 ≈ 2.68 (± 0.005)
+- A row 4 V1 sd (k MWh), second to row 9: 53.2321 ≈ 53.2 (± 0.05)
+- A row 9 V1 sd (k MWh): 52.4501 ≈ 52.5 (± 0.05)
+- B rows 2/8: N4 predicted below the observed ideal, smallest (sd units): 1.59255 ≈ 1.6 (± 0.05)
+- B rows 2/8: largest (sd units): 2.00727 ≈ 2.0 (± 0.05)
+- B row 3 = 110+163+270+274 at pmax (B's K2 knee, compare_AB_tables.md); row 9 interior with the smallest R4 sd
+- SUBMITTED markers: A array 1845252 / collector 1845253; B array 1845459 / collector 1845460
+- git log c1b1dd3..c98e8e1: 19 commits incl. 009f8af, 3160241, abda3c5, 9dfae7e, b2479f3 and the bot commits dbc0858 / 7bfd551
+- bot commit times (git %ci, -0500): dbc0858 16:15:43 (arm A SUBMITTED), 7bfd551 17:07:41 (arm B SUBMITTED)
+- text in ERCOT_BO_PLAN.md: '## AMENDMENT 2026-12-01 (PROVISIONAL — Kay's 11-30 overnight instruction; PI to ratify): first real round (prompt 72; appendable, §10)'
+- text in ERCOT_BO_PLAN.md: '| D11 |'
+- text in ERCOT_BO_PLAN.md: '| D1 | E-D7 = 48 (n* = 48, mixed fit as committed: V1 house fallback, E1 v2)'
+- text in ERCOT_BO_PLAN.md: 'per round per track 12 × 21 = **252 core-h (fast node)** / 12 × 44.6 ≈ **535 core-h (slow node)**'
+- text in ERCOT_BO_PLAN.md: 'predicted HV gain (posterior means added at R) 7.54e12 = **8.1 τ_res** (A: 98.7 τ_res — the two rulers are in different HV units and are not comparable across arms)'
+- text in ERCOT_BO_PLAN.md: '**D7 cross-arm duplicate report (vs `waves/methods_E_qnehvi_s0_r1`): 0 exact duplicates (1e-10 in u)** — nearest cross-arm pair B row 12 ↔ A row 4 at 0.017 u'
+- text in ERCOT_BO_PLAN.md: 'NO out-of-sample-calibrated fit exists for R4'
+- text in ERCOT_BO_PLAN.md: 'The first real round is run before the PI has ratified D1–D11'
+- text in PROGRESS.md: 'Tests 89 green (methods_E + emulator + rts_rule_E)'
+- text in PROGRESS.md: 'PHASE 2a.1 (machinery-review BLOCKER)'
+- text in PROGRESS.md: '`submit_state_E` array qsub carries `-o waves/<wave> -j y`'
+- text in PROGRESS.md: 'Python `repo_lock` via `git rev-parse --git-dir` (same flock file as the shell scripts)'
+- text in PROGRESS.md: 'Item 9 stale text: README (M general, lanes from config'
+- text in PROGRESS.md: '`dry_round_E.py` aligned ("sets differ", n0 + q − 1, D4 / D9 / D10 report lines) — not re-run (25 min'
+- text in PROGRESS.md: 'Tests: 54 -> 64 green'
+- text in PROGRESS.md: 'Tests 66 green'
+- text in EMULATOR_BO.md: '## 8. What remains before a real launch (pre-launch checklist, 55 Part B)'
+- text in EMULATOR_BO.md: '13. CRC: `acquire_E_job.sh --check-env`, `GAP_DECISION.json` present, `submit_ready_E.sh --dry-run`, then one lane first.'
+- text in PROGRESS.md: '`init-all --arm qnehvi` locally: every Part B assert + the pre-flight'
+- text in PROGRESS.md: 'D7 (deferred per §7 items 2 / 12)'
+- text in PROGRESS.md (external; frozen): 'track B = (E1, R4, N4), M = 3, PROVISIONAL by majority (stats ACCEPT WITH NOTES · audience ACCEPT WITH NOTES · power systems REJECT → (V1, E1, R4))'
+- text in PROGRESS.md (external; frozen): '**q DECIDED = 12 on both tracks** (70 acceptance: BO stats ACCEPT WITH NOTES q = 12 · budget/exec ACCEPT WITH NOTES q = 12)'
+- text in PROGRESS.md (external; frozen): '**71 ACCEPTED ×2 (stats · audience, both WITH NOTES):**'
+- text in PROGRESS.md (external; frozen): '**72 arm A r1 reviewed: BO stats GO**'
+- text in PROGRESS.md (external; frozen): '**Machinery review NO-GO → one BLOCKER**: array qsub has no `-o`'
+- text in PROGRESS.md (external; frozen): 'BO review of B's r1 GO (batch lives on the N4-vs-E1 face 140 = 0 / 274 = 1'
+- text in PROGRESS.md (external; frozen): 'array 1845252 (12 tasks, all started 16:15:41 on d12chas350/348 + d32cepyc128, 4 slots each) + collector 1845253 (hqw, held on the array'
+- text in PROGRESS.md (external; frozen): 'Array 1845459 (12 tasks, all started on d32cepyc127) + collector 1845460 (hqw)'
+- text in PROGRESS.md (external; frozen): 'check-env PASS; dry-run showed exactly array + collector'
+- text in PROGRESS.md (external; frozen): '**HANDOFF (strategy session hit its usage limit'
+- text in PROGRESS.md (external; frozen): '71 executor was rate-limited once more and resumed'
+- text in PROGRESS.md (external; frozen): '**HANDOFF 2 (usage limit hit again):**'
+- text in PROGRESS.md (external; frozen): 'reviewers read the memo's own evidence as favouring B′ over B'
+- text in PROGRESS.md (external; frozen): 'The deck (73) uses git/qstat times. The plan block is named "AMENDMENT 2026-12-01".'
+- text in 69-ercot-objective-rts-criteria.md (external; frozen): '## 6. v1 → v1.1 (2026-11-30, reviews: GP/statistics · ERCOT power systems · exec-feasibility'
+- text in 70-ercot-batch-size-study.md (external; frozen): '## 9. v1 → v1.1 (2026-11-30, reviews: BO statistics · audience (Kay) · CRC/exec'
+- text in 71-ercot-trackB-gp-bo.md (external; frozen): '## 8. v1 → v1.1 (2026-11-30, review: execution feasibility'
+- text in 71-ercot-trackB-gp-bo.md (external; frozen): '## 9. v1 → v1.1 continued (2026-11-30, review: GP/BO statistics'
+- text in 72-ercot-real-round1-launch.md (external; frozen): '## 7. v1 → v1.1 (2026-11-30, review: CRC / SGE execution'
+- text in 72-ercot-real-round1-launch.md (external; frozen): '(BO-machinery review)'
+- text in 73-ercot-ab-comparison-deck.md (external; frozen): '68: 0 pre / strategy look; 69: 3 pre + 3 acceptance; 70: 3 + 2; 71: 2 + 2; 72: 2 pre + 1 proposal review per arm + 1 machinery review'
+- text in 73-ercot-ab-comparison-deck.md (external; frozen): 'Landing window: tonight's actual = 21:30–05:00 EST (first A run landed 21:55 EST after 4 h 40 min)'
+- text in 73-ercot-ab-comparison-deck.md (external; frozen): 'the random-vertex SHARE band (min–max over the vertex baseline) is A 0.60–0.82, B 0.39–0.62, B′ 0.50–0.68'
+- text in 73-ercot-ab-comparison-deck.md (external; frozen): '"29 candidate outputs" → "all 29 pool ids (landing_R.json)"'
+- text in 73-ercot-ab-comparison-deck.md (external; frozen): 'Rule (iii) "R4 refit at n = 60 passes (iv)" is a manual step'
+- text in 73-ercot-ab-comparison-deck.md (external; frozen): '"≥ 10/12 in band" = the Binomial(12, 0.95) 5–95 % band and is the strategy's stricter reading; the ledger's live gate is C2 cov95 ≤ 7'
+- --results pending: extracts/<wave>/COLLECTED absent and no graded r1 ledger entry for both arms
+- text in RTS_RULE_SELECTION.md: 'R4: −0.742, −0.761, τ −0.577 → DISTINCT'
+- text in RTS_RULE_SELECTION.md: 'N4: 0.763, 0.774, τ 0.586 → DISTINCT'
+- text in RTS_RULE_SELECTION.md: 'N4: 0.956, 0.950, τ 0.821 → BORDERLINE'
+- text in RTS_RULE_SELECTION.md: 'V1: 0.957, 0.966, τ 0.858 → BORDERLINE'
+- text in RTS_RULE_SELECTION.md: 'R4 seat defensible but 0.526 crosses the bar inside its own sampling spread'
+- text in RTS_RULE_SELECTION.md: '(V1, E1, R4) is an equally faithful reading'
+- text in RTS_RULE_SELECTION.md: 'the E-D3 slate (all six sites nonzero, near-equal relief/MW) hides location'
+- text in compare_AB_tables.md: 'B: SEATED (69 R2 WELL-MODELLED 0.936; R6 SENSITIVE; the one clean trade-off E1–N4 −0.946)'
+- text in design_space_E_2026-11-24.json: 'Rule v2 is pre-registered unchanged for the next dataset, which is its real test.'
+- text in KNEE_UNCERTAINTY_E.md: 'The first real round cannot resolve a one-bar V1 difference anywhere in the box.'
+- text in ERCOT_BO_PLAN.md: 'Kay releases by renaming the lane file and removing the wave marker'
+- text in ERCOT_BO_PLAN.md: 'more than q/2 replicate slots → REVIEW flag'
+- emulator_B_summary.json pass_fail 1, 2, 6, 7 PASS; 8: '0.904–0.917 (mean 0.911)'
+- text in TRACK_B_GP_BO.md: 'its LOO RMSE ratio is still 1.0 at n = 44 → 48 under v2 with a non-monotone curve'
+- text in KNEE_UNCERTAINTY_E.md: 'The knee is one vertex, on every front.'
+- text in TRACK_B_GP_BO.md: 'A's K1 knee (140+163+270+274) is non-dominated under all three truths'
+- text in ROUND_LOG.md: 'Stop NOW: `touch analysis/methods_E/qnehvi/s0/STOP` on the CRC clone, then qdel the lane's JIDs.'
