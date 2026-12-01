@@ -195,8 +195,9 @@ notes(s, SRC_LINES[k] + ". Say: the same 48 Sobol runs were read by two selectio
 # =============================================================================
 # 2. ANSWER
 # =============================================================================
-s, k = slide("Both methods pick E1 and split on one hairline threshold; the two first real rounds are running, "
-             "and today's decisions are the ratifications and the r2 rule",
+s, k = slide("Both methods pick E1 and split on one hairline threshold; both first real rounds landed and graded, and today's decisions are "
+             "the ratifications, the r2 releases and the r2 rule" if F.AL is not None else
+             "Both methods pick E1 and split on one hairline threshold; the two first real rounds are running, and today's decisions are the ratifications and the r2 rule",
              "rts_criteria_E_decision.json; gp_trackB_summary.csv; compare_AB_cross.csv; SUBMITTED markers + git %ci")
 rows2 = [
     ("VECTORS", ACCENT,
@@ -463,9 +464,11 @@ def cal_line(t):
 
 
 BOTH = F.AL is not None
-s, k = slide(f"Round 1 {'landed on both arms' if BOTH else 'is running on arm A and landed on arm B'} ({F.TASKS2} PCM runs, SUBMITTED {F.SUBMIT_TIME['A'].split(' EST')[0]} / "
-             f"{F.SUBMIT_TIME['B'].split(' EST')[0]} EST 11-30 under Kay's per-night grant, before PI ratification); every run adds data to both GPs, but B's 12 designs are worth "
-             f"about a random vertex to A (share {F.SHARE[('B', 'A')]:.2f})",
+s, k = slide((f"Round 1 landed on both arms ({F.TASKS2} PCM runs, SUBMITTED {F.SUBMIT_TIME['A'].split(' EST')[0]} / {F.SUBMIT_TIME['B'].split(' EST')[0]} EST 11-30 under Kay's "
+              f"per-night grant, before PI ratification); on real runs each arm's batch is about as good on the other vector as on its own (pooled fronts A {F.XG['V1E1'][0]} / B {F.XG['V1E1'][1]} "
+              f"and {F.XG['E1R4N4'][0]} / {F.XG['E1R4N4'][1]})") if BOTH else
+             (f"Round 1 is running on arm A and landed on arm B ({F.TASKS2} PCM runs, SUBMITTED {F.SUBMIT_TIME['A'].split(' EST')[0]} / {F.SUBMIT_TIME['B'].split(' EST')[0]} EST 11-30 under Kay's "
+              f"per-night grant, before PI ratification); every run adds data to both GPs, but B's 12 designs are worth about a random vertex to A (share {F.SHARE[('B', 'A')]:.2f})"),
              "waves/<wave>/{design_matrix,predictions}.csv + SUBMITTED; r1_table_E.py --json; ledgers + round_records; wallclock.csv")
 text_box(s, Inches(0.35), Inches(1.03), Inches(12.65), Inches(0.5),
          f"Authority: {SUBMIT}, on Kay's instruction under the per-night qsub grant, before PI ratification (arrays {F.JID['A'][0]} / {F.JID['B'][0]}); "
@@ -492,7 +495,8 @@ if BOTH:
 if BOTH:
     XG = F.XG
     bul8.append(f"Pooled cross-grade of the 24 r1 runs (strategy, pool_row on extracts, 12-01; not a file): non-dominated A {XG['V1E1'][0]} / B {XG['V1E1'][1]} under (V1, E1); "
-                f"{XG['E1R4N4'][0]} / {XG['E1R4N4'][1]} under both M = 3 vectors; {XG['lowest_V1_run']} has the lowest V1 of all 24 ({XG['lowest_V1_TWh']:.4f} TWh).")
+                f"{XG['E1R4N4'][0]} / {XG['E1R4N4'][1]} under both M = 3 vectors; {XG['lowest_V1_run']} has the lowest V1 of all 24 ({XG['lowest_V1_TWh']:.4f} TWh). "
+                f"The emulator said B's designs deliver {F.SHARE[('B', 'A')]:.2f} of A's gain (B0b); the real runs say overlap.")
 else:
     bul8.append(f"q = {F.Q} (70): HV per run flat for q 4–16; one round of 12 → {F.R1HV[12]:.3f} (mmB); B3. Landing window {F.LANDING_WINDOW}; B took {F.BL['wall_h'][0]:.1f}–{F.BL['wall_h'][1]:.1f} h per task (wallclock.csv).")
 bullets(s, Inches(0.35), Inches(5.55) if BOTH else Inches(6.18), Inches(12.7), Inches(1.5) if BOTH else Inches(0.9), bul8, size=13, space_after=2)
@@ -551,8 +555,8 @@ rows = [["decision", "options", "cost", "recommendation (Kay's proposal, not the
         ["(2) Continue an arm to r2 iff",
          f"(i) ≥ {F.BAND12[0]}/{F.Q} r1 points inside the 95 % band per objective (Binomial(12, 0.95) 5–95 %; live gate C2 cov95 ≤ {F.C2_12}); "
          "(ii) realized HV gain ≥ 0.5 × predicted (strategy's proposal); "
-         f"(iii) B only: R4 refit at n = 60 passes criterion (iv) and LOO Q² ≥ 0.5; Q² < 0.5 → collapse to (E1, N4) (pre-registered, slide {SL['walk']}); (iv) fail with Q² ≥ 0.5 → HOLD_FOR_KAY — MANUAL"
-         + (f"; RUN (prompt 74): R4 house FAIL ({F.CV60[('R4', 'house')]['cv6_cov95']:.3f} / {F.CV60[('R4', 'house')]['cv6_rms_z']:.2f}), N4 v2 FAIL ({F.CV60[('N4', 'v2')]['cv6_cov95']:.3f} / {F.CV60[('N4', 'v2')]['cv6_rms_z']:.2f})" if F.CV60 is not None else ""),
+         f"(iii) B only: R4 refit at n = 60 passes criterion (iv) and LOO Q² ≥ 0.5; Q² < 0.5 → collapse to (E1, N4) (pre-registered); (iv) fail → HOLD_FOR_KAY — MANUAL"
+         + (f"; RUN (74): R4 FAIL ({F.CV60[('R4', 'house')]['cv6_cov95']:.3f} / {F.CV60[('R4', 'house')]['cv6_rms_z']:.2f}), N4 FAIL ({F.CV60[('N4', 'v2')]['cv6_cov95']:.3f} / {F.CV60[('N4', 'v2')]['cv6_rms_z']:.2f})" if F.CV60 is not None else ""),
          f"r2 per arm {F.COREH[0]:.0f}–{F.COREH[1]:.0f} core-h; wall {F.WALLH[0]} h all-fast / {F.WALLH[1]} h any-slow",
          f"Adopt (i)–(iii). B vs the rule: (i) N4 {F.BL['CAL']['N4']['cov95']}/12 FAIL (C2 fired), E1 {F.BL['CAL']['E1']['cov95']}/12 · R4 {F.BL['CAL']['R4']['cov95']}/12 pass; "
          + (f"(ii) {F.BL['gain_frac']:.2f} PASS; (iii) FAIL (0.878 / 0.898, prompt 74) → B's r2 stays HELD; the reviewer's CONTINUE was conditional on (iv)." if F.CV60 is not None
@@ -560,14 +564,21 @@ rows = [["decision", "options", "cost", "recommendation (Kay's proposal, not the
          + (" A pending." if F.AL is None else f" A: (i) " + ", ".join(f"{o} {F.AL['CAL'][o]['cov95']}/12" for o in F.AL['objs']) + f"; (ii) {F.AL['gain_frac']:.2f} PASS → may continue on HOLD release."),
          "BO reviewer: r2 gate N4 ≥ 10/12 and |z_N4| < 2 on r2 rows 3 / 4; a second N4 ≤ 7/12, or R4 CV rms z > 1.3 with coverage < 0.85 → STOP before r3."],
         ["(3) Approve the r1 cross-grading", f"score B's 12 runs in (V1, E1) and A's 12 in (E1, R4, N4) from the same slim tables (every run carries all {F.N_POOL_IDS} ids); HV gain under each truth"
-         + (f". First pass (strategy, 12-01; not a file): A {F.XG['V1E1'][0]} / B {F.XG['V1E1'][1]} non-dominated under (V1, E1), {F.XG['E1R4N4'][0]} / {F.XG['E1R4N4'][1]} under M = 3 (slide 8)" if F.AL is not None else ""),
-         "none (analysis only)", "Approve: this is the real cross-evaluation that replaces the emulator shares (backup B0b).", "Nothing: both arms' outputs carry every id."],
+         + (" (first pass on slide 8; strategy, 12-01; not a file)" if F.AL is not None else ""),
+         "none (analysis only)",
+         (f"Done (first pass): A {F.XG['V1E1'][0]} / B {F.XG['V1E1'][1]} under (V1, E1), {F.XG['E1R4N4'][0]} / {F.XG['E1R4N4'][1]} under both M = 3 vectors — overlap; ratify the method and let the executor commit it as a file."
+          if F.AL is not None else "Approve: this is the real cross-evaluation that replaces the emulator shares (backup B0b)."),
+         "Nothing: both arms' outputs carry every id."],
         ["(4) M = 2 (A) vs B vs B′", f"V1–N4 min(r_P, r_S) {F.V1N4_R:.3f} vs the 0.96 bar (90 % [0.931, 0.974]); N4's extra front points 4 of 5 within its LOO RMSE; R4 FLAGGED (Q² {g[('R4', 'house')]['r2']:.2f}); the memo's own evidence favours B′",
-         "no new runs", "Decide after r1 grades and the cross-grade (row 3); until then both arms continue under rule (2).", "The cross-grade: if one vector's designs deliver the other's gain, the split is moot."],
+         "no new runs",
+         ("The cross-grade shows overlap, so the split is moot for what gets found; decide M = 2 vs 3 by physics / reporting (which knee is reported), not by r1 results."
+          if F.AL is not None else "Decide after r1 grades and the cross-grade (row 3); until then both arms continue under rule (2)."),
+         "The cross-grade: if one vector's designs deliver the other's gain, the split is moot."],
         ["(5) r2 budget", f"A only / A + B / A + B′ (B′ has no runs: its init round = 12 runs); CRC allocation remaining: not in files",
-         f"{F.COREH[0]:.0f}–{F.COREH[1]:.0f} core-h per arm", "A only until the real cross-grade.",
+         f"{F.COREH[0]:.0f}–{F.COREH[1]:.0f} core-h per arm",
+         (f"A r2 now (rule (2) passes on (ii); {F.AL['CAL']['V1']['cov95']}/12 on V1 noted); B r2 after N4 / R4 re-modelling." if F.AL is not None else "A only until the real cross-grade."),
          f"B's designs beat A's vertex floor (share > {F.FLOOR_V['A']:.2f})."]]
-shp11 = table(s, Inches(0.35), Inches(1.0), Inches(12.65), rows, col_widths=[1.3, 4.5, 1.45, 3.3, 2.1], size=13, row_h=Inches(0.42))
+shp11 = table(s, Inches(0.35), Inches(1.0), Inches(12.65), rows, col_widths=[1.25, 4.35, 1.4, 3.65, 2.0], size=13, row_h=Inches(0.4))
 shp11.table.rows[0].height = Inches(0.42)
 F.text_has(F.PLAN, "Kay releases by renaming the lane file and removing the wave marker", "more than q/2 replicate slots → REVIEW flag")
 notes(s, SRC_LINES[k] + ". Row (1): plan AMENDMENT 2026-12-01 D1–D11 (asserted); sunk core-h: batch_size_E_queue.csv coreh_two_tracks fast / slow. Row (2): "
