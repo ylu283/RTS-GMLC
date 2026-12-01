@@ -566,7 +566,7 @@ rows = [["decision", "options", "cost", "recommendation (Kay's proposal, not the
          "no new runs", "Decide after r1 grades and the cross-grade (row 3); until then both arms continue under rule (2).", "The cross-grade: if one vector's designs deliver the other's gain, the split is moot."],
         ["(5) r2 budget", f"A only / A + B / A + B′ (B′ has no runs: its init round = 12 runs); CRC allocation remaining: not in files",
          f"{F.COREH[0]:.0f}–{F.COREH[1]:.0f} core-h per arm", "A only until the real cross-grade.",
-         f"B's designs beat A's random-vertex floor under truth A (share > {F.FLOOR_V['A']:.2f})."]]
+         f"B's designs beat A's vertex floor (share > {F.FLOOR_V['A']:.2f})."]]
 shp11 = table(s, Inches(0.35), Inches(1.0), Inches(12.65), rows, col_widths=[1.3, 4.5, 1.45, 3.3, 2.1], size=13, row_h=Inches(0.42))
 shp11.table.rows[0].height = Inches(0.42)
 F.text_has(F.PLAN, "Kay releases by renaming the lane file and removing the wave marker", "more than q/2 replicate slots → REVIEW flag")
