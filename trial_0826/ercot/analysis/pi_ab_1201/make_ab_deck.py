@@ -17,9 +17,11 @@ import re
 import sys
 from pathlib import Path
 
+import numpy as np
+
 HERE = Path(__file__).resolve().parent
 _ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-_ap.add_argument("--results", choices=("pending", "landed"), required=True)
+_ap.add_argument("--results", required=True, help="per arm, e.g. A=pending,B=landed (one word applies to both arms)")
 _ap.add_argument("--out", default="ercot_ab_selection.pptx")
 ARGS = _ap.parse_args()
 sys.path.insert(0, str(HERE))
@@ -36,9 +38,21 @@ import make_ab_figs as MF  # noqa: E402
 from deck_lib import (ACCENT, ACCENT2, INK, MUTED, WARN, card, content_slide, figure, new_deck,  # noqa: E402
                       notes, section_slide, table, text_box)
 
-F.check_results_mode(ARGS.results)
-if ARGS.results == "landed":
-    raise SystemExit("--results landed: the graded-round slide is not written yet (rebuild as v1.2 when results land)")
+RES = F.check_results_mode(ARGS.results)
+if RES["A"] == "landed":
+    raise SystemExit("arm A landed content is not written yet (v1.3)")
+assert RES["B"] == "landed" and F.BL is not None, "v1.2 is the arm-B-landed build"
+RES_LABEL = f"B {RES['B'].upper()} · A {RES['A'].upper()}"
+REV = ('BO review of arm B r1 (11-30; the reviewer\'s reading, not a file): "N4\'s miss is a mean-shift from over-smoothness, not band width: the v2 fit\'s lengthscales of '
+       '5.3–7.4 u on sites 110/140/146/163 make the GP treat those sites as near-irrelevant and extrapolate the interior trend with small sd into the u_110 = 0 corner that the '
+       'Sobol starts never sampled (2/48 starts with u_110, u_140 < 0.2); the five u_110 = 0 rows average z +1.9, the six u_110 = 1 rows ≈ 0, and the largest |z| sit on the '
+       'smallest sd — over-confidence, not noise (no replicates; §A.3 mechanism excluded). R4\'s miss is two rows (4, 6; +327 on/offs at the lowest-MW design, 996 MW); the other '
+       'ten have rms z 0.95. The search worked (gain 0.78 of predicted; new bests E1 and N4 ×3; all 12 r1 designs enter the r2 non-dominated set); the n = 60 refit absorbed the '
+       'shift as noise (N4 noise 0.49 → 0.87 σ_c), not as mean structure. Recommendation: CONTINUE to r2 with C2 recorded, after running criterion (iv) CV at n = 60 for R4 and '
+       'N4 (manual, minutes); r2 gate: N4 ≥ 10/12 in band and |z_N4| < 2 on r2 rows 3/4; a second N4 ≤ 7/12, or R4 CV rms z > 1.3 with coverage < 0.85, → STOP before r3 for a '
+       'refit with tighter lengthscale priors or a 110 × 270 interaction term." The checkable numbers (mean z +1.9 over the five u_110 = 0 rows, ≈ 0 over the six u_110 = 1 rows, '
+       '+327 on/offs at 996 MW, rms z over the other ten R4 rows, lengthscales 5.3–7.4 u, r1 designs in the r2 non-dominated set, 2 of 48 starts) are recomputed at build and '
+       'logged beside the reviewer\'s values in ASSERTIONS.md (the file value is what the slides print).')
 for src in (HERE / "make_ab_deck.py", HERE / "ab_facts.py", HERE / "make_ab_figs.py"):
     if "[FILL" + "]" in src.read_text():
         raise SystemExit(f"{src.name} still contains a fill-in marker")
@@ -137,7 +151,7 @@ def scripts_pass(prs_):
 MF.copy_figs(); MF.crops(); MF.equations()
 prs = new_deck()
 SL = {"answer": 2, "walk": 3, "agree": 4, "disagree": 5, "gp": 6, "sunk": 7, "round": 8, "cannot": 9, "decision": 10,
-      "math": 12, "overlap": 13, "B0": 14, "B1": 15, "B2": 16, "B3": 17, "B4": 18, "B5": 19, "B6": 20, "B7": 21}
+      "math": 12, "overlap": 13, "B0": 14, "B1": 15, "B2": 16, "B3": 17, "B4": 18, "B5": 19, "B6": 20, "B7": 21, "B8a": 22, "B8b": 23}
 A_STR = "A = (V1, E1), M = 2"; B_STR = "B = (E1, R4, N4), M = 3"; BP_STR = "B′ = (V1, E1, R4), M = 3"
 g = F.GPROW
 hv = lambda t: f"{F.HVR4[t][0]:.3f}–{F.HVR4[t][1]:.3f}"  # noqa: E731
@@ -154,10 +168,10 @@ k = nxt()
 s = section_slide(prs, f"ERCOT TX-123BT · TWO SELECTION METHODS, ONE DATASET · 1-ON-1 · {DATE}",
                   "Two selection methods, one dataset: what changes downstream",
                   f"rule v2 (track {A_STR}) vs RTS-GMLC criteria (track {B_STR}, PROVISIONAL) → GPs → emulator BO → the first real round "
-                  f"(two arms, q = {F.Q} each, RUNNING; results {ARGS.results.upper()})\n"
+                  f"(two arms, q = {F.Q} each; results: {RES_LABEL})\n"
                   f"Kay Lu · data state ercot/tx123 @ {F.TX123} · every number read from its source file at build"
-                  + (f"\nAt build the tx123 tip was {F.TX123_TIP}: arm B's r1 had landed and been graded (r2 proposed under HOLD_FOR_KAY); arm A pending. "
-                     "This deck is the pre-landing build (results PENDING); the landed-results rebuild is v1.2." if F.TX123_TIP != F.TX123 else ""), n=k)
+                  + f"\nArm B round 1 landed {F.BL['collected_est']} EST and is graded; r2 proposed and HELD. Arm A pending at this data state."
+                  + (f" At build the tx123 tip was {F.TX123_TIP}, past this data state: rebuild." if F.TX123_TIP != F.TX123 else ""), n=k)
 for sh in s.shapes:
     if sh.has_text_frame and sh.text_frame.text.startswith("Two selection"):
         for r_ in sh.text_frame.paragraphs[0].runs:
@@ -194,15 +208,15 @@ rows2 = [
      f"A↔B shares ({F.SHARE[('A', 'B')]:.2f}, {F.SHARE[('B', 'A')]:.2f}) are inside the random-vertex band; B′ transfers more "
      f"({F.SHARE[('Balt', 'A')]:.2f} of A's gain) — overlap, not value (plug-in truths; references differ by M); real "
      "cross-grading of the 24 runs replaces this."),
-    ("REAL ROUND 1 · PENDING", WARN,
-     f"q = {F.Q} on both arms; {SUBMIT}; arrays {F.JID['A'][0]} / {F.JID['B'][0]}; landing window {F.LANDING_WINDOW}. "
-     f"Predicted HV gain A {F.GAIN_PCT['A']:.0f} %, B {F.GAIN_PCT['B']:.0f} % of each arm's HV_0. "
-     f"The {F.TASKS2} real PCM runs were submitted on Kay's instruction under the per-night grant before PI ratification; "
-     f"if not ratified they still land as data (sunk {SUNK})."),
+    ("REAL ROUND 1 · B LANDED · A PENDING", WARN,
+     f"q = {F.Q} on both arms; {SUBMIT}. B landed {F.BL['collected_est']} EST (12/12 in {F.BL['wall_h'][0]:.1f}–{F.BL['wall_h'][1]:.1f} h): gain "
+     f"{F.BL['gain_tau']:.2f} τ_res = {100 * F.BL['gain_frac']:.0f} % of predicted; in band E1 {F.BL['CAL']['E1']['cov95']}/12 · R4 {F.BL['CAL']['R4']['cov95']}/12 · "
+     f"N4 {F.BL['CAL']['N4']['cov95']}/12 → C2 REVIEW on N4; r2 proposed, HELD. A pending. The {F.TASKS2} runs were submitted on Kay's instruction under the "
+     f"per-night grant before PI ratification; they land as data either way (sunk {SUNK})."),
 ]
 y = 1.12
 for lab, col, txt in rows2:
-    hh = 1.15 if lab.startswith("GP") else (1.22 if lab.startswith("REAL") else 0.92)
+    hh = 1.1 if lab.startswith("GP") else (1.35 if lab.startswith("REAL") else 0.88)
     chip(s, Inches(0.45), Inches(y + 0.05), Inches(2.0), Inches(hh - 0.1), lab, col, size=13)
     text_box(s, Inches(2.6), Inches(y), Inches(10.35), Inches(hh), txt, size=14, anchor=MSO_ANCHOR.MIDDLE)
     y += hh + 0.04
@@ -393,8 +407,26 @@ text_box(s, Inches(0.35), Inches(1.03), Inches(12.65), Inches(0.5),
          size=13, bold=True, color=ACCENT, space_after=0)
 LOOK = {"A": [(11, "no-110 vertex; E1 predicted below the lowest observed"), (10, "no-110 vertex"), (5, "no-110 vertex"), (1, "near-corner: 110 at 23.8 MW"),
               (6, "A's knee 140+163+270+274"), (4, "163+270+274; tightest E1 band")],
-        "B": [(2, "N4 predicted below the observed ideal"), (8, "N4 predicted below the observed ideal"), (9, "interior; cleanest R4 test (smallest R4 sd)"),
-              (3, "B's K2 knee 110+163+270+274"), (12, "146 at 4.5 MW vs A row 4: smoothness check")]}
+        "B": [(2, "N4 inside its band"), (8, f"new best N4 (−{F.BL['N4_below_ideal']:.0f} h vs ideal)"), (9, "interior; cleanest R4 test"),
+              (3, "B's K2 knee 110+163+270+274"), (12, "146 at 4.5 MW; A row 4 pending"), (6, f"new best E1 (−${F.BL['E1_below_ideal_M']:.0f}M); R4 z {F.BL['Z'][5, 1]:+.2f}"),
+              (4, f"R4 z {F.BL['Z'][3, 1]:+.2f}, N4 z {F.BL['Z'][3, 2]:+.2f} outside")]}
+
+
+def ZS(z):
+    return f"{z:+.2f}".replace("-", "−")
+
+
+def r1_rows_B_obs(sel, why=True):
+    hdr = ["#", "u (110 … 274)", "ΣMW", "E1 $M pred→obs (z)", "R4 pred→obs (z)", "N4 pred→obs (z)"] + (["why look"] if why else [])
+    out = [hdr]
+    for i, w_ in sel:
+        r = F.R1["B"]["rows"][i - 1]; j = i - 1
+        assert r["row"] == i
+        out.append([str(i), ustr(r["u"]), f"{float(F.DM['B'].loc[i, 'pem_mw']):,.0f}",
+                    f"{r['E1_mean'] / 1e6:,.1f}→{F.BL['REAL'][j, 0] / 1e6:,.1f} ({ZS(F.BL['Z'][j, 0])})",
+                    f"{r['R4_mean']:,.0f}→{F.BL['REAL'][j, 1]:,.0f} ({ZS(F.BL['Z'][j, 1])})",
+                    f"{r['N4_mean']:,.0f}→{F.BL['REAL'][j, 2]:,.0f} ({ZS(F.BL['Z'][j, 2])})"] + ([w_.replace("-", "−") if w_.startswith("R4 z") else w_] if why else []))
+    return out
 
 
 def r1_rows(t, rows_sel=None, why=False):
@@ -423,24 +455,30 @@ def r1_rows(t, rows_sel=None, why=False):
     return out
 
 
-text_box(s, Inches(0.35), Inches(1.6), Inches(12.65), Inches(0.26),
-         f"Look first (full tables: B6) — arm A: {F.NVERT['A']} vertices, 0/12 in hull, gain {F.GAIN_PCT['A']:.0f} % of HV_0; "
-         f"arm B: {F.NVERT['B']} vertices + 8 on the 140=0/274=1 face, gain {F.GAIN_PCT['B']:.0f} %", size=13, bold=True, color=ACCENT, space_after=0)
-table(s, Inches(0.35), Inches(1.9), Inches(12.65), r1_rows("A", LOOK["A"], why=True), col_widths=[0.4, 1.9, 0.75, 1.25, 1.3, 0.35, 6.7], size=13, row_h=Inches(0.27))
-table(s, Inches(0.35), Inches(3.95), Inches(12.65), r1_rows("B", LOOK["B"], why=True), col_widths=[0.4, 1.65, 0.75, 1.2, 1.3, 1.1, 0.35, 5.9], size=13, row_h=Inches(0.27))
-bullets(s, Inches(0.35), Inches(5.72), Inches(12.7), Inches(1.33), [
-    f"A: rows 11 / 10 / 5 (the no-110 vertices whose E1 is predicted ${min(F.BELOW[r_] for r_ in (11, 10, 5)):.1f}–{max(F.BELOW[r_] for r_ in (11, 10, 5)):.1f}M below the lowest observed) and row 1 (near-corner, 110 at 23.8 MW); "
-    f"row 6 = the knee; row 4 = 163+270+274 (tightest E1 band ${F.E1SD_A.loc[4] / 1e6:.2f}M). B: rows 2 / 8 (N4 {min(F.N4Z.values()):.1f}–{max(F.N4Z.values()):.1f} sd below the observed ideal), row 9, row 3 (B's knee), row 12 ↔ A row 4 at {F.NEAREST_D:.3f} u.",
-    f"q = {F.Q} (70): HV per run flat for q 4–16; one round of 12 → {F.R1HV[12]:.3f} vs 8 → {F.R1HV[8]:.3f} vs 16 → {F.R1HV[16]:.3f} (mmB); refit payoff equal at 12 and 16 (V1 regret {F.REG[12]:.3f} vs {F.REG[16]:.3f} B); backup B3. "
-    f"Landing window {F.LANDING_WINDOW} (the study's 14:48 assumed a 02:00 submission); P(any slow) {F.PSLOW:.2f} per arm; wall {F.WALLH[0]} / {F.WALLH[1]} h; machinery BLOCKER (array -o / -j y) fixed before submission.",
-], size=13, space_after=2)
+text_box(s, Inches(0.35), Inches(1.55), Inches(12.65), Inches(0.26),
+         f"Arm A (pending; predictions): {F.NVERT['A']} vertices, 0/12 in hull, predicted gain {F.GAIN_PCT['A']:.0f} % of HV_0 — look first (full tables: B6)",
+         size=13, bold=True, color=ACCENT, space_after=0)
+table(s, Inches(0.35), Inches(1.82), Inches(12.65), r1_rows("A", LOOK["A"], why=True), col_widths=[0.4, 1.9, 0.75, 1.25, 1.3, 0.35, 6.7], size=13, row_h=Inches(0.26))
+text_box(s, Inches(0.35), Inches(3.72), Inches(12.65), Inches(0.26),
+         f"Arm B (landed {F.BL['collected_est']} EST; predicted → observed, z): {F.NVERT['B']} vertices + 8 on the 140=0/274=1 face; realized gain {F.BL['gain_tau']:.2f} τ_res = {100 * F.BL['gain_frac']:.0f} % of predicted (B8)",
+         size=13, bold=True, color=ACCENT, space_after=0)
+table(s, Inches(0.35), Inches(3.99), Inches(12.65), r1_rows_B_obs(LOOK["B"], why=True), col_widths=[0.35, 1.6, 0.65, 2.45, 2.25, 2.15, 3.2], size=13, row_h=Inches(0.26))
+bullets(s, Inches(0.35), Inches(6.18), Inches(12.7), Inches(0.9), [
+    f"B calibration at q = 12: E1 rms z {F.BL['CAL']['E1']['rms_z']:.2f} mean z {MINUS(F.BL['CAL']['E1']['mean_z'], 2)}; R4 {F.BL['CAL']['R4']['rms_z']:.2f} / {MINUS(F.BL['CAL']['R4']['mean_z'], 2)}; "
+    f"N4 {F.BL['CAL']['N4']['rms_z']:.2f} / {MINUS(F.BL['CAL']['N4']['mean_z'], 2)}; in band E1 {F.BL['CAL']['E1']['cov95']}/12 · R4 {F.BL['CAL']['R4']['cov95']}/12 · N4 {F.BL['CAL']['N4']['cov95']}/12 → C2 REVIEW on N4 (gate ≤ {F.C2_12}); "
+    f"no guardrail flags; r2 proposed and HELD. A: rows 11 / 10 / 5 = no-110 vertices (E1 predicted ${min(F.BELOW[r_] for r_ in (11, 10, 5)):.1f}–{max(F.BELOW[r_] for r_ in (11, 10, 5)):.1f}M below the lowest observed).",
+    f"q = {F.Q} (70): HV per run flat for q 4–16; one round of 12 → {F.R1HV[12]:.3f} (mmB); B3. Landing window {F.LANDING_WINDOW}; B took {F.BL['wall_h'][0]:.1f}–{F.BL['wall_h'][1]:.1f} h per task (wallclock.csv).",
+], size=13, space_after=1)
 notes(s, SRC_LINES[k] + ". Rows: r1_table_E.py --json (run at build; u, vertex flag, hull count, predicted HV gain / τ_res) checked against waves/<wave>/design_matrix.csv "
          "and predictions.csv; ΣMW printed from design_matrix.csv pem_mw (A row 9 = 1,286.52 → 1,287). Station counts recomputed from design_matrix.csv (B: 163 at pmax "
          "9/12 — the amendment's arm-B paragraph says 10 of 12; the csv value governs). Authority and sunk cost: SUBMITTED markers, git %ci of dbc0858 / 7bfd551, admin "
          "PROGRESS 'all started 16:15:41', batch_size_E_queue.csv (coreh_two_tracks fast / slow), landing_R.json (29 ids). Share 0.66: compare_AB_cross.csv. Batch-size row: "
          "batch_size_E_summary.csv (mmB r1_hv_frac_mean, pm_opt_V1_regret_B_r1_mean). Landing window: prompt 73 §7 item 3 (CRC qstat). Look-first rows: predictions.csv vs "
          "rts_criteria_E_candidates.csv y_min (E1 8107.63 $M; N4 3777 line-h); reviewer wording from admin PROGRESS (72 r1 reviews). BLOCKER: PROGRESS.md prompt 72 phase 2a.1. "
-         f"Predicted gains in τ_res units (A {F.GAIN_TAU['A']:.1f}, B {F.GAIN_TAU['B']:.1f}; different rulers) are in backup B6.")
+         f"Predicted gains in τ_res units (A {F.GAIN_TAU['A']:.1f}, B {F.GAIN_TAU['B']:.1f}; different rulers) are in backup B6. B observed values: ROUND_LOG.md / "
+         "round_records.json 'realized' (the collected pool rows); z = (observed − predicted) / predicted sd from predictions.csv; per-objective rms z, mean z, cov95 "
+         "recomputed and asserted against the ledger calibration block; landing 22:20 EST = git %ci of the COLLECTED bot commit af914e2; task walls from "
+         "extracts/<wave>/wallclock.csv. The strategy poll's 'A: 6 of 12 landed at 22:30 EST' is not a file and is not printed. " + REV)
 
 # =============================================================================
 # 9. What this night cannot show
@@ -455,7 +493,9 @@ bullets(s, Inches(0.45), Inches(1.2), Inches(12.4), Inches(5.8), [
     "C2 on R4 is nearly powerless, so 'no flag' is not 'calibrated'.",
     f"Emulator BO ≈ plug-in on a self-consistent truth: the truth is the committed GP's own posterior mean, so A's BO ends {F.HVR4['A'][0]:.3f}–{F.HVR4['A'][1]:.3f} against a no-search spread of {F.SPREAD['A']:.3f}. "
     "The cross-evaluation inherits this: shares measure overlap, not value (backup B0b).",
-    "One seed lane per arm (D2), one round, cap 4: no seed-dispersion claim, no stop-rule evidence (τ_exact = 0 → cap only; τ_res report-only).",
+    f"One round, one lane per arm (D2): no seed-dispersion claim, no stop-rule evidence (τ_exact = 0 → cap only; τ_res report-only). N4's v2 band (fit noise "
+    f"{F.REC['B']['fit_info']['N4']['noise_over_sigma_c']:.2f} σ_c) was too narrow on the 140 = 0 / 274 = pmax face: {F.BL['CAL']['N4']['cov95']}/12 in band, rms z {F.BL['CAL']['N4']['rms_z']:.2f}, "
+    f"C2 REVIEW; the r2 refit on n = 60 raised it to {F.BL['r2']['fit_info']['N4']['noise_over_sigma_c']:.2f} σ_c.",
     f"Both vectors are PROVISIONAL: B by {VOTE} with a co-equal B′; A's rule v2 is post hoc (disclosed) and pre-registered unchanged for the next dataset.",
     "D1–D11 are PROVISIONAL (Kay's 11-30 overnight instruction; PI to ratify); the first real round ran before ratification, under the per-night qsub grant. "
     "Both ROUND_LOG headers name the plan block 'AMENDMENT 2026-11-30'; the plan names it 'AMENDMENT 2026-12-01' (a known inconsistency).",
@@ -484,8 +524,9 @@ rows = [["decision", "options", "cost", "recommendation (Kay's proposal, not the
          "(ii) realized HV gain ≥ 0.5 × predicted (strategy's proposal); "
          f"(iii) B only: R4 refit at n = 60 passes criterion (iv) and LOO Q² ≥ 0.5; Q² < 0.5 → collapse to (E1, N4) (pre-registered, slide {SL['walk']}); (iv) fail with Q² ≥ 0.5 → HOLD_FOR_KAY — MANUAL",
          f"r2 per arm {F.COREH[0]:.0f}–{F.COREH[1]:.0f} core-h; wall {F.WALLH[0]} h all-fast / {F.WALLH[1]} h any-slow",
-         "Adopt (i)–(iii) now, before the results land; (i) is the strategy's stricter reading of C2.",
-         "r1 lands with a C2 / C3 REVIEW flag, or realized gain below 0.5 × predicted."],
+         f"Adopt (i)–(iii). B vs the rule: (i) N4 {F.BL['CAL']['N4']['cov95']}/12 FAIL (C2 fired), E1 {F.BL['CAL']['E1']['cov95']}/12 · R4 {F.BL['CAL']['R4']['cov95']}/12 pass; "
+         f"(ii) {F.BL['gain_frac']:.2f} PASS; (iii) not run → B HELD. A pending. BO reviewer (11-30; not the files'): CONTINUE B to r2 after the criterion-(iv) CV at n = 60.",
+         "BO reviewer: r2 gate N4 ≥ 10/12 and |z_N4| < 2 on r2 rows 3 / 4; a second N4 ≤ 7/12, or R4 CV rms z > 1.3 with coverage < 0.85 → STOP before r3."],
         ["(3) Approve the r1 cross-grading", f"score B's 12 runs in (V1, E1) and A's 12 runs in (E1, R4, N4) from the same slim tables (every run carries all {F.N_POOL_IDS} ids); report HV gain under each truth",
          "none (analysis only)", "Approve: this is the real cross-evaluation that replaces the emulator shares (backup B0b).", "Nothing: both arms' outputs carry every id."],
         ["(4) M = 2 (A) vs B vs B′", f"V1–N4 min(r_P, r_S) {F.V1N4_R:.3f} vs the 0.96 bar (90 % [0.931, 0.974]); N4's extra front points 4 of 5 within its LOO RMSE; R4 FLAGGED (Q² {g[('R4', 'house')]['r2']:.2f}); the memo's own evidence favours B′",
@@ -493,7 +534,7 @@ rows = [["decision", "options", "cost", "recommendation (Kay's proposal, not the
         ["(5) r2 budget", f"A only / A + B / A + B′ (B′ has no runs: its init round = 12 runs, {F.COREH[0]:.0f}–{F.COREH[1]:.0f} core-h)",
          f"{F.COREH[0]:.0f}–{F.COREH[1]:.0f} core-h per arm; allocation remaining: not in files", "A only until the real cross-grade.",
          f"B's designs beat A's random-vertex floor under truth A (share > {F.FLOOR_V['A']:.2f})."]]
-shp11 = table(s, Inches(0.35), Inches(1.05), Inches(12.65), rows, col_widths=[1.6, 5.0, 1.7, 2.4, 1.95], size=13, row_h=Inches(0.72))
+shp11 = table(s, Inches(0.35), Inches(1.05), Inches(12.65), rows, col_widths=[1.45, 4.35, 1.5, 2.95, 2.4], size=13, row_h=Inches(0.68))
 shp11.table.rows[0].height = Inches(0.42)
 F.text_has(F.PLAN, "Kay releases by renaming the lane file and removing the wave marker", "more than q/2 replicate slots → REVIEW flag")
 notes(s, SRC_LINES[k] + ". Row (1): plan AMENDMENT 2026-12-01 D1–D11 (asserted); sunk core-h: batch_size_E_queue.csv coreh_two_tracks fast / slow. Row (2): "
@@ -501,8 +542,8 @@ notes(s, SRC_LINES[k] + ". Row (1): plan AMENDMENT 2026-12-01 D1–D11 (asserted
          "q = 12 (coreh_per_round fast / slow; round_wall_h all-fast / any-slow); (ii) 0.5 × predicted has no file source (strategy's proposal); (iii) is a manual step "
          "(gp_trackB.py CV path; prompt 73 §7 item 10); the Q² < 0.5 collapse is pre-registered in RTS_RULE_SELECTION.md §3. Row (3): landing_R.json 29 ids. "
          "Row (4): rts_criteria_E_decision.json adjudication_number; TRACK_B_GP_BO.md executor's reading; admin PROGRESS 71 acceptance. Row (5): queue csv q = 12 "
-         "per-arm core-h; no file states the CRC allocation remaining. Every 'recommendation' is Kay's proposal (strategy session), not a file statement. The "
-         "next-dataset hybrid is backup B0's closing line.")
+         "per-arm core-h; no file states the CRC allocation remaining. Every 'recommendation' is Kay's proposal (strategy session), not a file statement; row (2)'s "
+         "CONTINUE line and its 'what would change it' are the BO reviewer's (message 11-30), checkable numbers asserted at build (B8 notes). The next-dataset hybrid is backup B0's closing line. " + REV)
 
 # =============================================================================
 # Backup divider
@@ -511,7 +552,7 @@ k = nxt()
 section_slide(prs, "BACKUP", "Backup slides B0a–B7 and Appendices A–D",
               "B0a the BO problem and the two selection operators (math) · B0b emulator overlap check (cross-evaluation shares) · B0 method table · "
               "B1 track-B emulator HV and knee · B2 track-B GP curves and CV · B3 batch-size study · B4 prompt-72 code changes and tests · "
-              "B5 knee point (67 B6 copy) · B6 the two r1 design tables in full · B7 CRC submission record · "
+              "B5 knee point (67 B6 copy) · B6 the two r1 design tables in full · B7 CRC submission record · B8 arm B round 1 landed (1/2 predicted / observed / z; 2/2 the r2 proposal, held) · "
               "A process log (git times) · B the 13-item checklist after 72 · C AMENDMENT 2026-12-01 verbatim · D review verdicts", n=k)
 SRC_LINES[k] = ""
 
@@ -727,6 +768,57 @@ F.text_has(F.PLAN, "after init (72 phase 2b, local, 2026-12-01)")
 notes(s, SRC_LINES[k] + ". JIDs: SUBMITTED markers (asserted); times: round_records.json proposed_at (UTC) and git %ci (-0500); node lines: admin PROGRESS 11-30 "
          "entries (external; frozen in external_snippets.json). 20:55 = 16:15:43 + 4 h 40 min (prompt 73 §7 item 3, strategy poll). This deck used no ssh and read no extracts.")
 
+# B8 (1/2) arm B round 1 landed
+s, k = slide(f"B8 (1/2) · Arm B round 1 landed {F.BL['collected_est']} EST: 12 of 12 in {F.BL['wall_h'][0]:.1f}–{F.BL['wall_h'][1]:.1f} h; HV gain {F.BL['gain_tau']:.2f} τ_res = "
+             f"{100 * F.BL['gain_frac']:.0f} % of predicted; in band E1 {F.BL['CAL']['E1']['cov95']}/12 · R4 {F.BL['CAL']['R4']['cov95']}/12 · N4 {F.BL['CAL']['N4']['cov95']}/12 → C2 REVIEW on N4",
+             "qnehvi_B/s0/{ledger,round_records}.json + ROUND_LOG.md; waves/…qnehviB_s0_r1/predictions.csv; extracts/…/wallclock.csv")
+assert k == SL["B8a"], k
+table(s, Inches(0.35), Inches(1.05), Inches(12.65), r1_rows_B_obs([(i, "") for i in range(1, 13)], why=False),
+      col_widths=[0.45, 2.3, 0.9, 3.1, 3.0, 2.9], size=13, row_h=Inches(0.26))
+cal = F.BL["CAL"]
+text_box(s, Inches(0.35), Inches(4.62), Inches(12.65), Inches(2.4), [
+    (f"Calibration at q = 12 (ledger): E1 rms z {cal['E1']['rms_z']:.2f}, mean z {MINUS(cal['E1']['mean_z'], 2)}, {cal['E1']['cov95']}/12 inside the 95 % band, {cal['E1']['n_abs_z_gt3']} with |z| > 3 · "
+     f"R4 {cal['R4']['rms_z']:.2f}, {MINUS(cal['R4']['mean_z'], 2)}, {cal['R4']['cov95']}/12, {cal['R4']['n_abs_z_gt3']} · N4 {cal['N4']['rms_z']:.2f}, {MINUS(cal['N4']['mean_z'], 2)}, {cal['N4']['cov95']}/12, {cal['N4']['n_abs_z_gt3']}. "
+     f"Gates: C2 cov95 ≤ {F.C2_12} → fired on N4 (REVIEW only); C3 n|z| > 3 ≥ {F.C3_12} → not reached. Guardrails R3 / N3 / N1_off: no flag; SUSPECT 0; no HALT.", {"size": 13}),
+    (f"HV at R: {F.HV0_REAL['B'] / 1e13:.4f}e13 → {F.BL['hv'] / 1e13:.4f}e13 (n = {F.BL['n']}); realized gain {F.BL['gain'] / 1e12:.2f}e12 = {F.BL['gain_tau']:.2f} τ_res vs predicted {F.GAIN['B'] / 1e12:.2f}e12 = "
+     f"{F.GAIN_TAU['B']:.1f} τ_res ({100 * F.BL['gain_frac']:.0f} %). New bests: E1 row {F.BL['best_E1_row']} ${F.BL['best_E1'] / 1e6:,.1f}M = ${F.BL['E1_below_ideal_M']:.0f}M below the start ideal "
+     f"${F.E1_YMIN / 1e6:,.2f}M; N4 row {F.BL['best_N4_row']} {F.BL['best_N4']:,.0f} line-h = {F.BL['N4_below_ideal']:.0f} h below the start ideal {F.N4_YMIN:,.0f}; no new R4 best. "
+     f"Timeline: tasks started {F.BL['start_est']} EST, last ended {F.BL['end_est']}, COLLECTED committed {F.BL['collected_est']} (af914e2), graded + r2 proposed 22:22 (c464859).", {"size": 13}),
+    (f"BO review of arm B r1 (11-30; the reviewer's reading): N4's miss is a mean-shift from over-smoothness, not band width — lengthscales 5.3–7.4 u on sites 110/140/146/163, extrapolated into the "
+     f"u_110 = 0 corner the starts never sampled ({F.BL['starts_low_110_140']}/48 with u_110, u_140 < 0.2): the five u_110 = 0 rows average N4 z {F.BL['z_N4_u110_0']:+.1f}, the six u_110 = 1 rows ≈ {F.BL['z_N4_u110_1']:+.1f}. "
+     f"R4's miss is rows 4 and 6 (+327 on/offs at the lowest-MW design, 996 MW); the other ten have rms z {F.BL['r4_rms_other']:.2f} (reviewer: 0.95). {F.BL['r1_in_r2_nd']} of 12 r1 designs enter the r2 non-dominated set. Full text and the recommendation: notes, slide {SL['decision']}.", {"size": 13, "color": MUTED}),
+], size=13, space_after=4)
+notes(s, SRC_LINES[k] + ". Observed = round_records.json r1 'realized' (collected pool rows; = ROUND_LOG incumbents 'observed'); predicted = predictions.csv; z recomputed; "
+         "rms z / mean z / cov95 / n|z|>3 asserted equal to the ledger calibration block (ASSERTIONS.md). Gain, τ_res ratio, flags, C2/C3: ledger entry round 1. Start ideals: "
+         "rts_criteria_E_candidates.csv y_min. Times: wallclock.csv epochs (America/New_York) and git %ci of af914e2 / c464859. " + REV)
+
+# B8 (2/2) r2 proposal, held
+r2 = F.BL["r2"]
+s, k = slide(f"B8 (2/2) · Arm B round 2 proposed on n = 60 and HELD (HOLD_FOR_KAY): 12 designs, {F.BL['r2_vertex']} exact vertices; the refit raised N4's noise from "
+             f"{F.REC['B']['fit_info']['N4']['noise_over_sigma_c']:.2f} to {r2['fit_info']['N4']['noise_over_sigma_c']:.2f} σ_c",
+             "qnehvi_B/s0/round_records.json (r2), HOLD_FOR_KAY_r2.md; waves/…qnehviB_s0_r2/{design_matrix,predictions}.csv, HOLD marker")
+assert k == SL["B8b"], k
+rows = [["#", "u (110 … 274)", "ΣMW", "E1 $M pred ± sd", "R4 pred ± sd", "N4 pred ± sd", "v"]]
+for i in range(1, 13):
+    u_ = F.BL["r2_u"][i - 1]; p_ = F.BL["r2_pred"].loc[i]
+    rows.append([str(i), ustr(u_), f"{float(F.BL['r2_dm'].loc[i, 'pem_mw']):,.0f}", f"{p_['E1_pred_mean'] / 1e6:,.1f} ± {p_['E1_pred_sd'] / 1e6:.1f}",
+                 f"{p_['R4_pred_mean']:,.0f} ± {p_['R4_pred_sd']:.0f}", f"{p_['N4_pred_mean']:,.0f} ± {p_['N4_pred_sd']:.0f}",
+                 "Y" if bool(np.all((u_ <= 1e-9) | (u_ >= 1 - 1e-9))) else ""])
+table(s, Inches(0.35), Inches(1.05), Inches(12.65), rows, col_widths=[0.45, 2.5, 0.9, 2.6, 2.4, 2.4, 0.4], size=13, row_h=Inches(0.26))
+text_box(s, Inches(0.35), Inches(4.62), Inches(12.65), Inches(2.4), [
+    (f"Proposed {r2['proposed_at'][11:19]} UTC = 22:22 EST on the n = 60 refit (acq seed {r2['acq_seed']}, qNEHVI {r2['qnehvi_seconds']:.1f} s); refit LOO rms z E1 {r2['loo_rms_z']['E1']:.2f} · R4 {r2['loo_rms_z']['R4']:.2f} · "
+     f"N4 {r2['loo_rms_z']['N4']:.2f}; fit noise / σ_c E1 {r2['fit_info']['E1']['noise_over_sigma_c']:.2f}, N4 {r2['fit_info']['N4']['noise_over_sigma_c']:.2f} (R4 house). "
+     f"Re-proposal radius 0.05 u: no re-optimisation, no replicate slots; cross-arm duplicates 0.", {"size": 13}),
+    ("HOLD (D10): `submit_ready_E.sh` submits nothing for this lane while `s0/HOLD_FOR_KAY_r2.md` and `waves/methods_E_qnehviB_s0_r2/HOLD_FOR_KAY` exist; the array exits 1 on the wave marker. "
+     "Release = Kay: `git mv` the lane file to `HOLD_r2_RELEASED.md`, `git rm` the wave marker, commit, push, record the decision in PROGRESS.md, then `submit_ready_E.sh --no-hold`.", {"size": 13}),
+    (f"Against decision row (2): (i) N4 {F.BL['CAL']['N4']['cov95']}/12 FAIL (C2 fired), E1 / R4 pass; (ii) {F.BL['gain_frac']:.2f} PASS; (iii) R4 refit criterion (iv) at n = 60: manual, not run → B stays HELD until Kay reads this.", {"size": 13, "bold": True, "color": ACCENT}),
+], size=13, space_after=4)
+F.text_has(F.ME / "qnehvi_B" / "s0" / "HOLD_FOR_KAY_r2.md", "`git mv analysis/methods_E/qnehvi_B/s0/HOLD_FOR_KAY_r2.md analysis/methods_E/qnehvi_B/s0/HOLD_r2_RELEASED.md`",
+           "`bash analysis/methods_E/submit_ready_E.sh --no-hold`")
+notes(s, SRC_LINES[k] + ". Designs: round_records.json round 2 designs_u (asserted 12 × 6) and waves/methods_E_qnehviB_s0_r2/design_matrix.csv (pem_mw); predictions: "
+         "predictions.csv of that wave; fit_info / loo_rms_z / qnehvi_seconds / acq_seed: the round-2 record; HOLD mechanics and release: HOLD_FOR_KAY_r2.md (asserted). "
+         "Nothing here was submitted; the wave marker is present.")
+
 # Appendix A (three slides)
 verdict = {"8ec3817": "69 stage 1", "0a2afbc": "69 stage 2", "46e30d0": "69 acceptance: stats · audience ACCEPT WITH NOTES, power systems REJECT → B′",
            "b1e0c5b": "70 study (first pick q = 16)", "73f0cad": "70 acceptance ×2 ACCEPT WITH NOTES → q = 12",
@@ -846,11 +938,11 @@ with open(HERE / "SLIDE_TEXT.md", "w") as fh:
         if sl.has_notes_slide and sl.notes_slide.notes_text_frame.text.strip():
             fh.write("**Notes:** " + sl.notes_slide.notes_text_frame.text.strip() + "\n\n")
 with open(HERE / "OUTLINE.md", "w") as fh:
-    fh.write(f"# ERCOT A-vs-B selection deck — outline (prompt 73 v1.1 + review round, {DATE}; {ARGS.out}; results {ARGS.results})\n\n")
+    fh.write(f"# ERCOT A-vs-B selection deck — outline (prompt 73 v1.2: arm B round 1 landed, {DATE}; {ARGS.out}; results {ARGS.results})\n\n")
     fh.write("Built by `make_ab_deck.py` on `deck_lib.py` (byte copy of pi_overnight_1124's) and the ND group-meeting template. Slides 1–10 = main "
              "(title · answer · track-B walk · agreement/threshold · where they disagree · GPs · submitted-before-ratification (sunk vs decide) · real round "
-             "(look-first rows) · what this cannot show · decision page); slide 11 = Backup divider; B0a (math), B0b (emulator overlap check), B0–B7; "
-             "Appendices A (3 slides), B, C (verbatim amendment, 5 slides), D.\n\n")
+             "(look-first rows; arm B predicted → observed) · what this cannot show · decision page); slide 11 = Backup divider; B0a (math), B0b (emulator overlap check), B0–B7, "
+             "B8 (2 slides: arm B round 1 landed, r2 held); Appendices A (3 slides), B, C (verbatim amendment, 5 slides), D.\n\n")
     fh.write(f"## Slide list (as built, {len(prs.slides)} slides)\n\n| # | Title | Figures | Source line |\n|---|---|---|---|\n")
     counts = {}
     for sl_, _ in L.FIGURES_USED:

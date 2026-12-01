@@ -1,8 +1,8 @@
-# ERCOT A-vs-B selection deck — outline (prompt 73 v1.1 + review round, 2026-12-01; ercot_ab_selection.pptx; results pending)
+# ERCOT A-vs-B selection deck — outline (prompt 73 v1.2: arm B round 1 landed, 2026-12-01; ercot_ab_selection.pptx; results A=pending,B=landed)
 
-Built by `make_ab_deck.py` on `deck_lib.py` (byte copy of pi_overnight_1124's) and the ND group-meeting template. Slides 1–10 = main (title · answer · track-B walk · agreement/threshold · where they disagree · GPs · submitted-before-ratification (sunk vs decide) · real round (look-first rows) · what this cannot show · decision page); slide 11 = Backup divider; B0a (math), B0b (emulator overlap check), B0–B7; Appendices A (3 slides), B, C (verbatim amendment, 5 slides), D.
+Built by `make_ab_deck.py` on `deck_lib.py` (byte copy of pi_overnight_1124's) and the ND group-meeting template. Slides 1–10 = main (title · answer · track-B walk · agreement/threshold · where they disagree · GPs · submitted-before-ratification (sunk vs decide) · real round (look-first rows; arm B predicted → observed) · what this cannot show · decision page); slide 11 = Backup divider; B0a (math), B0b (emulator overlap check), B0–B7, B8 (2 slides: arm B round 1 landed, r2 held); Appendices A (3 slides), B, C (verbatim amendment, 5 slides), D.
 
-## Slide list (as built, 31 slides)
+## Slide list (as built, 33 slides)
 
 | # | Title | Figures | Source line |
 |---|---|---|---|
@@ -27,13 +27,15 @@ Built by `make_ab_deck.py` on `deck_lib.py` (byte copy of pi_overnight_1124's) a
 | 19 | B5 · Reference (deck 67 B6): on A's emulator all seven fronts share one knee vertex, 140+163+270+274 at pmax (1.711 TWh, $8,125.5M) | 1 | Source: analysis/emulator_E/figs/fig_knee_committed.png (68; crop as deck 67 v1.2 B6); KNEE_UNCERTAINTY_E.md §1 |
 | 20 | B6 · The two round-1 design tables in full: arm A 7 vertices (gain 98.7 τres), arm B 4 vertices + 8 on the 140=0/274=1 face (gain 8.1 τres; different rulers) | 0 | Source: waves/<wave>/{design_matrix,predictions}.csv; r1_table_E.py --json (at build); ledgers (τ_res, HV_0) |
 | 21 | B7 · CRC submission record: two arrays of 12 tasks, two collectors held on them, times from git and qstat | 0 | Source: waves/<wave>/SUBMITTED; git %ci of dbc0858 / 7bfd551; round_records.json proposed_at; admin PROGRESS (qstat; frozen) |
-| 22 | Appendix A (1/3): process log — SHA · commit time (git %ci, 2026, EST) · subject · review / event; oldest first | 0 | Source: git log --format='%h %ci %s' c1b1dd3..c98e8e1; reviews: admin PROGRESS 11-30 (frozen); prompts 69–72 review sections |
-| 23 | Appendix A (2/3): process log — SHA · commit time (git %ci, 2026, EST) · subject · review / event; oldest first | 0 | Source: git log --format='%h %ci %s' c1b1dd3..c98e8e1; reviews: admin PROGRESS 11-30 (frozen); prompts 69–72 review sections |
-| 24 | Appendix A (3/3): process log — SHA · commit time (git %ci, 2026, EST) · subject · review / event; oldest first | 0 | Source: git log --format='%h %ci %s' c1b1dd3..c98e8e1; reviews: admin PROGRESS 11-30 (frozen); prompts 69–72 review sections |
-| 25 | Appendix B: the 55 Part B checklist (EMULATOR_BO.md §8, 13 items) after prompt 72 — all 13 closed, six of them PROVISIONALLY (D-items) | 0 | Source: EMULATOR_BO.md §8; plan AMENDMENT 2026-12-01 (D1–D11); PROGRESS.md prompt 72 phases; admin PROGRESS (check-env) |
-| 26 | Appendix C (1/5): ERCOT_BO_PLAN.md AMENDMENT 2026-12-01, verbatim | 0 | Source: ERCOT_BO_PLAN.md (the block from its header to the next '## ') |
-| 27 | Appendix C (2/5): ERCOT_BO_PLAN.md AMENDMENT 2026-12-01, verbatim | 0 | Source: ERCOT_BO_PLAN.md (the block from its header to the next '## ') |
-| 28 | Appendix C (3/5): ERCOT_BO_PLAN.md AMENDMENT 2026-12-01, verbatim | 0 | Source: ERCOT_BO_PLAN.md (the block from its header to the next '## ') |
-| 29 | Appendix C (4/5): ERCOT_BO_PLAN.md AMENDMENT 2026-12-01, verbatim | 0 | Source: ERCOT_BO_PLAN.md (the block from its header to the next '## ') |
-| 30 | Appendix C (5/5): ERCOT_BO_PLAN.md AMENDMENT 2026-12-01, verbatim | 0 | Source: ERCOT_BO_PLAN.md (the block from its header to the next '## ') |
-| 31 | Appendix D: review verdicts — every reviewer, every round (prompts 68–72) | 0 | Source: RTS_RULE_SELECTION.md §3 (69); BATCH_SIZE_E.md §0 (70); admin PROGRESS 11-30 (71, 72; frozen); prompts' review sections |
+| 22 | B8 (1/2) · Arm B round 1 landed 22:20 EST: 12 of 12 in 4.6–4.9 h; HV gain 6.33 τres = 78 % of predicted; in band E1 11/12 · R4 10/12 · N4 7/12 → C2 REVIEW on N4 | 0 | Source: qnehvi_B/s0/{ledger,round_records}.json + ROUND_LOG.md; waves/…qnehviB_s0_r1/predictions.csv; extracts/…/wallclock.csv |
+| 23 | B8 (2/2) · Arm B round 2 proposed on n = 60 and HELD (HOLD_FOR_KAY): 12 designs, 4 exact vertices; the refit raised N4's noise from 0.49 to 0.87 σc | 0 | Source: qnehvi_B/s0/round_records.json (r2), HOLD_FOR_KAY_r2.md; waves/…qnehviB_s0_r2/{design_matrix,predictions}.csv, HOLD marker |
+| 24 | Appendix A (1/3): process log — SHA · commit time (git %ci, 2026, EST) · subject · review / event; oldest first | 0 | Source: git log --format='%h %ci %s' c1b1dd3..c98e8e1; reviews: admin PROGRESS 11-30 (frozen); prompts 69–72 review sections |
+| 25 | Appendix A (2/3): process log — SHA · commit time (git %ci, 2026, EST) · subject · review / event; oldest first | 0 | Source: git log --format='%h %ci %s' c1b1dd3..c98e8e1; reviews: admin PROGRESS 11-30 (frozen); prompts 69–72 review sections |
+| 26 | Appendix A (3/3): process log — SHA · commit time (git %ci, 2026, EST) · subject · review / event; oldest first | 0 | Source: git log --format='%h %ci %s' c1b1dd3..c98e8e1; reviews: admin PROGRESS 11-30 (frozen); prompts 69–72 review sections |
+| 27 | Appendix B: the 55 Part B checklist (EMULATOR_BO.md §8, 13 items) after prompt 72 — all 13 closed, six of them PROVISIONALLY (D-items) | 0 | Source: EMULATOR_BO.md §8; plan AMENDMENT 2026-12-01 (D1–D11); PROGRESS.md prompt 72 phases; admin PROGRESS (check-env) |
+| 28 | Appendix C (1/5): ERCOT_BO_PLAN.md AMENDMENT 2026-12-01, verbatim | 0 | Source: ERCOT_BO_PLAN.md (the block from its header to the next '## ') |
+| 29 | Appendix C (2/5): ERCOT_BO_PLAN.md AMENDMENT 2026-12-01, verbatim | 0 | Source: ERCOT_BO_PLAN.md (the block from its header to the next '## ') |
+| 30 | Appendix C (3/5): ERCOT_BO_PLAN.md AMENDMENT 2026-12-01, verbatim | 0 | Source: ERCOT_BO_PLAN.md (the block from its header to the next '## ') |
+| 31 | Appendix C (4/5): ERCOT_BO_PLAN.md AMENDMENT 2026-12-01, verbatim | 0 | Source: ERCOT_BO_PLAN.md (the block from its header to the next '## ') |
+| 32 | Appendix C (5/5): ERCOT_BO_PLAN.md AMENDMENT 2026-12-01, verbatim | 0 | Source: ERCOT_BO_PLAN.md (the block from its header to the next '## ') |
+| 33 | Appendix D: review verdicts — every reviewer, every round (prompts 68–72) | 0 | Source: RTS_RULE_SELECTION.md §3 (69); BATCH_SIZE_E.md §0 (70); admin PROGRESS 11-30 (71, 72; frozen); prompts' review sections |

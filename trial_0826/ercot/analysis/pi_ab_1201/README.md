@@ -1,10 +1,35 @@
-# pi_ab_1201 — A-vs-B selection deck for the 1-on-1 (prompt 73 v1.1 + review round, 2026-12-01; results PENDING)
+# pi_ab_1201 — A-vs-B selection deck for the 1-on-1 (prompt 73 v1.2: arm B round 1 landed, A pending; 2026-12-01)
 
-> **Current deck: `ercot_ab_selection.pptx` (31 slides), built with `--results pending`.** v1.1 = the post-build review
-> round (fact-check, PI persona, consistency QA: FIX THEN SHIP) applied; see "v1.1 review round" below. Both arms' round 1
-> were RUNNING on CRC at build (arrays 1845252 / 1845459; SUBMITTED markers committed 16:15 / 17:07 EST 11-30). When
-> `extracts/<wave>/COLLECTED` and a graded r1 ledger entry exist for both arms, the deck is rebuilt as v1.2 with
-> `--results landed` (the graded-round slide is not written yet; the script refuses `landed` until then).
+> **Current deck: `ercot_ab_selection.pptx` (33 slides), built with `--results A=pending,B=landed` at data state
+> `ercot/tx123` @ c464859.** v1.2 = arm B's round 1 landed (COLLECTED af914e2 22:20 EST; graded + r2 proposed under
+> HOLD_FOR_KAY c464859 22:22 EST) and is read into slide 2, slide 8 (predicted → observed, z), slide 9, decision row (2) and
+> the two new backups B8; arm A is pending at this data state (no `extracts/methods_E_qnehvi_s0_r1`). v1.1 = the
+> post-build review round (see below). `--results` is per arm; `landed` for an arm is accepted only if
+> `extracts/<wave>/COLLECTED` and a graded r1 ledger entry exist for THAT arm (`A=landed` is refused until the arm-A
+> content is written, v1.3).
+
+## v1.2 — arm B round 1 landed (sources: `analysis/methods_E/qnehvi_B/s0/{ledger.json, round_records.json, ROUND_LOG.md, HOLD_FOR_KAY_r2.md}`, `waves/methods_E_qnehviB_s0_r1/predictions.csv`, `extracts/methods_E_qnehviB_s0_r1/wallclock.csv`, `waves/methods_E_qnehviB_s0_r2/`)
+
+Observed values = the round record's `realized` block (the collected pool rows); z = (observed − predicted) / predicted sd
+from `predictions.csv`; per-objective rms z, mean z, cov95 and n|z| > 3 are recomputed and asserted equal to the ledger's
+calibration block (E1 0.99 / −0.30 / 11 / 0; R4 1.48 / +0.75 / 10 / 1; N4 1.90 / +0.90 / 7 / 1 → C2 REVIEW on N4 at the
+q = 12 gate ≤ 7; C3 not reached; no guardrail flags, no HALT). Realized HV gain 5.91e12 = 6.33 τ_res = 78 % of the
+predicted 7.54e12. New bests: E1 row 6 $8,094.5M ($13M below the start ideal $8,107.63M); N4 row 8 3,523 line-h (254 h
+below the start ideal 3,777); no new R4 best. Landing: tasks started 17:08 EST, 4.62–4.91 h each, last ended 22:02 EST
+(wallclock.csv); "landed 22:20 EST" = git %ci of the COLLECTED bot commit af914e2. r2: 12 designs on the n = 60 refit
+(proposed 03:22:22 UTC = 22:22 EST; qNEHVI 41.7 s; N4 fit noise 0.49 → 0.87 σ_c), HELD by `HOLD_FOR_KAY_r2.md` + the wave
+marker (B8 2/2). Decision row (2) against the rule: (i) N4 7/12 FAIL (live C2 fired), E1 11/12 and R4 10/12 pass; (ii) 0.78
+PASS; (iii) manual, not run → B stays HOLD_FOR_KAY; A pending. The BO reviewer's reading and CONTINUE recommendation
+("BO review of arm B r1, 11-30", a strategy-session message, not a file) are quoted in the notes of slides 8, 10 and B8
+and on the decision page marked as the reviewer's; its checkable numbers are recomputed at build and logged beside the
+reviewer's values in `ASSERTIONS.md` — one differs: the R4 rms z over the ten rows other than 4 and 6 is **0.96** by the
+files (the reviewer wrote 0.95); the slide prints 0.96. Not printed (no file): the strategy poll's "arm A: 6 of 12 landed
+at 22:30 EST".
+
+## v1.1 (superseded header kept for the record)
+
+> Both arms' round 1 were RUNNING on CRC at the v1.1 build (arrays 1845252 / 1845459; SUBMITTED markers committed
+> 16:15 / 17:07 EST 11-30).
 
 Two selection methods read the same 48 n0_E runs: rule v2 (track A = V1 · E1, M = 2) and the RTS-GMLC criteria
 (track B = E1 · R4 · N4, M = 3, PROVISIONAL; co-equal B′ = V1 · E1 · R4). The deck compares the vectors, the GPs,

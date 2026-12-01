@@ -1,4 +1,4 @@
-# Figures used in ercot_ab_selection.pptx (slide → path, origin; tx123 c98e8e1)
+# Figures used in ercot_ab_selection.pptx (slide → path, origin; tx123 c464859)
 
 - slide 4: `figs/fig_clustermap_n0E.png` — COPIED byte for byte from `trial_0826/ercot/analysis/rts_rule_E/figs/fig_clustermap_n0E.png` @ 46e30d0 (md5 895182856059e9f56eaf1c5b005951a5)
 - slide 4: `figs/fig_dropone_overlap.png` — COPIED byte for byte from `trial_0826/ercot/analysis/rts_rule_E/figs/fig_dropone_overlap.png` @ 46e30d0 (md5 b444b3e66d2f2339818e3600ae061b70)

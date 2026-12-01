@@ -16,7 +16,7 @@ Sources (prompt 73 §1; read-only; under trial_0826/ercot/ unless absolute):
               waves/n0_E/landing_R.json, ERCOT_BO_PLAN.md (AMENDMENT 2026-12-01), PROGRESS.md (prompt 72 section)
   External (frozen in external_snippets.json at first build): admin/prompt/bogp/{PROGRESS.md (reviewer statements
               and submission record only), 69-…md, 70-…md, 71-…md, 72-…md, 73-…md (§5 / §7 fact-check items)}
-Never read: extracts/* (no results have landed; --results landed refuses without extracts/<wave>/COLLECTED).
+extracts/<wave>/ is read only for a landed arm (COLLECTED + wallclock.csv); --results is per arm (A=…,B=…) and must match the files.
 """
 
 from __future__ import annotations
@@ -132,7 +132,7 @@ def jl(p):
     return json.load(open(p))
 
 
-TX123_PIN = "c98e8e1"      # prompt 73 §7 item 2: the deck's DATA STATE = tx123 after the 71 fix commit (the worktree base)
+TX123_PIN = "c464859"      # v1.2 data state: tx123 after arm B's r1 landed + graded (worktree rebased onto origin/ercot/tx123)
 TX123 = TX123_PIN
 TX123_TIP = git("rev-parse", "--short=7", "ercot/tx123")
 subprocess.run(["git", "-C", str(REPO), "merge-base", "--is-ancestor", TX123_PIN, "HEAD"], check=True)
@@ -459,7 +459,7 @@ for t in ("A", "B"):
     LOG[t] = (ME / ARM[t] / "s0" / "ROUND_LOG.md").read_text()
 assert LED["A"]["objectives"] == A_OBJ and LED["B"]["objectives"] == B_OBJ
 assert LED["A"]["q"] == 12 and LED["B"]["q"] == 12 and LED["A"]["hard_cap"] == 4 and LED["B"]["hard_cap"] == 4
-assert len(LED["A"]["entries"]) == 1 and len(LED["B"]["entries"]) == 1 and LED["A"]["entries"][0]["round"] == 0
+assert LED["A"]["entries"][0]["round"] == 0 and LED["B"]["entries"][0]["round"] == 0
 TAU_RES = {t: float(LED[t]["tau_res"]["tau_res"]) for t in ("A", "B")}
 near(TAU_RES["A"] / 1e11, 4.474, 0.0005, "A τ_res (HV units)"); near(TAU_RES["B"] / 1e11, 9.327, 0.0005, "B τ_res (HV units)")
 assert LED["A"]["tau"]["tau_joint"] == 0 and LED["A"]["tau"]["budget_cap_only"] and LED["B"]["tau"]["budget_cap_only"]
@@ -660,14 +660,151 @@ REVIEWS = {   # per prompt: pre-execution reviews, acceptance reviews, verdicts 
 }
 
 
-def check_results_mode(mode: str):
-    """--results pending: no COLLECTED marker and no graded r1 entry may exist. --results landed: both must exist."""
-    for t in ("A", "B"):
-        collected = (E / "extracts" / WAVE[t] / "COLLECTED").exists()
-        graded = any(e_.get("round") == 1 for e_ in LED[t]["entries"])
-        if mode == "pending" and (collected or graded):
-            raise RuntimeError(f"arm {t}: results have landed (COLLECTED {collected}, graded {graded}); rebuild with --results landed")
-        if mode == "landed" and not (collected and graded):
+# =============================================================================
+# v1.2 — landed results, per arm. Arm B round 1 (COLLECTED af914e2, graded c464859); arm A pending at this data state
+# =============================================================================
+import datetime as _dt2
+from zoneinfo import ZoneInfo as _ZI
+
+
+def _arm_state(t):
+    collected = (E / "extracts" / WAVE[t] / "COLLECTED").exists()
+    graded = any(e_.get("round") == 1 for e_ in LED[t]["entries"])
+    return collected, graded
+
+
+STATE = {t: _arm_state(t) for t in ("A", "B")}
+CHECKS.append(f"arm state from the files: A COLLECTED {STATE['A'][0]} / graded {STATE['A'][1]}; B COLLECTED {STATE['B'][0]} / graded {STATE['B'][1]}")
+BL = None
+if STATE["B"] == (True, True):
+    BL = {}
+    e1 = LED["B"]["entries"][1]
+    assert e1["round"] == 1 and e1["decision"].startswith("graded") and e1["C2_review"] is True and e1["C3_review"] is False
+    assert e1["halt"] is None if "halt" in e1 else LED["B"]["halt"] is None
+    assert e1["violations"] == [] and e1["suspects"] == [] and e1["n_outside_ref"] == 0 and e1["r2_flag"] is False
+    assert all(e1["flags"][k_] is False for k_ in ("R3", "N3", "N1_off"))
+    BL["n"] = near(e1["n"], 60, 0, "B after r1: n = 60 (48 + 12)")
+    BL["hv"] = float(e1["hv"]); BL["gain"] = float(e1["gain"])
+    near(BL["gain"] / 1e12, 5.91, 0.005, "B r1 realized HV gain (×1e12; ledger)")
+    BL["gain_tau"] = near(e1["gain_tau_res"], 6.33, 0.005, "B r1 realized gain / τ_res (ledger)")
+    BL["gain_frac"] = near(BL["gain"] / GAIN["B"], 0.78, 0.005, "B r1 realized / predicted HV gain (ledger gain / r1_table predicted gain)")
+    near(BL["hv"] - HV0_REAL["B"], BL["gain"], 1e3, "B ledger: hv(r1) − hv(r0) == gain")
+    REC1B = REC["B"]
+    assert REC1B["decision"].startswith("graded") and REC1B["graded_at"] == "2026-12-01T03:21:38+00:00"
+    CAL = REC1B["calibration"]
+    REAL = np.asarray(REC1B["realized"], float)          # 12 × (E1, R4, N4), the collected pool rows (ROUND_LOG 'realized')
+    assert REAL.shape == (12, 3)
+    PM = np.column_stack([PRED["B"][f"{o}_pred_mean"].to_numpy(float) for o in B_OBJ])
+    PS = np.column_stack([PRED["B"][f"{o}_pred_sd"].to_numpy(float) for o in B_OBJ])
+    ZB = (REAL - PM) / PS
+    BL["Z"] = ZB; BL["REAL"] = REAL; BL["CAL"] = CAL
+    for j, o in enumerate(B_OBJ):
+        near(np.sqrt(np.mean(ZB[:, j] ** 2)), CAL[o]["rms_z"], 0.005, f"B r1 {o} rms z recomputed from predictions.csv + realized == ledger calibration")
+        near(np.mean(ZB[:, j]), CAL[o]["mean_z"], 0.0015, f"B r1 {o} mean z recomputed == ledger")
+        near(int((np.abs(ZB[:, j]) <= 1.96).sum()), CAL[o]["cov95"], 0, f"B r1 {o} cov95 (|z| ≤ 1.96) recomputed == ledger")
+        near(int((np.abs(ZB[:, j]) > 3).sum()), CAL[o]["n_abs_z_gt3"], 0, f"B r1 {o} n |z| > 3 recomputed == ledger")
+        assert CAL[o]["C2_at"] == C2_12 and CAL[o]["C3_at"] == C3_12 and CAL[o]["q"] == 12
+    near(CAL["E1"]["rms_z"], 0.99, 0.005, "B r1 E1 rms z"); near(CAL["E1"]["mean_z"], -0.30, 0.005, "B r1 E1 mean z"); near(CAL["E1"]["cov95"], 11, 0, "B r1 E1 cov95 of 12")
+    near(CAL["R4"]["rms_z"], 1.48, 0.005, "B r1 R4 rms z"); near(CAL["R4"]["mean_z"], 0.75, 0.005, "B r1 R4 mean z"); near(CAL["R4"]["cov95"], 10, 0, "B r1 R4 cov95 of 12")
+    near(CAL["N4"]["rms_z"], 1.90, 0.0051, "B r1 N4 rms z"); near(CAL["N4"]["mean_z"], 0.90, 0.005, "B r1 N4 mean z"); near(CAL["N4"]["cov95"], 7, 0, "B r1 N4 cov95 of 12 (= C2 threshold 7 → C2 REVIEW)")
+    assert CAL["N4"]["cov95"] <= C2_12 and CAL["E1"]["cov95"] > C2_12 and CAL["R4"]["cov95"] > C2_12
+    CHECKS.append("B r1: C2 REVIEW fired on N4 only (cov95 7 ≤ 7); E1 11 and R4 10 above the gate; C3 (n |z| > 3 ≥ 4) not reached (R4 1, N4 1)")
+    # row-level values quoted on slide 8 / B8 (0-based index = row − 1; objective order E1, R4, N4)
+    near(ZB[1, 2], 1.28, 0.005, "B row 2 N4 z"); near(REAL[1, 2], 3754, 0, "B row 2 N4 observed")
+    near(ZB[7, 2], -1.63, 0.005, "B row 8 N4 z"); near(REAL[7, 2], 3523, 0, "B row 8 N4 observed = new best N4")
+    near(ZB[8, 1], 0.55, 0.005, "B row 9 R4 z"); near(REAL[8, 1], 14758, 0, "B row 9 R4 observed")
+    near(REAL[2, 0] / 1e6, 8136.3, 0.05, "B row 3 E1 observed ($M)"); near(REAL[2, 1], 14746, 0, "B row 3 R4 observed"); near(REAL[2, 2], 3999, 0, "B row 3 N4 observed")
+    near(ZB[11, 0], -1.99, 0.005, "B row 12 E1 z"); near(ZB[11, 1], 1.14, 0.005, "B row 12 R4 z"); near(ZB[11, 2], 2.42, 0.005, "B row 12 N4 z")
+    near(REAL[5, 0] / 1e6, 8094.5, 0.05, "B row 6 E1 observed = new best E1 ($M)"); near(ZB[5, 1], 3.02, 0.005, "B row 6 R4 z")
+    near(ZB[3, 1], 2.79, 0.005, "B row 4 R4 z"); near(ZB[3, 2], 3.10, 0.005, "B row 4 N4 z")
+    BL["best_E1"] = float(REAL[:, 0].min()); BL["best_E1_row"] = int(REAL[:, 0].argmin()) + 1
+    BL["best_N4"] = float(REAL[:, 2].min()); BL["best_N4_row"] = int(REAL[:, 2].argmin()) + 1
+    assert BL["best_E1_row"] == 6 and BL["best_N4_row"] == 8
+    BL["E1_below_ideal_M"] = near((E1_YMIN - BL["best_E1"]) / 1e6, 13, 0.5, "new best E1 below the start ideal 8107.63 ($M)")
+    BL["N4_below_ideal"] = near(N4_YMIN - BL["best_N4"], 254, 0, "new best N4 below the start ideal 3777 (line-h)")
+    assert REAL[:, 1].min() >= float(cands.loc["R4", "y_min"]); CHECKS.append("B r1: no new best R4 (min realized 14,698 ≥ start min 14,684)")
+    # landing: wallclock + the COLLECTED bot commit (git)
+    wc = pd.read_csv(E / "extracts" / WAVE["B"] / "wallclock.csv")
+    assert len(wc) == 12
+    BL["wall_h"] = (near(wc["wall_s"].min() / 3600, 4.62, 0.005, "B r1 wall h min"), near(wc["wall_s"].max() / 3600, 4.91, 0.005, "B r1 wall h max"))
+    _ny = _ZI("America/New_York")
+    BL["start_est"] = _dt2.datetime.fromtimestamp(int(wc["start_epoch"].min()), _ny).strftime("%H:%M")
+    BL["end_est"] = _dt2.datetime.fromtimestamp(int(wc["end_epoch"].max()), _ny).strftime("%H:%M")
+    assert BL["start_est"] == "17:08" and BL["end_est"] == "22:02"
+    CHECKS.append("B r1 wallclock.csv: 12 tasks started 17:08 EST, last ended 22:02 EST (epochs → America/New_York)")
+    _tip_log = [tuple(l_.split("|", 2)) for l_ in git("log", "--format=%h|%ci|%s", "-20", "ercot/tx123").splitlines()]
+    _coll = [(h, w) for h, w, s in _tip_log if "methods_E_qnehviB_s0_r1 extracts" in s]
+    assert _coll and _coll[0][0] == "af914e2" and _coll[0][1].startswith("2026-11-30 22:20"), _coll
+    BL["collected_est"] = "22:20"
+    _grd = [(h, w) for h, w, s in _tip_log if "qnehvi_B s0 r1 graded" in s]
+    assert _grd and _grd[0][0] == "c464859" and _grd[0][1].startswith("2026-11-30 22:22"), _grd
+    CHECKS.append("B r1 landed: COLLECTED bot commit af914e2 at 22:20:13 EST; graded + r2 proposed c464859 at 22:22:22 EST (git %ci)")
+    # r2 proposal, held
+    R2B = jl(ME / "qnehvi_B" / "s0" / "round_records.json")["2"]
+    assert R2B["decision"] == "proposed (HOLD_FOR_KAY)" and R2B["n_train"] == 60 and R2B["wave"] == "methods_E_qnehviB_s0_r2"
+    assert (ME / "qnehvi_B" / "s0" / "HOLD_FOR_KAY_r2.md").exists() and (E / "waves" / "methods_E_qnehviB_s0_r2" / "HOLD_FOR_KAY").exists()
+    assert R2B["proposed_at"] == "2026-12-01T03:22:22+00:00"
+    BL["r2"] = R2B
+    BL["r2_dm"] = pd.read_csv(E / "waves" / "methods_E_qnehviB_s0_r2" / "design_matrix.csv").set_index("index")
+    BL["r2_pred"] = pd.read_csv(E / "waves" / "methods_E_qnehviB_s0_r2" / "predictions.csv").set_index("index")
+    assert len(BL["r2_dm"]) == 12 and len(BL["r2_pred"]) == 12
+    near(R2B["qnehvi_seconds"], 41.7, 0.05, "B r2 qNEHVI seconds")
+    near(R2B["fit_info"]["N4"]["noise_over_sigma_c"], 0.87, 0.005, "B r2 refit N4 noise / σ_c (was 0.49 at r1)")
+    near(R2B["fit_info"]["E1"]["noise_over_sigma_c"], 0.62, 0.005, "B r2 refit E1 noise / σ_c")
+    near(REC1B["fit_info"]["N4"]["noise_over_sigma_c"], 0.49, 0.005, "B r1 N4 fit noise / σ_c = 0.49 (the band that was too narrow)")
+    text_has(ME / "qnehvi_B" / "s0" / "HOLD_FOR_KAY_r2.md", "round 1 is graded (ROUND_LOG.md r1: HV gain, tau ratios, C2/C3, guardrail flags, calibration table, incumbents) and round 2 (methods_E_qnehviB_s0_r2) is proposed.")
+    # BO reviewer's reading of B's r1 (strategy message "BO review of arm B r1, 11-30"): the checkable numbers, recomputed here.
+    # A mismatch does not stop the build: the file value is printed and the reviewer's value is logged beside it.
+    def near_soft(value, expected, tol, what):
+        v = float(value)
+        if abs(v - float(expected)) <= tol:
+            CHECKS.append(f"{what}: {v:.4g} ≈ reviewer {expected} (± {tol})")
+        else:
+            CHECKS.append(f"{what}: files give {v:.4g}; the reviewer wrote {expected} — the file value is printed")
+            WARNINGS.append(f"BO-reviewer number not reproduced: {what}: files {v:.4g} vs reviewer {expected}")
+        return v
+
+    _u110_0 = [i for i in range(12) if U["B"][i, 0] <= 1e-9]; _u110_1 = [i for i in range(12) if U["B"][i, 0] >= 1 - 1e-9]
+    BL["z_N4_u110_0"] = near_soft(float(np.mean(ZB[_u110_0, 2])), 1.9, 0.05, f"B r1: mean N4 z over the {len(_u110_0)} u_110 = 0 rows (reviewer: +1.9)")
+    BL["z_N4_u110_1"] = near_soft(float(np.mean(ZB[_u110_1, 2])), 0.0, 0.2, f"B r1: mean N4 z over the {len(_u110_1)} u_110 = 1 rows (reviewer: ≈ 0)")
+    assert len(_u110_0) == 5 and len(_u110_1) == 6
+    near_soft(REAL[5, 1] - PM[5, 1], 327, 0.5, "B row 6: R4 observed − predicted = +327 on/offs (reviewer)"); near_soft(float(DM["B"].loc[6, "pem_mw"]), 996, 0.5, "B row 6 = the lowest-MW design, 996 MW")
+    _other = [i for i in range(12) if i not in (3, 5)]
+    BL["r4_rms_other"] = near_soft(float(np.sqrt(np.mean(ZB[_other, 1] ** 2))), 0.95, 0.005, "B r1 R4 rms z over the ten rows other than 4 and 6 (reviewer: 0.95)")
+    _ls = GPROW[("N4", "v2")]
+    _lsv = [float(x) for x in str(gpB.loc[("N4", "v2")]["lengthscales_std"]).split(";")] if "lengthscales_std" in gpB.columns else [float(gpB.loc[("N4", "v2")][f"ls_u_{s_}"]) for s_ in SITES]
+    near_soft(min(_lsv[:4]), 5.3, 0.05, "N4 v2 lengthscales on 110/140/146/163: min (reviewer 5.3–7.4 u)"); near_soft(max(_lsv[:4]), 7.4, 0.05, "N4 v2 lengthscales on 110/140/146/163: max")
+    _log2 = (ME / "qnehvi_B" / "s0" / "ROUND_LOG.md").read_text().split("<!-- BEGIN r2 -->", 1)[1]
+    BL["r1_in_r2_nd"] = sum(1 for l_ in _log2.splitlines() if l_.startswith("    | methods_E_qnehviB_s0_r1:"))
+    near_soft(BL["r1_in_r2_nd"], 12, 0, "all 12 r1 designs are in the r2 non-dominated incumbent set (ROUND_LOG r2 table; reviewer)")
+    _n0 = pd.read_csv(E / "waves" / "n0_E" / "design_matrix.csv")
+    _n0 = _n0[_n0["sobol_index"].notna()].sort_values("sobol_index").head(48) if "sobol_index" in _n0.columns else _n0.head(48)
+    BL["starts_low_110_140"] = int(((_n0["u_110"] < 0.2) & (_n0["u_140"] < 0.2)).sum())
+    near_soft(BL["starts_low_110_140"], 2, 0, "n0_E starts with u_110 < 0.2 and u_140 < 0.2 (reviewer: 2 of 48)")
+    BL["r2_u"] = np.asarray(R2B["designs_u"], float)
+    assert BL["r2_u"].shape == (12, 6)
+    BL["r2_vertex"] = int(np.all((BL["r2_u"] <= 1e-9) | (BL["r2_u"] >= 1 - 1e-9), axis=1).sum())
+    CHECKS.append(f"B r2 proposal: 12 designs, {BL['r2_vertex']} exact vertices, n_train 60, HELD (HOLD_FOR_KAY_r2.md + wave marker present)")
+A_PENDING = STATE["A"] == (False, False)
+if A_PENDING:
+    CHECKS.append("arm A: no extracts/methods_E_qnehvi_s0_r1 and only the round-0 ledger entry at this data state → pending (the strategy poll's '6 of 12 landed at 22:30 EST' is not a file and is not printed)")
+
+
+def check_results_mode(spec: str) -> dict:
+    """--results A=pending,B=landed (or one word for both arms). `landed` for an arm needs extracts/<wave>/COLLECTED AND a
+    graded r1 ledger entry for THAT arm; `pending` needs neither. The files decide; a mismatch refuses the build."""
+    want = {}
+    for part in spec.split(","):
+        if "=" in part:
+            a_, m_ = part.split("=", 1); want[a_.strip()] = m_.strip()
+        else:
+            want = {"A": part.strip(), "B": part.strip()}
+    assert set(want) == {"A", "B"} and all(m_ in ("pending", "landed") for m_ in want.values()), spec
+    for t, m_ in want.items():
+        collected, graded = STATE[t]
+        if m_ == "landed" and not (collected and graded):
             raise RuntimeError(f"arm {t}: --results landed refused: COLLECTED {collected}, graded r1 ledger entry {graded}")
-    CHECKS.append(f"--results {mode}: extracts/<wave>/COLLECTED absent and no graded r1 ledger entry for both arms" if mode == "pending"
-                  else "--results landed: COLLECTED + graded r1 entry present for both arms")
+        if m_ == "pending" and (collected or graded):
+            raise RuntimeError(f"arm {t}: results have landed (COLLECTED {collected}, graded {graded}); rebuild with {t}=landed")
+    CHECKS.append("--results " + ", ".join(f"{t} = {want[t]}" for t in ("A", "B")) + " matches the files (COLLECTED + graded r1 entry per arm)")
+    return want
