@@ -155,13 +155,18 @@ s = section_slide(prs, f"ERCOT TX-123BT · TWO SELECTION METHODS, ONE DATASET ·
                   "Two selection methods, one dataset: what changes downstream",
                   f"rule v2 (track {A_STR}) vs RTS-GMLC criteria (track {B_STR}, PROVISIONAL) → GPs → emulator BO → the first real round "
                   f"(two arms, q = {F.Q} each, RUNNING; results {ARGS.results.upper()})\n"
-                  f"Kay Lu · branch ercot/tx123 @ {F.TX123} · every number read from its source file at build", n=k)
+                  f"Kay Lu · data state ercot/tx123 @ {F.TX123} · every number read from its source file at build"
+                  + (f"\nAt build the tx123 tip was {F.TX123_TIP}: arm B's r1 had landed and been graded (r2 proposed under HOLD_FOR_KAY); arm A pending. "
+                     "This deck is the pre-landing build (results PENDING); the landed-results rebuild is v1.2." if F.TX123_TIP != F.TX123 else ""), n=k)
 for sh in s.shapes:
     if sh.has_text_frame and sh.text_frame.text.startswith("Two selection"):
         for r_ in sh.text_frame.paragraphs[0].runs:
             r_.font.size = Pt(34)
     elif sh.has_text_frame and sh.text_frame.text.startswith("rule v2"):
-        sh.top = Inches(3.9)
+        sh.top = Inches(3.75)
+        for p_ in sh.text_frame.paragraphs:
+            for r_ in p_.runs:
+                r_.font.size = Pt(14)
 SRC_LINES[k] = "Source: design_space_E_2026-11-24.json, rts_criteria_E_decision.json, arms_E.json; git rev-parse ercot/tx123"
 L.footer(s, SRC_LINES[k])
 notes(s, SRC_LINES[k] + ". Say: the same 48 Sobol runs were read by two selection methods. One is ours (rule v2), one is "

@@ -132,11 +132,23 @@ def jl(p):
     return json.load(open(p))
 
 
-TX123 = git("rev-parse", "--short=7", "ercot/tx123")
-TX123_PIN = "c98e8e1"      # prompt 73 §7 item 2: the deck is pinned to tx123 after the 71 fix commit
-if TX123 != TX123_PIN:
-    raise RuntimeError(f"ercot/tx123 moved: {TX123} (deck built on {TX123_PIN})")
-CHECKS.append(f"git rev-parse ercot/tx123 = {TX123} == {TX123_PIN}")
+TX123_PIN = "c98e8e1"      # prompt 73 §7 item 2: the deck's DATA STATE = tx123 after the 71 fix commit (the worktree base)
+TX123 = TX123_PIN
+TX123_TIP = git("rev-parse", "--short=7", "ercot/tx123")
+subprocess.run(["git", "-C", str(REPO), "merge-base", "--is-ancestor", TX123_PIN, "HEAD"], check=True)
+_SRC_DIRS = ["trial_0826/ercot/analysis", "trial_0826/ercot/waves", "trial_0826/ercot/ERCOT_BO_PLAN.md", "trial_0826/ercot/PROGRESS.md"]
+_moved = git("diff", "--name-only", TX123_PIN, "HEAD", "--", *_SRC_DIRS).splitlines()
+_moved = [m for m in _moved if "/pi_ab_1201/" not in m]
+if _moved:
+    raise RuntimeError(f"source files differ from the data state {TX123_PIN}: {_moved[:5]}")
+CHECKS.append(f"data state: every source file in this worktree equals ercot/tx123 @ {TX123_PIN} (git diff --name-only, pi_ab_1201 excluded); "
+              f"worktree HEAD descends from {TX123_PIN}")
+if TX123_TIP != TX123_PIN:
+    _new = git("log", "--format=%h %ci %s", f"{TX123_PIN}..ercot/tx123").splitlines()
+    WARNINGS.append(f"ercot/tx123 tip at build = {TX123_TIP}, past the data state {TX123_PIN}: " + " | ".join(_new))
+    CHECKS.append(f"ercot/tx123 tip at build {TX123_TIP} != data state {TX123_PIN} (disclosed on the title slide and in README; see Warnings)")
+else:
+    CHECKS.append(f"git rev-parse ercot/tx123 = {TX123_TIP} == {TX123_PIN}")
 for p_ in P.values():
     assert p_.exists(), p_
 

@@ -9,7 +9,8 @@ ERCOT TX-123BT · TWO SELECTION METHODS, ONE DATASET · 1-ON-1 · 2026-12-01
 Two selection methods, one dataset: what changes downstream
 
 rule v2 (track A = (V1, E1), M = 2) vs RTS-GMLC criteria (track B = (E1, R4, N4), M = 3, PROVISIONAL) → GPs → emulator BO → the first real round (two arms, q = 12 each, RUNNING; results PENDING)
-Kay Lu · branch ercot/tx123 @ c98e8e1 · every number read from its source file at build
+Kay Lu · data state ercot/tx123 @ c98e8e1 · every number read from its source file at build
+At build the tx123 tip was c464859: arm B's r1 had landed and been graded (r2 proposed under HOLD_FOR_KAY); arm A pending. This deck is the pre-landing build (results PENDING); the landed-results rebuild is v1.2.
 
 
 **Notes:** Source: design_space_E_2026-11-24.json, rts_criteria_E_decision.json, arms_E.json; git rev-parse ercot/tx123. Say: the same 48 Sobol runs were read by two selection methods. One is ours (rule v2), one is the RTS-GMLC pattern. Both give a vector (a track), a GP set and a BO arm; both arms are running their first real PCM round on CRC since 16:15 / 17:07 EST. Results are pending; this deck is rebuilt when they land. 'Track' = objective vector + GPs; 'arm' = the BO lane that runs.
@@ -385,7 +386,7 @@ Arm A (V1, E1): 0/12 in hull; 163 at pmax 12/12, 270 10/12; gain 44 % of HV0
 | 11 | 0 0 0 1 1 0 | 764 | 3.44 ± 0.09 | 8,085 ± 5.0 | Y |
 | 12 | 0 1 .25 1 1 1 | 1,827 | 1.59 ± 0.09 | 8,131 ± 5.4 |  |
 
-Arm B: 0/12 in hull; 140 = 0, 274 = 1 on 12/12, 163 on 9/12; gain 39 % of HV0
+Arm B: 0/12 in hull; 140 = 0, 274 = 1 on 12/12, 163 on 9/12; gain 39 %
 
 | # | u (110 … 274) | ΣMW | E1 $M | R4 on/off | N4 line-h | v |
 | 1 | 1 0 .41 1 1 1 | 1,960 | 8,144 ± 5.0 | 14,774 ± 104 | 3,834 ± 57 |  |

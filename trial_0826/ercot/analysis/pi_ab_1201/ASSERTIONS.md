@@ -2,7 +2,8 @@
 
 Data state: ercot/tx123 c98e8e1; results pending; r1 tables from r1_table_E.py --json at build.
 
-- git rev-parse ercot/tx123 = c98e8e1 == c98e8e1
+- data state: every source file in this worktree equals ercot/tx123 @ c98e8e1 (git diff --name-only, pi_ab_1201 excluded); worktree HEAD descends from c98e8e1
+- ercot/tx123 tip at build c464859 != data state c98e8e1 (disclosed on the title slide and in README; see Warnings)
 - design_space_E_2026-11-24.json: objectives V1, E1; M = 2; N1 and N4 co_reported
 - V1 IDR/B (rule v2): 80.5024 ≈ 80.5 (± 0.05)
 - E1 IDR/B (rule v2): 17.9905 ≈ 18.0 (± 0.05)
@@ -317,3 +318,7 @@ Data state: ercot/tx123 c98e8e1; results pending; r1 tables from r1_table_E.py -
 - text in TRACK_B_GP_BO.md: 'A's K1 knee (140+163+270+274) is non-dominated under all three truths'
 - text in ROUND_LOG.md: 'Stop NOW: `touch analysis/methods_E/qnehvi/s0/STOP` on the CRC clone, then qdel the lane's JIDs.'
 - text in ERCOT_BO_PLAN.md: 'after init (72 phase 2b, local, 2026-12-01)'
+
+## Warnings
+
+- ercot/tx123 tip at build = c464859, past the data state c98e8e1: c464859 2026-11-30 22:22:22 -0500 ercot-bot: methods_E qnehvi_B s0 r1 graded + r2 proposed (methods_E_qnehviB_s0_r2) | af914e2 2026-11-30 22:20:13 -0500 ercot-bot: methods_E_qnehviB_s0_r1 extracts (slim + pool_full_metrics + COLLECTED; gz left in storage)

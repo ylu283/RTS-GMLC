@@ -42,8 +42,14 @@ fixed for overflow across four render rounds. Fonts ≥ 13 pt everywhere except 
 | `ercot_ab_selection.pptx` | the deck (ND group-meeting template, TITLE_ONLY layout) |
 | `OUTLINE.md`, `SLIDE_TEXT.md`, `FIGURES_USED.md`, `ASSERTIONS.md` | slide list with source lines; full text + notes; slide → figure + source commit + md5; assertion log (307 checks) |
 
-Data state at build: `ercot/tx123` c98e8e1 (pinned). Both ledgers hold only the round-0 entry; `SUBMITTED` markers
-present; no `COLLECTED`.
+Data state at build: `ercot/tx123` @ c98e8e1 = this worktree's base; `ab_facts.py` asserts that every source file in
+the worktree equals c98e8e1 (`git diff --name-only`, `pi_ab_1201/` excluded). In this data state both ledgers hold only
+the round-0 entry, `SUBMITTED` markers are present and there is no `COLLECTED`. **At the time of the v1.1 build the live
+tx123 tip had moved to c464859** (af914e2: `methods_E_qnehviB_s0_r1` extracts + COLLECTED; c464859: arm B r1 graded,
+r2 proposed under HOLD_FOR_KAY). The facts script records that as a Warning in `ASSERTIONS.md` and the title slide says
+so; this deck is the pre-landing build ("results PENDING"). The landed-results rebuild is v1.2 (rebase the worktree onto
+tx123, add the graded-round content for arm B — HV gain, calibration, flags, the r2 proposal — and a per-arm results
+mode; arm A was still pending at c464859).
 
 ## §7 fact-check items, as applied
 
