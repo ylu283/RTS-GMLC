@@ -26,6 +26,21 @@ reviewer's values in `ASSERTIONS.md` — one differs: the R4 rms z over the ten 
 files (the reviewer wrote 0.95); the slide prints 0.96. Not printed (no file): the strategy poll's "arm A: 6 of 12 landed
 at 22:30 EST".
 
+## v1.3 — prepared, not yet built on this branch (build after the strategy session confirms arm A landed; rebase onto tx123 ≥ f9e1756)
+
+tx123 f9e1756 = prompt 74 "criterion (iv) CV at n = 60 for arm B" (`analysis/rts_rule_E/cv6_n60_B.{csv,md}`, `cv6_n60_B_points.csv`,
+`figs/fig_cv6_n60_B.png`). The scripts already read those files when present (guarded; absent at this branch's data state
+c464859, so the v1.2 deck is unchanged except the slide-8 title "Round 1 is running on arm A and landed on arm B"): backup
+B9 "Criterion (iv) at n = 60" (table + figure), decision row (2)(iii) "RUN (prompt 74): R4 house FAIL (0.878 / 1.21), N4 v2
+FAIL (0.898 / 1.22) → B's r2 stays HOLD_FOR_KAY; the BO reviewer's CONTINUE was conditional on (iv) and does not hold",
+the slide-2 chip and slide-8 B line "(iv) at n = 60: FAIL for R4 and N4", and the slide-9 clause "a tighter lengthscale prior
+does not recover coverage; the r1 region (274 = pmax, 140 = 0) is thinly covered by the Sobol starts". The landed-round
+facts and backups are generic per arm: when arm A's `extracts/…/COLLECTED` + graded r1 entry exist, `--results
+A=landed,B=landed` gives arm A the predicted → observed rows on slide 8, its calibration line, and backup B10 (two slides),
+and the slide-8 title becomes "Round 1 landed on both arms". Dry-tested against f9e1756 in a detached scratch worktree
+(34 slides, 414 assertions, validator PASS); the md's "run_index 1 has z about −3.5 in every partition" reads −2.8 to −4.6
+(mean −3.5) in `cv6_n60_B_points.csv`, which is what B9 prints.
+
 ## v1.1 (superseded header kept for the record)
 
 > Both arms' round 1 were RUNNING on CRC at the v1.1 build (arrays 1845252 / 1845459; SUBMITTED markers committed

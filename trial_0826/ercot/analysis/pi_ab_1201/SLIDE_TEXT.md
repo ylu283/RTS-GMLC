@@ -10,7 +10,7 @@ Two selection methods, one dataset: what changes downstream
 
 rule v2 (track A = (V1, E1), M = 2) vs RTS-GMLC criteria (track B = (E1, R4, N4), M = 3, PROVISIONAL) → GPs → emulator BO → the first real round (two arms, q = 12 each; results: B LANDED · A PENDING)
 Kay Lu · data state ercot/tx123 @ c464859 · every number read from its source file at build
-Arm B round 1 landed 22:20 EST and is graded; r2 proposed and HELD. Arm A pending at this data state.
+Arm B round 1 landed 22:20 EST and is graded; r2 proposed and HELD. Arm A pending at this data state. At build the tx123 tip was f9e1756, past this data state: rebuild.
 
 
 **Notes:** Source: design_space_E_2026-11-24.json, rts_criteria_E_decision.json, arms_E.json; git rev-parse ercot/tx123. Say: the same 48 Sobol runs were read by two selection methods. One is ours (rule v2), one is the RTS-GMLC pattern. Both give a vector (a track), a GP set and a BO arm; both arms are running their first real PCM round on CRC since 16:15 / 17:07 EST. Results are pending; this deck is rebuilt when they land. 'Track' = objective vector + GPs; 'arm' = the BO lane that runs.
@@ -159,9 +159,9 @@ What a non-ratification changes: which arm continues, not whether the 24 runs co
 
 ## Slide 8
 
-**Source line:** Source: waves/<wave>/{design_matrix,predictions}.csv + SUBMITTED; r1_table_E.py --json; ledgers; batch_size_E_queue.csv
+**Source line:** Source: waves/<wave>/{design_matrix,predictions}.csv + SUBMITTED; r1_table_E.py --json; ledgers + round_records; wallclock.csv
 
-Round 1 is running on both arms (24 PCM runs, SUBMITTED 16:15 / 17:07 EST 11-30 under Kay's per-night grant, before PI ratification); every run adds data to both GPs, but B's 12 designs are worth about a random vertex to A (share 0.66)
+Round 1 is running on arm A and landed on arm B (24 PCM runs, SUBMITTED 16:15 / 17:07 EST 11-30 under Kay's per-night grant, before PI ratification); every run adds data to both GPs, but B's 12 designs are worth about a random vertex to A (share 0.66)
 
 
 Authority: SUBMITTED markers committed 16:15 / 17:07 EST 11-30 (qsub in the same minute), on Kay's instruction under the per-night qsub grant, before PI ratification (arrays 1845252 / 1845459); sunk ≈ 504–1,070 core-h; every run returns all 29 pool ids → both GPs to n = 72.
@@ -169,16 +169,16 @@ Authority: SUBMITTED markers committed 16:15 / 17:07 EST 11-30 (qsub in the same
 Arm A (pending; predictions): 7 vertices, 0/12 in hull, predicted gain 44 % of HV0 — look first (full tables: B6)
 
 | # | u (110 … 274) | ΣMW | V1 TWh | E1 $M | v | why look |
-| 11 | 0 0 0 1 1 0 | 764 | 3.44 ± 0.09 | 8,085 ± 5.0 | Y | no-110 vertex; E1 predicted below the lowest observed |
-| 10 | 0 0 0 1 0 1 | 932 | 3.00 ± 0.11 | 8,098 ± 6.1 | Y | no-110 vertex |
-| 5 | 0 1 0 1 1 0 | 1,015 | 2.97 ± 0.11 | 8,099 ± 6.3 | Y | no-110 vertex |
-| 1 | .07 0 0 1 1 0 | 788 | 3.38 ± 0.09 | 8,087 ± 4.6 |  | near-corner: 110 at 23.8 MW |
-| 6 | 0 1 0 1 1 1 | 1,761 | 1.71 ± 0.09 | 8,126 ± 5.7 | Y | A's knee 140+163+270+274 |
-| 4 | 0 0 0 1 1 1 | 1,511 | 2.04 ± 0.05 | 8,117 ± 2.7 | Y | 163+270+274; tightest E1 band |
+| 11 | 0 0 0 1 1 0 | 764 | 3.44 ± 0.09 | 8,084.9 ± 5.0 | Y | no-110 vertex; E1 predicted below the lowest observed |
+| 10 | 0 0 0 1 0 1 | 932 | 3.00 ± 0.11 | 8,098.2 ± 6.1 | Y | no-110 vertex |
+| 5 | 0 1 0 1 1 0 | 1,015 | 2.97 ± 0.11 | 8,098.8 ± 6.3 | Y | no-110 vertex |
+| 1 | .07 0 0 1 1 0 | 788 | 3.38 ± 0.09 | 8,086.7 ± 4.6 |  | near-corner: 110 at 23.8 MW |
+| 6 | 0 1 0 1 1 1 | 1,761 | 1.71 ± 0.09 | 8,125.5 ± 5.7 | Y | A's knee 140+163+270+274 |
+| 4 | 0 0 0 1 1 1 | 1,511 | 2.04 ± 0.05 | 8,116.7 ± 2.7 | Y | 163+270+274; tightest E1 band |
 
 Arm B (landed 22:20 EST; predicted → observed, z): 4 vertices + 8 on the 140=0/274=1 face; realized gain 6.33 τres = 78 % of predicted (B8)
 
-| # | u (110 … 274) | ΣMW | E1 $M pred→obs (z) | R4 pred→obs (z) | N4 pred→obs (z) | why look |
+| # | u (110 … 274) | ΣMW | E1 $M pred→obs (z) | R4 on/off pred→obs (z) | N4 line-h pred→obs (z) | why look |
 | 2 | 1 0 1 0 1 1 | 1,932 | 8,150.1→8,148.5 (−0.24) | 14,815→14,781 (−0.30) | 3,659→3,754 (+1.28) | N4 inside its band |
 | 8 | 1 0 .95 1 1 1 | 2,103 | 8,154.3→8,161.7 (+1.33) | 14,757→14,701 (−0.52) | 3,637→3,523 (−1.63) | new best N4 (−254 h vs ideal) |
 | 9 | .52 0 .67 1 .67 1 | 1,674 | 8,145.1→8,144.1 (−0.45) | 14,713→14,758 (+0.55) | 4,051→4,076 (+1.24) | interior; cleanest R4 test |
@@ -187,10 +187,10 @@ Arm B (landed 22:20 EST; predicted → observed, z): 4 vertices + 8 on the 140=0
 | 6 | 0 0 0 1 .11 1 | 996 | 8,102.8→8,094.5 (−1.55) | 14,928→15,255 (+3.02) | 4,823→4,960 (+1.99) | new best E1 (−$13M); R4 z +3.02 |
 | 4 | 0 0 .46 1 .17 1 | 1,154 | 8,113.3→8,110.3 (−0.78) | 14,854→15,121 (+2.79) | 4,647→4,786 (+3.10) | R4 z +2.79, N4 z +3.10 outside |
 
-•  B calibration at q = 12: E1 rms z 0.99 mean z −0.30; R4 1.48 / 0.75; N4 1.91 / 0.90; in band E1 11/12 · R4 10/12 · N4 7/12 → C2 REVIEW on N4 (gate ≤ 7); no guardrail flags; r2 proposed and HELD. A: rows 11 / 10 / 5 = no-110 vertices (E1 predicted $8.8–22.8M below the lowest observed).
+•  B calibration at q = 12: E1 rms z 0.99 / mean z −0.30 (11/12) · R4 rms z 1.48 / mean z 0.75 (10/12) · N4 rms z 1.91 / mean z 0.90 (7/12) → C2 REVIEW on N4 (gate ≤ 7); no guardrail flags; r2 proposed and HELD. A: rows 11 / 10 / 5 = no-110 vertices (E1 predicted $8.8–22.8M below the lowest observed).
 •  q = 12 (70): HV per run flat for q 4–16; one round of 12 → 0.960 (mmB); B3. Landing window 21:30–05:00 EST; B took 4.6–4.9 h per task (wallclock.csv).
 
-**Notes:** Source: waves/<wave>/{design_matrix,predictions}.csv + SUBMITTED; r1_table_E.py --json; ledgers; batch_size_E_queue.csv. Rows: r1_table_E.py --json (run at build; u, vertex flag, hull count, predicted HV gain / τ_res) checked against waves/<wave>/design_matrix.csv and predictions.csv; ΣMW printed from design_matrix.csv pem_mw (A row 9 = 1,286.52 → 1,287). Station counts recomputed from design_matrix.csv (B: 163 at pmax 9/12 — the amendment's arm-B paragraph says 10 of 12; the csv value governs). Authority and sunk cost: SUBMITTED markers, git %ci of dbc0858 / 7bfd551, admin PROGRESS 'all started 16:15:41', batch_size_E_queue.csv (coreh_two_tracks fast / slow), landing_R.json (29 ids). Share 0.66: compare_AB_cross.csv. Batch-size row: batch_size_E_summary.csv (mmB r1_hv_frac_mean, pm_opt_V1_regret_B_r1_mean). Landing window: prompt 73 §7 item 3 (CRC qstat). Look-first rows: predictions.csv vs rts_criteria_E_candidates.csv y_min (E1 8107.63 $M; N4 3777 line-h); reviewer wording from admin PROGRESS (72 r1 reviews). BLOCKER: PROGRESS.md prompt 72 phase 2a.1. Predicted gains in τ_res units (A 98.7, B 8.1; different rulers) are in backup B6. B observed values: ROUND_LOG.md / round_records.json 'realized' (the collected pool rows); z = (observed − predicted) / predicted sd from predictions.csv; per-objective rms z, mean z, cov95 recomputed and asserted against the ledger calibration block; landing 22:20 EST = git %ci of the COLLECTED bot commit af914e2; task walls from extracts/<wave>/wallclock.csv. The strategy poll's 'A: 6 of 12 landed at 22:30 EST' is not a file and is not printed. BO review of arm B r1 (11-30; the reviewer's reading, not a file): "N4's miss is a mean-shift from over-smoothness, not band width: the v2 fit's lengthscales of 5.3–7.4 u on sites 110/140/146/163 make the GP treat those sites as near-irrelevant and extrapolate the interior trend with small sd into the u_110 = 0 corner that the Sobol starts never sampled (2/48 starts with u_110, u_140 < 0.2); the five u_110 = 0 rows average z +1.9, the six u_110 = 1 rows ≈ 0, and the largest |z| sit on the smallest sd — over-confidence, not noise (no replicates; §A.3 mechanism excluded). R4's miss is two rows (4, 6; +327 on/offs at the lowest-MW design, 996 MW); the other ten have rms z 0.95. The search worked (gain 0.78 of predicted; new bests E1 and N4 ×3; all 12 r1 designs enter the r2 non-dominated set); the n = 60 refit absorbed the shift as noise (N4 noise 0.49 → 0.87 σ_c), not as mean structure. Recommendation: CONTINUE to r2 with C2 recorded, after running criterion (iv) CV at n = 60 for R4 and N4 (manual, minutes); r2 gate: N4 ≥ 10/12 in band and |z_N4| < 2 on r2 rows 3/4; a second N4 ≤ 7/12, or R4 CV rms z > 1.3 with coverage < 0.85, → STOP before r3 for a refit with tighter lengthscale priors or a 110 × 270 interaction term." The checkable numbers (mean z +1.9 over the five u_110 = 0 rows, ≈ 0 over the six u_110 = 1 rows, +327 on/offs at 996 MW, rms z over the other ten R4 rows, lengthscales 5.3–7.4 u, r1 designs in the r2 non-dominated set, 2 of 48 starts) are recomputed at build and logged beside the reviewer's values in ASSERTIONS.md (the file value is what the slides print).
+**Notes:** Source: waves/<wave>/{design_matrix,predictions}.csv + SUBMITTED; r1_table_E.py --json; ledgers + round_records; wallclock.csv. Rows: r1_table_E.py --json (run at build; u, vertex flag, hull count, predicted HV gain / τ_res) checked against waves/<wave>/design_matrix.csv and predictions.csv; ΣMW printed from design_matrix.csv pem_mw (A row 9 = 1,286.52 → 1,287). Station counts recomputed from design_matrix.csv (B: 163 at pmax 9/12 — the amendment's arm-B paragraph says 10 of 12; the csv value governs). Authority and sunk cost: SUBMITTED markers, git %ci of dbc0858 / 7bfd551, admin PROGRESS 'all started 16:15:41', batch_size_E_queue.csv (coreh_two_tracks fast / slow), landing_R.json (29 ids). Share 0.66: compare_AB_cross.csv. Batch-size row: batch_size_E_summary.csv (mmB r1_hv_frac_mean). Landing window: prompt 73 §7 item 3 (CRC qstat). Look-first rows: predictions.csv vs rts_criteria_E_candidates.csv y_min; reviewer wording from admin PROGRESS (72 r1 reviews). Observed values of a landed arm: round_records.json 'realized' (the collected pool rows); z = (observed − predicted) / predicted sd; per-objective rms z, mean z, cov95 recomputed and asserted against the ledger calibration block; landing time = git %ci of the COLLECTED bot commit; task walls from extracts/<wave>/wallclock.csv. The strategy poll's 'A: 6 of 12 landed at 22:30 EST' is not a file and is not printed. BO review of arm B r1 (11-30; the reviewer's reading, not a file): "N4's miss is a mean-shift from over-smoothness, not band width: the v2 fit's lengthscales of 5.3–7.4 u on sites 110/140/146/163 make the GP treat those sites as near-irrelevant and extrapolate the interior trend with small sd into the u_110 = 0 corner that the Sobol starts never sampled (2/48 starts with u_110, u_140 < 0.2); the five u_110 = 0 rows average z +1.9, the six u_110 = 1 rows ≈ 0, and the largest |z| sit on the smallest sd — over-confidence, not noise (no replicates; §A.3 mechanism excluded). R4's miss is two rows (4, 6; +327 on/offs at the lowest-MW design, 996 MW); the other ten have rms z 0.95. The search worked (gain 0.78 of predicted; new bests E1 and N4 ×3; all 12 r1 designs enter the r2 non-dominated set); the n = 60 refit absorbed the shift as noise (N4 noise 0.49 → 0.87 σ_c), not as mean structure. Recommendation: CONTINUE to r2 with C2 recorded, after running criterion (iv) CV at n = 60 for R4 and N4 (manual, minutes); r2 gate: N4 ≥ 10/12 in band and |z_N4| < 2 on r2 rows 3/4; a second N4 ≤ 7/12, or R4 CV rms z > 1.3 with coverage < 0.85, → STOP before r3 for a refit with tighter lengthscale priors or a 110 × 270 interaction term." The checkable numbers (mean z +1.9 over the five u_110 = 0 rows, ≈ 0 over the six u_110 = 1 rows, +327 on/offs at 996 MW, rms z over the other ten R4 rows, lengthscales 5.3–7.4 u, r1 designs in the r2 non-dominated set, 2 of 48 starts) are recomputed at build and logged beside the reviewer's values in ASSERTIONS.md (the file value is what the slides print).
 
 ## Slide 9
 
@@ -218,7 +218,7 @@ Five decisions today: ratify what already ran, fix the r2 continue rule before t
 
 | decision | options | cost | recommendation (Kay's proposal, not the files') | what would change it |
 | (1) Ratify what ran; settle the open D-items | Executed: E-D7 = 48; q = 12; one lane per arm (D2); D4 radius 0.05 u as applied to r1; D6, D7, D8, D9; D11 C2 ≤ 7 / C3 ≥ 4. Still open: D4 rule for r2 (keep / change radius); D10 HOLD_FOR_KAY release; D5 reading of a C2 on replicates (REVIEW only) | sunk: 504–1,070 core-h | Ratify as executed (PROVISIONAL → ratified); keep D4 / D5; release HOLD only after the r1 grade is read. | A HALT-class finding in r1 (C1 fail, R1 violation, SUSPECT ≥ 2); a replicate-heavy r2 proposal (> q/2 slots → REVIEW). |
-| (2) Continue an arm to r2 iff | (i) ≥ 10/12 r1 points inside the 95 % band per objective (Binomial(12, 0.95) 5–95 %; live gate C2 cov95 ≤ 7); (ii) realized HV gain ≥ 0.5 × predicted (strategy's proposal); (iii) B only: R4 refit at n = 60 passes criterion (iv) and LOO Q² ≥ 0.5; Q² < 0.5 → collapse to (E1, N4) (pre-registered, slide 3); (iv) fail with Q² ≥ 0.5 → HOLD_FOR_KAY — MANUAL | r2 per arm 252–535 core-h; wall 6.5 h all-fast / 12.8 h any-slow | Adopt (i)–(iii). B vs the rule: (i) N4 7/12 FAIL (C2 fired), E1 11/12 · R4 10/12 pass; (ii) 0.78 PASS; (iii) not run → B HELD. A pending. BO reviewer (11-30; not the files'): CONTINUE B to r2 after the criterion-(iv) CV at n = 60. | BO reviewer: r2 gate N4 ≥ 10/12 and |z_N4| < 2 on r2 rows 3 / 4; a second N4 ≤ 7/12, or R4 CV rms z > 1.3 with coverage < 0.85 → STOP before r3. |
+| (2) Continue an arm to r2 iff | (i) ≥ 10/12 r1 points inside the 95 % band per objective (Binomial(12, 0.95) 5–95 %; live gate C2 cov95 ≤ 7); (ii) realized HV gain ≥ 0.5 × predicted (strategy's proposal); (iii) B only: R4 refit at n = 60 passes criterion (iv) and LOO Q² ≥ 0.5; Q² < 0.5 → collapse to (E1, N4) (pre-registered, slide 3); (iv) fail with Q² ≥ 0.5 → HOLD_FOR_KAY — MANUAL | r2 per arm 252–535 core-h; wall 6.5 h all-fast / 12.8 h any-slow | Adopt (i)–(iii). B vs the rule: (i) N4 7/12 FAIL (C2 fired), E1 11/12 · R4 10/12 pass; (ii) 0.78 PASS; (iii) not run → B HELD. BO reviewer (11-30; not the files'): CONTINUE B to r2 after the criterion-(iv) CV at n = 60. A pending. | BO reviewer: r2 gate N4 ≥ 10/12 and |z_N4| < 2 on r2 rows 3 / 4; a second N4 ≤ 7/12, or R4 CV rms z > 1.3 with coverage < 0.85 → STOP before r3. |
 | (3) Approve the r1 cross-grading | score B's 12 runs in (V1, E1) and A's 12 runs in (E1, R4, N4) from the same slim tables (every run carries all 29 ids); report HV gain under each truth | none (analysis only) | Approve: this is the real cross-evaluation that replaces the emulator shares (backup B0b). | Nothing: both arms' outputs carry every id. |
 | (4) M = 2 (A) vs B vs B′ | V1–N4 min(rP, rS) 0.957 vs the 0.96 bar (90 % [0.931, 0.974]); N4's extra front points 4 of 5 within its LOO RMSE; R4 FLAGGED (Q² 0.53); the memo's own evidence favours B′ | no new runs | Decide after r1 grades and the cross-grade (row 3); until then both arms continue under rule (2). | The cross-grade: if one vector's designs deliver the other's gain, the split is moot. |
 | (5) r2 budget | A only / A + B / A + B′ (B′ has no runs: its init round = 12 runs, 252–535 core-h) | 252–535 core-h per arm; allocation remaining: not in files | A only until the real cross-grade. | B's designs beat A's random-vertex floor under truth A (share > 0.72). |
@@ -377,34 +377,34 @@ B6 · The two round-1 design tables in full: arm A 7 vertices (gain 98.7 τres),
 Arm A (V1, E1): 0/12 in hull; 163 at pmax 12/12, 270 10/12; gain 44 % of HV0
 
 | # | u (110 … 274) | ΣMW | V1 TWh | E1 $M | v |
-| 1 | .07 0 0 1 1 0 | 788 | 3.38 ± 0.09 | 8,087 ± 4.6 |  |
-| 2 | 1 0 0 1 1 0 | 1,103 | 2.72 ± 0.10 | 8,105 ± 5.7 | Y |
-| 3 | 0 1 .54 1 1 1 | 1,905 | 1.47 ± 0.09 | 8,136 ± 5.4 |  |
-| 4 | 0 0 0 1 1 1 | 1,511 | 2.04 ± 0.05 | 8,117 ± 2.7 | Y |
-| 5 | 0 1 0 1 1 0 | 1,015 | 2.97 ± 0.11 | 8,099 ± 6.3 | Y |
-| 6 | 0 1 0 1 1 1 | 1,761 | 1.71 ± 0.09 | 8,126 ± 5.7 | Y |
-| 7 | .22 1 .77 1 1 1 | 2,044 | 1.29 ± 0.09 | 8,149 ± 5.1 |  |
-| 8 | 0 1 0 1 0 1 | 1,182 | 2.58 ± 0.10 | 8,109 ± 5.8 | Y |
-| 9 | 0 0 0 1 1 .70 | 1,287 | 2.32 ± 0.05 | 8,113 ± 2.9 |  |
-| 10 | 0 0 0 1 0 1 | 932 | 3.00 ± 0.11 | 8,098 ± 6.1 | Y |
-| 11 | 0 0 0 1 1 0 | 764 | 3.44 ± 0.09 | 8,085 ± 5.0 | Y |
-| 12 | 0 1 .25 1 1 1 | 1,827 | 1.59 ± 0.09 | 8,131 ± 5.4 |  |
+| 1 | .07 0 0 1 1 0 | 788 | 3.38 ± 0.09 | 8,086.7 ± 4.6 |  |
+| 2 | 1 0 0 1 1 0 | 1,103 | 2.72 ± 0.10 | 8,104.9 ± 5.7 | Y |
+| 3 | 0 1 .54 1 1 1 | 1,905 | 1.47 ± 0.09 | 8,135.9 ± 5.4 |  |
+| 4 | 0 0 0 1 1 1 | 1,511 | 2.04 ± 0.05 | 8,116.7 ± 2.7 | Y |
+| 5 | 0 1 0 1 1 0 | 1,015 | 2.97 ± 0.11 | 8,098.8 ± 6.3 | Y |
+| 6 | 0 1 0 1 1 1 | 1,761 | 1.71 ± 0.09 | 8,125.5 ± 5.7 | Y |
+| 7 | .22 1 .77 1 1 1 | 2,044 | 1.29 ± 0.09 | 8,149.1 ± 5.1 |  |
+| 8 | 0 1 0 1 0 1 | 1,182 | 2.58 ± 0.10 | 8,109.3 ± 5.8 | Y |
+| 9 | 0 0 0 1 1 .70 | 1,287 | 2.32 ± 0.05 | 8,113.1 ± 2.9 |  |
+| 10 | 0 0 0 1 0 1 | 932 | 3.00 ± 0.11 | 8,098.2 ± 6.1 | Y |
+| 11 | 0 0 0 1 1 0 | 764 | 3.44 ± 0.09 | 8,084.9 ± 5.0 | Y |
+| 12 | 0 1 .25 1 1 1 | 1,827 | 1.59 ± 0.09 | 8,130.5 ± 5.4 |  |
 
 Arm B: 0/12 in hull; 140 = 0, 274 = 1 on 12/12, 163 on 9/12; gain 39 %
 
 | # | u (110 … 274) | ΣMW | E1 $M | R4 on/off | N4 line-h | v |
-| 1 | 1 0 .41 1 1 1 | 1,960 | 8,144 ± 5.0 | 14,774 ± 104 | 3,834 ± 57 |  |
-| 2 | 1 0 1 0 1 1 | 1,932 | 8,150 ± 6.5 | 14,815 ± 112 | 3,659 ± 74 | Y |
-| 3 | 1 0 0 1 1 1 | 1,849 | 8,134 ± 5.7 | 14,843 ± 107 | 4,039 ± 67 | Y |
-| 4 | 0 0 .46 1 .17 1 | 1,154 | 8,113 ± 3.9 | 14,854 ± 96 | 4,647 ± 45 |  |
-| 5 | 0 0 1 1 1 1 | 1,779 | 8,133 ± 4.4 | 14,838 ± 105 | 4,113 ± 60 | Y |
-| 6 | 0 0 0 1 .11 1 | 996 | 8,103 ± 5.4 | 14,928 ± 108 | 4,823 ± 69 |  |
-| 7 | 0 0 .68 1 .34 1 | 1,311 | 8,123 ± 3.0 | 14,810 ± 89 | 4,470 ± 33 |  |
-| 8 | 1 0 .95 1 1 1 | 2,103 | 8,154 ± 5.5 | 14,757 ± 108 | 3,637 ± 70 |  |
-| 9 | .52 0 .67 1 .67 1 | 1,674 | 8,145 ± 2.0 | 14,713 ± 82 | 4,051 ± 20 |  |
-| 10 | 1 0 0 0 1 1 | 1,664 | 8,130 ± 6.4 | 14,865 ± 110 | 4,169 ± 70 | Y |
-| 11 | 1 0 .48 0 1 1 | 1,792 | 8,141 ± 6.0 | 14,810 ± 107 | 3,892 ± 64 |  |
-| 12 | 0 0 .02 1 1 1 | 1,515 | 8,117 ± 2.6 | 14,938 ± 87 | 4,490 ± 31 |  |
+| 1 | 1 0 .41 1 1 1 | 1,960 | 8,144.2 ± 5.0 | 14,774 ± 104 | 3,834 ± 57 |  |
+| 2 | 1 0 1 0 1 1 | 1,932 | 8,150.1 ± 6.5 | 14,815 ± 112 | 3,659 ± 74 | Y |
+| 3 | 1 0 0 1 1 1 | 1,849 | 8,134.2 ± 5.7 | 14,843 ± 107 | 4,039 ± 67 | Y |
+| 4 | 0 0 .46 1 .17 1 | 1,154 | 8,113.3 ± 3.9 | 14,854 ± 96 | 4,647 ± 45 |  |
+| 5 | 0 0 1 1 1 1 | 1,779 | 8,133.2 ± 4.4 | 14,838 ± 105 | 4,113 ± 60 | Y |
+| 6 | 0 0 0 1 .11 1 | 996 | 8,102.8 ± 5.4 | 14,928 ± 108 | 4,823 ± 69 |  |
+| 7 | 0 0 .68 1 .34 1 | 1,311 | 8,122.6 ± 3.0 | 14,810 ± 89 | 4,470 ± 33 |  |
+| 8 | 1 0 .95 1 1 1 | 2,103 | 8,154.3 ± 5.5 | 14,757 ± 108 | 3,637 ± 70 |  |
+| 9 | .52 0 .67 1 .67 1 | 1,674 | 8,145.1 ± 2.0 | 14,713 ± 82 | 4,051 ± 20 |  |
+| 10 | 1 0 0 0 1 1 | 1,664 | 8,129.9 ± 6.4 | 14,865 ± 110 | 4,169 ± 70 | Y |
+| 11 | 1 0 .48 0 1 1 | 1,792 | 8,140.8 ± 6.0 | 14,810 ± 107 | 3,892 ± 64 |  |
+| 12 | 0 0 .02 1 1 1 | 1,515 | 8,117.0 ± 2.6 | 14,938 ± 87 | 4,490 ± 31 |  |
 
 Predicted HV gain (posterior means added at R): A 4.41e13 = 98.7 τres (44 % of HV0 1.00918e14); B 7.54e12 = 8.1 τres (39 % of HV0 1.91735e13); τres A 4.474e11, B 9.327e11 (report-only rulers in different HV units — not comparable across arms). Distance to the 48 starts: A 0.39–0.82 u, B 0.38–0.94 u; min pairwise distance A 0.070 / B 0.277 u; 0 cross-arm duplicates (nearest B12 ↔ A4 at 0.017 u). qNEHVI 6.9 s (A) / 34.8 s (B). u = 1 means pmax; ΣMW from design_matrix.csv pem_mw. 'v' = exact box vertex.
 
@@ -435,7 +435,7 @@ B7 · CRC submission record: two arrays of 12 tasks, two collectors held on them
 B8 (1/2) · Arm B round 1 landed 22:20 EST: 12 of 12 in 4.6–4.9 h; HV gain 6.33 τres = 78 % of predicted; in band E1 11/12 · R4 10/12 · N4 7/12 → C2 REVIEW on N4
 
 
-| # | u (110 … 274) | ΣMW | E1 $M pred→obs (z) | R4 pred→obs (z) | N4 pred→obs (z) |
+| # | u (110 … 274) | ΣMW | E1 $M pred→obs (z) | R4 on/off pred→obs (z) | N4 line-h pred→obs (z) |
 | 1 | 1 0 .41 1 1 1 | 1,960 | 8,144.2→8,150.7 (+1.29) | 14,774→14,808 (+0.32) | 3,834→3,695 (−2.45) |
 | 2 | 1 0 1 0 1 1 | 1,932 | 8,150.1→8,148.5 (−0.24) | 14,815→14,781 (−0.30) | 3,659→3,754 (+1.28) |
 | 3 | 1 0 0 1 1 1 | 1,849 | 8,134.2→8,136.3 (+0.37) | 14,843→14,746 (−0.90) | 4,039→3,999 (−0.60) |
@@ -449,20 +449,20 @@ B8 (1/2) · Arm B round 1 landed 22:20 EST: 12 of 12 in 4.6–4.9 h; HV gain 6.3
 | 11 | 1 0 .48 0 1 1 | 1,792 | 8,140.8→8,140.0 (−0.13) | 14,810→14,698 (−1.05) | 3,892→4,004 (+1.76) |
 | 12 | 0 0 .02 1 1 1 | 1,515 | 8,117.0→8,111.8 (−1.99) | 14,938→15,037 (+1.14) | 4,490→4,566 (+2.42) |
 
-Calibration at q = 12 (ledger): E1 rms z 0.99, mean z −0.30, 11/12 inside the 95 % band, 0 with |z| > 3 · R4 1.48, 0.75, 10/12, 1 · N4 1.91, 0.90, 7/12, 1. Gates: C2 cov95 ≤ 7 → fired on N4 (REVIEW only); C3 n|z| > 3 ≥ 4 → not reached. Guardrails R3 / N3 / N1_off: no flag; SUSPECT 0; no HALT.
-HV at R: 1.9173e13 → 2.5081e13 (n = 60); realized gain 5.91e12 = 6.33 τres vs predicted 7.54e12 = 8.1 τres (78 %). New bests: E1 row 6 $8,094.5M = $13M below the start ideal $8,107.63M; N4 row 8 3,523 line-h = 254 h below the start ideal 3,777; no new R4 best. Timeline: tasks started 17:08 EST, last ended 22:02, COLLECTED committed 22:20 (af914e2), graded + r2 proposed 22:22 (c464859).
+Calibration at q = 12 (ledger): E1 rms z 0.99, mean z −0.30, 11/12 inside the 95 % band, 0 with |z| > 3 · R4 rms z 1.48, mean z 0.75, 10/12 inside the 95 % band, 1 with |z| > 3 · N4 rms z 1.91, mean z 0.90, 7/12 inside the 95 % band, 1 with |z| > 3. Gates: C2 cov95 ≤ 7 → fired on N4 (REVIEW only); C3 n|z| > 3 ≥ 4 → not reached. Guardrails R3 / N3 / N1_off: no flag; SUSPECT 0; no HALT.
+HV at R: 1.9173e+13 → 2.5081e+13 (n = 60); realized gain 5.91e+12 = 6.33 τres vs predicted 7.54e+12 = 8.1 τres (78 %). New bests: E1 row 6 8,094.5 = $13M below the start ideal 8,107.6; N4 row 8 3,523 = 254 below the start ideal 3,777. Timeline: tasks started 17:08 EST, last ended 22:02, COLLECTED committed 22:20 (af914e2), graded + r2 proposed 22:22 (c464859).
 BO review of arm B r1 (11-30; the reviewer's reading): N4's miss is a mean-shift from over-smoothness, not band width — lengthscales 5.3–7.4 u on sites 110/140/146/163, extrapolated into the u_110 = 0 corner the starts never sampled (2/48 with u_110, u_140 < 0.2): the five u_110 = 0 rows average N4 z +1.9, the six u_110 = 1 rows ≈ +0.0. R4's miss is rows 4 and 6 (+327 on/offs at the lowest-MW design, 996 MW); the other ten have rms z 0.96 (reviewer: 0.95). 12 of 12 r1 designs enter the r2 non-dominated set. Full text and the recommendation: notes, slide 10.
 
-**Notes:** Source: qnehvi_B/s0/{ledger,round_records}.json + ROUND_LOG.md; waves/…qnehviB_s0_r1/predictions.csv; extracts/…/wallclock.csv. Observed = round_records.json r1 'realized' (collected pool rows; = ROUND_LOG incumbents 'observed'); predicted = predictions.csv; z recomputed; rms z / mean z / cov95 / n|z|>3 asserted equal to the ledger calibration block (ASSERTIONS.md). Gain, τ_res ratio, flags, C2/C3: ledger entry round 1. Start ideals: rts_criteria_E_candidates.csv y_min. Times: wallclock.csv epochs (America/New_York) and git %ci of af914e2 / c464859. BO review of arm B r1 (11-30; the reviewer's reading, not a file): "N4's miss is a mean-shift from over-smoothness, not band width: the v2 fit's lengthscales of 5.3–7.4 u on sites 110/140/146/163 make the GP treat those sites as near-irrelevant and extrapolate the interior trend with small sd into the u_110 = 0 corner that the Sobol starts never sampled (2/48 starts with u_110, u_140 < 0.2); the five u_110 = 0 rows average z +1.9, the six u_110 = 1 rows ≈ 0, and the largest |z| sit on the smallest sd — over-confidence, not noise (no replicates; §A.3 mechanism excluded). R4's miss is two rows (4, 6; +327 on/offs at the lowest-MW design, 996 MW); the other ten have rms z 0.95. The search worked (gain 0.78 of predicted; new bests E1 and N4 ×3; all 12 r1 designs enter the r2 non-dominated set); the n = 60 refit absorbed the shift as noise (N4 noise 0.49 → 0.87 σ_c), not as mean structure. Recommendation: CONTINUE to r2 with C2 recorded, after running criterion (iv) CV at n = 60 for R4 and N4 (manual, minutes); r2 gate: N4 ≥ 10/12 in band and |z_N4| < 2 on r2 rows 3/4; a second N4 ≤ 7/12, or R4 CV rms z > 1.3 with coverage < 0.85, → STOP before r3 for a refit with tighter lengthscale priors or a 110 × 270 interaction term." The checkable numbers (mean z +1.9 over the five u_110 = 0 rows, ≈ 0 over the six u_110 = 1 rows, +327 on/offs at 996 MW, rms z over the other ten R4 rows, lengthscales 5.3–7.4 u, r1 designs in the r2 non-dominated set, 2 of 48 starts) are recomputed at build and logged beside the reviewer's values in ASSERTIONS.md (the file value is what the slides print).
+**Notes:** Source: qnehvi_B/s0/{ledger,round_records}.json + ROUND_LOG.md; waves/…qnehviB_s0_r1/predictions.csv; extracts/…/wallclock.csv. Observed = round_records.json r1 'realized' (collected pool rows; = ROUND_LOG incumbents 'observed'); predicted = predictions.csv; z recomputed; rms z / mean z / cov95 / n|z|>3 asserted equal to the ledger calibration block (ASSERTIONS.md). Gain, τ_res ratio, flags, C2/C3: ledger entry round 1. Start ideals: rts_criteria_E_candidates.csv y_min. Times: wallclock.csv epochs (America/New_York) and git %ci of the COLLECTED / graded bot commits. BO review of arm B r1 (11-30; the reviewer's reading, not a file): "N4's miss is a mean-shift from over-smoothness, not band width: the v2 fit's lengthscales of 5.3–7.4 u on sites 110/140/146/163 make the GP treat those sites as near-irrelevant and extrapolate the interior trend with small sd into the u_110 = 0 corner that the Sobol starts never sampled (2/48 starts with u_110, u_140 < 0.2); the five u_110 = 0 rows average z +1.9, the six u_110 = 1 rows ≈ 0, and the largest |z| sit on the smallest sd — over-confidence, not noise (no replicates; §A.3 mechanism excluded). R4's miss is two rows (4, 6; +327 on/offs at the lowest-MW design, 996 MW); the other ten have rms z 0.95. The search worked (gain 0.78 of predicted; new bests E1 and N4 ×3; all 12 r1 designs enter the r2 non-dominated set); the n = 60 refit absorbed the shift as noise (N4 noise 0.49 → 0.87 σ_c), not as mean structure. Recommendation: CONTINUE to r2 with C2 recorded, after running criterion (iv) CV at n = 60 for R4 and N4 (manual, minutes); r2 gate: N4 ≥ 10/12 in band and |z_N4| < 2 on r2 rows 3/4; a second N4 ≤ 7/12, or R4 CV rms z > 1.3 with coverage < 0.85, → STOP before r3 for a refit with tighter lengthscale priors or a 110 × 270 interaction term." The checkable numbers (mean z +1.9 over the five u_110 = 0 rows, ≈ 0 over the six u_110 = 1 rows, +327 on/offs at 996 MW, rms z over the other ten R4 rows, lengthscales 5.3–7.4 u, r1 designs in the r2 non-dominated set, 2 of 48 starts) are recomputed at build and logged beside the reviewer's values in ASSERTIONS.md (the file value is what the slides print).
 
 ## Slide 23
 
 **Source line:** Source: qnehvi_B/s0/round_records.json (r2), HOLD_FOR_KAY_r2.md; waves/…qnehviB_s0_r2/{design_matrix,predictions}.csv, HOLD marker
 
-B8 (2/2) · Arm B round 2 proposed on n = 60 and HELD (HOLD_FOR_KAY): 12 designs, 4 exact vertices; the refit raised N4's noise from 0.49 to 0.87 σc
+B8 (2/2) · Arm B round 2 proposed on n = 60 and HELD (HOLD_FOR_KAY): 12 designs, 4 exact vertices; refit noise / σc E1 0.62, N4 0.87
 
 
-| # | u (110 … 274) | ΣMW | E1 $M pred ± sd | R4 pred ± sd | N4 pred ± sd | v |
+| # | u (110 … 274) | ΣMW | E1 $M pred ± sd | R4 on/off pred ± sd | N4 line-h pred ± sd | v |
 | 1 | 1 0 0 0 .07 1 | 1,128 | 8,102.5 ± 4.5 | 15,016 ± 110 | 4,779 ± 75 |  |
 | 2 | 1 0 0 1 .29 1 | 1,436 | 8,120.1 ± 3.8 | 14,933 ± 104 | 4,434 ± 62 |  |
 | 3 | 1 0 .17 1 1 1 | 1,895 | 8,142.7 ± 0.3 | 14,787 ± 75 | 3,865 ± 12 |  |
@@ -476,11 +476,11 @@ B8 (2/2) · Arm B round 2 proposed on n = 60 and HELD (HOLD_FOR_KAY): 12 designs
 | 11 | 1 0 0 1 0 1 | 1,270 | 8,107.6 ± 4.9 | 15,005 ± 113 | 4,706 ± 78 | Y |
 | 12 | 0 1 1 0 1 1 | 1,844 | 8,141.3 ± 5.1 | 14,917 ± 112 | 3,864 ± 78 | Y |
 
-Proposed 03:22:22 UTC = 22:22 EST on the n = 60 refit (acq seed 20261008, qNEHVI 41.7 s); refit LOO rms z E1 1.03 · R4 1.01 · N4 1.04; fit noise / σc E1 0.62, N4 0.87 (R4 house). Re-proposal radius 0.05 u: no re-optimisation, no replicate slots; cross-arm duplicates 0.
-HOLD (D10): `submit_ready_E.sh` submits nothing for this lane while `s0/HOLD_FOR_KAY_r2.md` and `waves/methods_E_qnehviB_s0_r2/HOLD_FOR_KAY` exist; the array exits 1 on the wave marker. Release = Kay: `git mv` the lane file to `HOLD_r2_RELEASED.md`, `git rm` the wave marker, commit, push, record the decision in PROGRESS.md, then `submit_ready_E.sh --no-hold`.
-Against decision row (2): (i) N4 7/12 FAIL (C2 fired), E1 / R4 pass; (ii) 0.78 PASS; (iii) R4 refit criterion (iv) at n = 60: manual, not run → B stays HELD until Kay reads this.
+Proposed 03:22:22 UTC = 22:22 EST on the n = 60 refit (acq seed 20261008, qNEHVI 41.7 s); refit LOO rms z E1 1.03 · R4 1.01 · N4 1.04. Re-proposal radius 0.05 u: no re-optimisation, no replicate slots; cross-arm duplicates 0.
+HOLD (D10): `submit_ready_E.sh` submits nothing for this lane while `s0/HOLD_FOR_KAY_r2.md` and the wave's `HOLD_FOR_KAY` marker exist; the array exits 1 on the marker. Release = Kay: `git mv` the lane file to `HOLD_r2_RELEASED.md`, `git rm` the wave marker, commit, push, record the decision in PROGRESS.md, then `submit_ready_E.sh --no-hold`.
+Against decision row (2): (i) E1 11/12 pass, R4 10/12 pass, N4 7/12 FAIL; (ii) 0.78 PASS; (iii) R4 refit criterion (iv) at n = 60: manual, not run → stays HELD until Kay reads this.
 
-**Notes:** Source: qnehvi_B/s0/round_records.json (r2), HOLD_FOR_KAY_r2.md; waves/…qnehviB_s0_r2/{design_matrix,predictions}.csv, HOLD marker. Designs: round_records.json round 2 designs_u (asserted 12 × 6) and waves/methods_E_qnehviB_s0_r2/design_matrix.csv (pem_mw); predictions: predictions.csv of that wave; fit_info / loo_rms_z / qnehvi_seconds / acq_seed: the round-2 record; HOLD mechanics and release: HOLD_FOR_KAY_r2.md (asserted). Nothing here was submitted; the wave marker is present.
+**Notes:** Source: qnehvi_B/s0/round_records.json (r2), HOLD_FOR_KAY_r2.md; waves/…qnehviB_s0_r2/{design_matrix,predictions}.csv, HOLD marker. Designs: round_records.json round 2 designs_u (asserted 12 × 6) and the r2 wave's design_matrix.csv (pem_mw); predictions: that wave's predictions.csv; fit_info / loo_rms_z / qnehvi_seconds / acq_seed: the round-2 record; HOLD mechanics and release: HOLD_FOR_KAY_r2.md (asserted). Nothing here was submitted.
 
 ## Slide 24
 

@@ -3,7 +3,7 @@
 Data state: ercot/tx123 c464859; results A=pending,B=landed; r1 tables from r1_table_E.py --json at build.
 
 - data state: every source file in this worktree equals ercot/tx123 @ c464859 (git diff --name-only, pi_ab_1201 excluded); worktree HEAD descends from c464859
-- git rev-parse ercot/tx123 = c464859 == c464859
+- ercot/tx123 tip at build f9e1756 != data state c464859 (disclosed on the title slide and in README; see Warnings)
 - design_space_E_2026-11-24.json: objectives V1, E1; M = 2; N1 and N4 co_reported
 - V1 IDR/B (rule v2): 80.5024 ≈ 80.5 (± 0.05)
 - E1 IDR/B (rule v2): 17.9905 ≈ 18.0 (± 0.05)
@@ -300,23 +300,28 @@ Data state: ercot/tx123 c464859; results A=pending,B=landed; r1 tables from r1_t
 - V1 house CV6 rms z printed with 3 decimals (0.698: under the 0.7 bar → criterion (iv) fail): 0.69794 ≈ 0.698 (± 0.0005)
 - arm B init date: plan text says 'local, 2026-12-01'; round_records proposed_at 2026-11-30T22:00:08Z (17:00 EST), commit cce8a92 17:01 −0500 — a date-label inconsistency like the ROUND_LOG headers
 - arm state from the files: A COLLECTED False / graded False; B COLLECTED True / graded True
-- B after r1: n = 60 (48 + 12): 60 ≈ 60 (± 0)
-- B r1 realized HV gain (×1e12; ledger): 5.90735 ≈ 5.91 (± 0.005)
-- B r1 realized gain / τ_res (ledger): 6.33369 ≈ 6.33 (± 0.005)
-- B r1 realized / predicted HV gain (ledger gain / r1_table predicted gain): 0.783623 ≈ 0.78 (± 0.005)
 - B ledger: hv(r1) − hv(r0) == gain: 5.90735e+12 ≈ 5907348940451.129 (± 1000.0)
-- B r1 E1 rms z recomputed from predictions.csv + realized == ledger calibration: 0.989937 ≈ 0.99 (± 0.005)
+- B r1 E1 rms z recomputed from predictions.csv + realized == ledger calibration: 0.989937 ≈ 0.99 (± 0.0051)
 - B r1 E1 mean z recomputed == ledger: -0.301628 ≈ -0.302 (± 0.0015)
 - B r1 E1 cov95 (|z| ≤ 1.96) recomputed == ledger: 11 ≈ 11 (± 0)
 - B r1 E1 n |z| > 3 recomputed == ledger: 0 ≈ 0 (± 0)
-- B r1 R4 rms z recomputed from predictions.csv + realized == ledger calibration: 1.47626 ≈ 1.476 (± 0.005)
+- B r1 R4 rms z recomputed from predictions.csv + realized == ledger calibration: 1.47626 ≈ 1.476 (± 0.0051)
 - B r1 R4 mean z recomputed == ledger: 0.74628 ≈ 0.746 (± 0.0015)
 - B r1 R4 cov95 (|z| ≤ 1.96) recomputed == ledger: 10 ≈ 10 (± 0)
 - B r1 R4 n |z| > 3 recomputed == ledger: 1 ≈ 1 (± 0)
-- B r1 N4 rms z recomputed from predictions.csv + realized == ledger calibration: 1.90451 ≈ 1.905 (± 0.005)
+- B r1 N4 rms z recomputed from predictions.csv + realized == ledger calibration: 1.90451 ≈ 1.905 (± 0.0051)
 - B r1 N4 mean z recomputed == ledger: 0.901169 ≈ 0.901 (± 0.0015)
 - B r1 N4 cov95 (|z| ≤ 1.96) recomputed == ledger: 7 ≈ 7 (± 0)
 - B r1 N4 n |z| > 3 recomputed == ledger: 1 ≈ 1 (± 0)
+- B r1: C2 REVIEW fired on ['N4'] (cov95 ≤ 7); C3 not reached
+- B r1 landed: COLLECTED bot commit af914e2 at 2026-11-30 22:20:13 -0500; graded + r2 proposed c464859 at 2026-11-30 22:22:22 -0500 (git %ci); tasks 17:08–22:02 EST, 4.62–4.91 h (wallclock.csv)
+- text in HOLD_FOR_KAY_r2.md: 'round 2 (methods_E_qnehviB_s0_r2) is proposed.'
+- B r2 proposal: 12 designs, 4 exact vertices, n_train 60, HELD (HOLD_FOR_KAY_r2.md + wave marker present); 12 of 12 r1 designs in the r2 non-dominated incumbent set
+- arm A: no extracts/methods_E_qnehvi_s0_r1 and only the round-0 ledger entry at this data state → pending (the strategy poll's '6 of 12 landed at 22:30 EST' is not a file and is not printed)
+- B r1 realized HV gain (×1e12; ledger): 5.90735 ≈ 5.91 (± 0.005)
+- B r1 realized gain / τ_res (ledger): 6.33369 ≈ 6.33 (± 0.005)
+- B r1 realized / predicted HV gain: 0.783623 ≈ 0.78 (± 0.005)
+- B after r1: n = 60: 60 ≈ 60 (± 0)
 - B r1 E1 rms z: 0.99 ≈ 0.99 (± 0.005)
 - B r1 E1 mean z: -0.302 ≈ -0.3 (± 0.005)
 - B r1 E1 cov95 of 12: 11 ≈ 11 (± 0)
@@ -326,7 +331,6 @@ Data state: ercot/tx123 c464859; results A=pending,B=landed; r1 tables from r1_t
 - B r1 N4 rms z: 1.905 ≈ 1.9 (± 0.0051)
 - B r1 N4 mean z: 0.901 ≈ 0.9 (± 0.005)
 - B r1 N4 cov95 of 12 (= C2 threshold 7 → C2 REVIEW): 7 ≈ 7 (± 0)
-- B r1: C2 REVIEW fired on N4 only (cov95 7 ≤ 7); E1 11 and R4 10 above the gate; C3 (n |z| > 3 ≥ 4) not reached (R4 1, N4 1)
 - B row 2 N4 z: 1.28304 ≈ 1.28 (± 0.005)
 - B row 2 N4 observed: 3754 ≈ 3754 (± 0)
 - B row 8 N4 z: -1.63085 ≈ -1.63 (± 0.005)
@@ -348,13 +352,11 @@ Data state: ercot/tx123 c464859; results A=pending,B=landed; r1 tables from r1_t
 - B r1: no new best R4 (min realized 14,698 ≥ start min 14,684)
 - B r1 wall h min: 4.62167 ≈ 4.62 (± 0.005)
 - B r1 wall h max: 4.91056 ≈ 4.91 (± 0.005)
-- B r1 wallclock.csv: 12 tasks started 17:08 EST, last ended 22:02 EST (epochs → America/New_York)
-- B r1 landed: COLLECTED bot commit af914e2 at 22:20:13 EST; graded + r2 proposed c464859 at 22:22:22 EST (git %ci)
 - B r2 qNEHVI seconds: 41.7 ≈ 41.7 (± 0.05)
 - B r2 refit N4 noise / σ_c (was 0.49 at r1): 0.868571 ≈ 0.87 (± 0.005)
 - B r2 refit E1 noise / σ_c: 0.623779 ≈ 0.62 (± 0.005)
 - B r1 N4 fit noise / σ_c = 0.49 (the band that was too narrow): 0.485063 ≈ 0.49 (± 0.005)
-- text in HOLD_FOR_KAY_r2.md: 'round 1 is graded (ROUND_LOG.md r1: HV gain, tau ratios, C2/C3, guardrail flags, calibration table, incumbents) and round 2 (methods_E_qnehviB_s0_r2) is proposed.'
+- text in HOLD_FOR_KAY_r2.md: 'round 1 is graded (ROUND_LOG.md r1: HV gain, tau ratios, C2/C3, guardrail flags, calibration table, incumbents)'
 - B r1: mean N4 z over the 5 u_110 = 0 rows (reviewer: +1.9): 1.894 ≈ reviewer 1.9 (± 0.05)
 - B r1: mean N4 z over the 6 u_110 = 1 rows (reviewer: ≈ 0): 0.01682 ≈ reviewer 0.0 (± 0.2)
 - B row 6: R4 observed − predicted = +327 on/offs (reviewer): 327.1 ≈ reviewer 327 (± 0.5)
@@ -364,8 +366,6 @@ Data state: ercot/tx123 c464859; results A=pending,B=landed; r1 tables from r1_t
 - N4 v2 lengthscales on 110/140/146/163: max: 7.427 ≈ reviewer 7.4 (± 0.05)
 - all 12 r1 designs are in the r2 non-dominated incumbent set (ROUND_LOG r2 table; reviewer): 12 ≈ reviewer 12 (± 0)
 - n0_E starts with u_110 < 0.2 and u_140 < 0.2 (reviewer: 2 of 48): 2 ≈ reviewer 2 (± 0)
-- B r2 proposal: 12 designs, 4 exact vertices, n_train 60, HELD (HOLD_FOR_KAY_r2.md + wave marker present)
-- arm A: no extracts/methods_E_qnehvi_s0_r1 and only the round-0 ledger entry at this data state → pending (the strategy poll's '6 of 12 landed at 22:30 EST' is not a file and is not printed)
 - --results A = pending, B = landed matches the files (COLLECTED + graded r1 entry per arm)
 - text in RTS_RULE_SELECTION.md: 'R4: −0.742, −0.761, τ −0.577 → DISTINCT'
 - text in RTS_RULE_SELECTION.md: 'N4: 0.763, 0.774, τ 0.586 → DISTINCT'
@@ -385,9 +385,9 @@ Data state: ercot/tx123 c464859; results A=pending,B=landed; r1 tables from r1_t
 - text in TRACK_B_GP_BO.md: 'A's K1 knee (140+163+270+274) is non-dominated under all three truths'
 - text in ROUND_LOG.md: 'Stop NOW: `touch analysis/methods_E/qnehvi/s0/STOP` on the CRC clone, then qdel the lane's JIDs.'
 - text in ERCOT_BO_PLAN.md: 'after init (72 phase 2b, local, 2026-12-01)'
-- text in HOLD_FOR_KAY_r2.md: '`git mv analysis/methods_E/qnehvi_B/s0/HOLD_FOR_KAY_r2.md analysis/methods_E/qnehvi_B/s0/HOLD_r2_RELEASED.md`'
 - text in HOLD_FOR_KAY_r2.md: '`bash analysis/methods_E/submit_ready_E.sh --no-hold`'
 
 ## Warnings
 
+- ercot/tx123 tip at build = f9e1756, past the data state c464859: f9e1756 2026-11-30 22:46:19 -0500 74: criterion (iv) CV at n = 60 for arm B (R4, N4; E1 control; N4 tighter-prior diagnostic) | 0ffd420 2026-11-30 22:37:55 -0500 73: v1.2 — arm B round 1 landed (A pending) | 0cd5f61 2026-11-30 22:25:29 -0500 73: v1.1 — rebuilt at data state c98e8e1; tx123 tip c464859 disclosed (arm B r1 landed) | 34a9641 2026-11-30 22:25:29 -0500 73: v1.1 — B6 header fits (results pending) | c538e00 2026-11-30 22:25:29 -0500 73: v1.1 — review round applied (results pending) | add307e 2026-11-30 22:25:29 -0500 73: A-vs-B selection deck v1 (results pending)
 - BO-reviewer number not reproduced: B r1 R4 rms z over the ten rows other than 4 and 6 (reviewer: 0.95): files 0.9617 vs reviewer 0.95

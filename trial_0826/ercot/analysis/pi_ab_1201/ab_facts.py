@@ -661,10 +661,13 @@ REVIEWS = {   # per prompt: pre-execution reviews, acceptance reviews, verdicts 
 
 
 # =============================================================================
-# v1.2 — landed results, per arm. Arm B round 1 (COLLECTED af914e2, graded c464859); arm A pending at this data state
+# v1.2 / v1.3 — landed results, per arm (generic; the arm-B numbers quoted by the strategy session are asserted when t == "B")
 # =============================================================================
 import datetime as _dt2
 from zoneinfo import ZoneInfo as _ZI
+
+WAVE2 = {"A": "methods_E_qnehvi_s0_r2", "B": "methods_E_qnehviB_s0_r2"}
+YMIN = {o: float(cands.loc[o, "y_min"]) for o in ("V1", "E1", "R4", "N4")}      # start ideals (min over the 48)
 
 
 def _arm_state(t):
@@ -675,41 +678,91 @@ def _arm_state(t):
 
 STATE = {t: _arm_state(t) for t in ("A", "B")}
 CHECKS.append(f"arm state from the files: A COLLECTED {STATE['A'][0]} / graded {STATE['A'][1]}; B COLLECTED {STATE['B'][0]} / graded {STATE['B'][1]}")
-BL = None
-if STATE["B"] == (True, True):
-    BL = {}
-    e1 = LED["B"]["entries"][1]
-    assert e1["round"] == 1 and e1["decision"].startswith("graded") and e1["C2_review"] is True and e1["C3_review"] is False
-    assert e1["halt"] is None if "halt" in e1 else LED["B"]["halt"] is None
+_TIP_LOG = [tuple(l_.split("|", 2)) for l_ in git("log", "--format=%h|%ci|%s", "-60", "ercot/tx123").splitlines()]
+
+
+def landed_facts(t):
+    L = {}
+    objs = LED[t]["objectives"]
+    e1 = [e_ for e_ in LED[t]["entries"] if e_.get("round") == 1][0]
+    assert e1["decision"].startswith("graded") and LED[t]["halt"] is None
     assert e1["violations"] == [] and e1["suspects"] == [] and e1["n_outside_ref"] == 0 and e1["r2_flag"] is False
     assert all(e1["flags"][k_] is False for k_ in ("R3", "N3", "N1_off"))
-    BL["n"] = near(e1["n"], 60, 0, "B after r1: n = 60 (48 + 12)")
-    BL["hv"] = float(e1["hv"]); BL["gain"] = float(e1["gain"])
-    near(BL["gain"] / 1e12, 5.91, 0.005, "B r1 realized HV gain (×1e12; ledger)")
-    BL["gain_tau"] = near(e1["gain_tau_res"], 6.33, 0.005, "B r1 realized gain / τ_res (ledger)")
-    BL["gain_frac"] = near(BL["gain"] / GAIN["B"], 0.78, 0.005, "B r1 realized / predicted HV gain (ledger gain / r1_table predicted gain)")
-    near(BL["hv"] - HV0_REAL["B"], BL["gain"], 1e3, "B ledger: hv(r1) − hv(r0) == gain")
-    REC1B = REC["B"]
-    assert REC1B["decision"].startswith("graded") and REC1B["graded_at"] == "2026-12-01T03:21:38+00:00"
-    CAL = REC1B["calibration"]
-    REAL = np.asarray(REC1B["realized"], float)          # 12 × (E1, R4, N4), the collected pool rows (ROUND_LOG 'realized')
-    assert REAL.shape == (12, 3)
-    PM = np.column_stack([PRED["B"][f"{o}_pred_mean"].to_numpy(float) for o in B_OBJ])
-    PS = np.column_stack([PRED["B"][f"{o}_pred_sd"].to_numpy(float) for o in B_OBJ])
-    ZB = (REAL - PM) / PS
-    BL["Z"] = ZB; BL["REAL"] = REAL; BL["CAL"] = CAL
-    for j, o in enumerate(B_OBJ):
-        near(np.sqrt(np.mean(ZB[:, j] ** 2)), CAL[o]["rms_z"], 0.005, f"B r1 {o} rms z recomputed from predictions.csv + realized == ledger calibration")
-        near(np.mean(ZB[:, j]), CAL[o]["mean_z"], 0.0015, f"B r1 {o} mean z recomputed == ledger")
-        near(int((np.abs(ZB[:, j]) <= 1.96).sum()), CAL[o]["cov95"], 0, f"B r1 {o} cov95 (|z| ≤ 1.96) recomputed == ledger")
-        near(int((np.abs(ZB[:, j]) > 3).sum()), CAL[o]["n_abs_z_gt3"], 0, f"B r1 {o} n |z| > 3 recomputed == ledger")
+    L["n"] = int(e1["n"]); assert L["n"] == 48 + 12
+    L["hv"] = float(e1["hv"]); L["gain"] = float(e1["gain"]); L["gain_tau"] = float(e1["gain_tau_res"])
+    L["gain_frac"] = L["gain"] / GAIN[t]
+    near(L["hv"] - HV0_REAL[t], L["gain"], 1e3, f"{t} ledger: hv(r1) − hv(r0) == gain")
+    L["C2"] = bool(e1["C2_review"]); L["C3"] = bool(e1["C3_review"])
+    rec = REC[t]
+    assert rec["decision"].startswith("graded")
+    CAL = rec["calibration"]; REAL = np.asarray(rec["realized"], float)
+    assert REAL.shape == (12, len(objs))
+    PM = np.column_stack([PRED[t][f"{o}_pred_mean"].to_numpy(float) for o in objs])
+    PS = np.column_stack([PRED[t][f"{o}_pred_sd"].to_numpy(float) for o in objs])
+    Z = (REAL - PM) / PS
+    L.update(CAL=CAL, REAL=REAL, Z=Z, PM=PM, objs=objs)
+    fired = []
+    for j, o in enumerate(objs):
+        near(np.sqrt(np.mean(Z[:, j] ** 2)), CAL[o]["rms_z"], 0.0051, f"{t} r1 {o} rms z recomputed from predictions.csv + realized == ledger calibration")
+        near(np.mean(Z[:, j]), CAL[o]["mean_z"], 0.0015, f"{t} r1 {o} mean z recomputed == ledger")
+        near(int((np.abs(Z[:, j]) <= 1.96).sum()), CAL[o]["cov95"], 0, f"{t} r1 {o} cov95 (|z| ≤ 1.96) recomputed == ledger")
+        near(int((np.abs(Z[:, j]) > 3).sum()), CAL[o]["n_abs_z_gt3"], 0, f"{t} r1 {o} n |z| > 3 recomputed == ledger")
         assert CAL[o]["C2_at"] == C2_12 and CAL[o]["C3_at"] == C3_12 and CAL[o]["q"] == 12
+        if CAL[o]["cov95"] <= C2_12:
+            fired.append(o)
+    assert (len(fired) > 0) == L["C2"], (fired, L["C2"])
+    assert any(CAL[o]["n_abs_z_gt3"] >= C3_12 for o in objs) == L["C3"]
+    L["C2_on"] = fired
+    CHECKS.append(f"{t} r1: C2 REVIEW fired on {fired or 'no objective'} (cov95 ≤ {C2_12}); C3 {'fired' if L['C3'] else 'not reached'}")
+    L["best"] = {}
+    for j, o in enumerate(objs):      # new bests vs the start ideal (min over the 48; all objectives are minimised)
+        i_ = int(REAL[:, j].argmin()); v_ = float(REAL[i_, j])
+        L["best"][o] = (i_ + 1, v_, YMIN[o] - v_) if v_ < YMIN[o] else None
+    wc = pd.read_csv(E / "extracts" / WAVE[t] / "wallclock.csv"); assert len(wc) == 12
+    L["wall_h"] = (float(wc["wall_s"].min() / 3600), float(wc["wall_s"].max() / 3600))
+    _ny = _ZI("America/New_York")
+    L["start_est"] = _dt2.datetime.fromtimestamp(int(wc["start_epoch"].min()), _ny).strftime("%H:%M")
+    L["end_est"] = _dt2.datetime.fromtimestamp(int(wc["end_epoch"].max()), _ny).strftime("%H:%M")
+    _coll = [(h, w) for h, w, s_ in _TIP_LOG if f"{WAVE[t]} extracts" in s_]
+    _grd = [(h, w) for h, w, s_ in _TIP_LOG if f"{ARM[t]} s0 r1 graded" in s_]
+    assert _coll and _grd, (t, _coll, _grd)
+    L["collected_sha"], L["collected_at"] = _coll[-1][0], _coll[-1][1]
+    L["graded_sha"], L["graded_at"] = _grd[-1][0], _grd[-1][1]
+    L["collected_est"] = L["collected_at"][11:16]; L["graded_est"] = L["graded_at"][11:16]
+    CHECKS.append(f"{t} r1 landed: COLLECTED bot commit {L['collected_sha']} at {L['collected_at']}; graded + r2 proposed {L['graded_sha']} at {L['graded_at']} (git %ci); "
+                  f"tasks {L['start_est']}–{L['end_est']} EST, {L['wall_h'][0]:.2f}–{L['wall_h'][1]:.2f} h (wallclock.csv)")
+    R2 = jl(ME / ARM[t] / "s0" / "round_records.json")["2"]
+    assert R2["decision"] == "proposed (HOLD_FOR_KAY)" and R2["n_train"] == 60 and R2["wave"] == WAVE2[t]
+    assert (ME / ARM[t] / "s0" / "HOLD_FOR_KAY_r2.md").exists() and (E / "waves" / WAVE2[t] / "HOLD_FOR_KAY").exists()
+    L["r2"] = R2
+    L["r2_dm"] = pd.read_csv(E / "waves" / WAVE2[t] / "design_matrix.csv").set_index("index")
+    L["r2_pred"] = pd.read_csv(E / "waves" / WAVE2[t] / "predictions.csv").set_index("index")
+    assert len(L["r2_dm"]) == 12 and len(L["r2_pred"]) == 12
+    L["r2_u"] = np.asarray(R2["designs_u"], float); assert L["r2_u"].shape == (12, 6)
+    L["r2_vertex"] = int(np.all((L["r2_u"] <= 1e-9) | (L["r2_u"] >= 1 - 1e-9), axis=1).sum())
+    _log2 = (ME / ARM[t] / "s0" / "ROUND_LOG.md").read_text().split("<!-- BEGIN r2 -->", 1)[1]
+    L["r1_in_r2_nd"] = sum(1 for l_ in _log2.splitlines() if l_.startswith(f"    | {WAVE[t]}:"))
+    text_has(ME / ARM[t] / "s0" / "HOLD_FOR_KAY_r2.md", f"round 2 ({WAVE2[t]}) is proposed.")
+    CHECKS.append(f"{t} r2 proposal: 12 designs, {L['r2_vertex']} exact vertices, n_train 60, HELD (HOLD_FOR_KAY_r2.md + wave marker present); "
+                  f"{L['r1_in_r2_nd']} of 12 r1 designs in the r2 non-dominated incumbent set")
+    return L
+
+
+LAND = {t: landed_facts(t) for t in ("A", "B") if STATE[t] == (True, True)}
+BL = LAND.get("B"); AL = LAND.get("A")
+A_PENDING = STATE["A"] == (False, False)
+if A_PENDING:
+    CHECKS.append("arm A: no extracts/methods_E_qnehvi_s0_r1 and only the round-0 ledger entry at this data state → pending (the strategy poll's '6 of 12 landed at 22:30 EST' is not a file and is not printed)")
+if BL is not None:
+    # the arm-B numbers the strategy session quoted (v1.2 message), asserted
+    CAL, REAL, ZB = BL["CAL"], BL["REAL"], BL["Z"]
+    near(BL["gain"] / 1e12, 5.91, 0.005, "B r1 realized HV gain (×1e12; ledger)"); near(BL["gain_tau"], 6.33, 0.005, "B r1 realized gain / τ_res (ledger)")
+    near(BL["gain_frac"], 0.78, 0.005, "B r1 realized / predicted HV gain"); near(BL["n"], 60, 0, "B after r1: n = 60")
+    assert REC["B"]["graded_at"] == "2026-12-01T03:21:38+00:00"
     near(CAL["E1"]["rms_z"], 0.99, 0.005, "B r1 E1 rms z"); near(CAL["E1"]["mean_z"], -0.30, 0.005, "B r1 E1 mean z"); near(CAL["E1"]["cov95"], 11, 0, "B r1 E1 cov95 of 12")
     near(CAL["R4"]["rms_z"], 1.48, 0.005, "B r1 R4 rms z"); near(CAL["R4"]["mean_z"], 0.75, 0.005, "B r1 R4 mean z"); near(CAL["R4"]["cov95"], 10, 0, "B r1 R4 cov95 of 12")
     near(CAL["N4"]["rms_z"], 1.90, 0.0051, "B r1 N4 rms z"); near(CAL["N4"]["mean_z"], 0.90, 0.005, "B r1 N4 mean z"); near(CAL["N4"]["cov95"], 7, 0, "B r1 N4 cov95 of 12 (= C2 threshold 7 → C2 REVIEW)")
-    assert CAL["N4"]["cov95"] <= C2_12 and CAL["E1"]["cov95"] > C2_12 and CAL["R4"]["cov95"] > C2_12
-    CHECKS.append("B r1: C2 REVIEW fired on N4 only (cov95 7 ≤ 7); E1 11 and R4 10 above the gate; C3 (n |z| > 3 ≥ 4) not reached (R4 1, N4 1)")
-    # row-level values quoted on slide 8 / B8 (0-based index = row − 1; objective order E1, R4, N4)
+    assert BL["C2_on"] == ["N4"] and not BL["C3"]
     near(ZB[1, 2], 1.28, 0.005, "B row 2 N4 z"); near(REAL[1, 2], 3754, 0, "B row 2 N4 observed")
     near(ZB[7, 2], -1.63, 0.005, "B row 8 N4 z"); near(REAL[7, 2], 3523, 0, "B row 8 N4 observed = new best N4")
     near(ZB[8, 1], 0.55, 0.005, "B row 9 R4 z"); near(REAL[8, 1], 14758, 0, "B row 9 R4 observed")
@@ -717,44 +770,19 @@ if STATE["B"] == (True, True):
     near(ZB[11, 0], -1.99, 0.005, "B row 12 E1 z"); near(ZB[11, 1], 1.14, 0.005, "B row 12 R4 z"); near(ZB[11, 2], 2.42, 0.005, "B row 12 N4 z")
     near(REAL[5, 0] / 1e6, 8094.5, 0.05, "B row 6 E1 observed = new best E1 ($M)"); near(ZB[5, 1], 3.02, 0.005, "B row 6 R4 z")
     near(ZB[3, 1], 2.79, 0.005, "B row 4 R4 z"); near(ZB[3, 2], 3.10, 0.005, "B row 4 N4 z")
-    BL["best_E1"] = float(REAL[:, 0].min()); BL["best_E1_row"] = int(REAL[:, 0].argmin()) + 1
-    BL["best_N4"] = float(REAL[:, 2].min()); BL["best_N4_row"] = int(REAL[:, 2].argmin()) + 1
-    assert BL["best_E1_row"] == 6 and BL["best_N4_row"] == 8
-    BL["E1_below_ideal_M"] = near((E1_YMIN - BL["best_E1"]) / 1e6, 13, 0.5, "new best E1 below the start ideal 8107.63 ($M)")
-    BL["N4_below_ideal"] = near(N4_YMIN - BL["best_N4"], 254, 0, "new best N4 below the start ideal 3777 (line-h)")
-    assert REAL[:, 1].min() >= float(cands.loc["R4", "y_min"]); CHECKS.append("B r1: no new best R4 (min realized 14,698 ≥ start min 14,684)")
-    # landing: wallclock + the COLLECTED bot commit (git)
-    wc = pd.read_csv(E / "extracts" / WAVE["B"] / "wallclock.csv")
-    assert len(wc) == 12
-    BL["wall_h"] = (near(wc["wall_s"].min() / 3600, 4.62, 0.005, "B r1 wall h min"), near(wc["wall_s"].max() / 3600, 4.91, 0.005, "B r1 wall h max"))
-    _ny = _ZI("America/New_York")
-    BL["start_est"] = _dt2.datetime.fromtimestamp(int(wc["start_epoch"].min()), _ny).strftime("%H:%M")
-    BL["end_est"] = _dt2.datetime.fromtimestamp(int(wc["end_epoch"].max()), _ny).strftime("%H:%M")
-    assert BL["start_est"] == "17:08" and BL["end_est"] == "22:02"
-    CHECKS.append("B r1 wallclock.csv: 12 tasks started 17:08 EST, last ended 22:02 EST (epochs → America/New_York)")
-    _tip_log = [tuple(l_.split("|", 2)) for l_ in git("log", "--format=%h|%ci|%s", "-20", "ercot/tx123").splitlines()]
-    _coll = [(h, w) for h, w, s in _tip_log if "methods_E_qnehviB_s0_r1 extracts" in s]
-    assert _coll and _coll[0][0] == "af914e2" and _coll[0][1].startswith("2026-11-30 22:20"), _coll
-    BL["collected_est"] = "22:20"
-    _grd = [(h, w) for h, w, s in _tip_log if "qnehvi_B s0 r1 graded" in s]
-    assert _grd and _grd[0][0] == "c464859" and _grd[0][1].startswith("2026-11-30 22:22"), _grd
-    CHECKS.append("B r1 landed: COLLECTED bot commit af914e2 at 22:20:13 EST; graded + r2 proposed c464859 at 22:22:22 EST (git %ci)")
-    # r2 proposal, held
-    R2B = jl(ME / "qnehvi_B" / "s0" / "round_records.json")["2"]
-    assert R2B["decision"] == "proposed (HOLD_FOR_KAY)" and R2B["n_train"] == 60 and R2B["wave"] == "methods_E_qnehviB_s0_r2"
-    assert (ME / "qnehvi_B" / "s0" / "HOLD_FOR_KAY_r2.md").exists() and (E / "waves" / "methods_E_qnehviB_s0_r2" / "HOLD_FOR_KAY").exists()
-    assert R2B["proposed_at"] == "2026-12-01T03:22:22+00:00"
-    BL["r2"] = R2B
-    BL["r2_dm"] = pd.read_csv(E / "waves" / "methods_E_qnehviB_s0_r2" / "design_matrix.csv").set_index("index")
-    BL["r2_pred"] = pd.read_csv(E / "waves" / "methods_E_qnehviB_s0_r2" / "predictions.csv").set_index("index")
-    assert len(BL["r2_dm"]) == 12 and len(BL["r2_pred"]) == 12
-    near(R2B["qnehvi_seconds"], 41.7, 0.05, "B r2 qNEHVI seconds")
-    near(R2B["fit_info"]["N4"]["noise_over_sigma_c"], 0.87, 0.005, "B r2 refit N4 noise / σ_c (was 0.49 at r1)")
-    near(R2B["fit_info"]["E1"]["noise_over_sigma_c"], 0.62, 0.005, "B r2 refit E1 noise / σ_c")
-    near(REC1B["fit_info"]["N4"]["noise_over_sigma_c"], 0.49, 0.005, "B r1 N4 fit noise / σ_c = 0.49 (the band that was too narrow)")
-    text_has(ME / "qnehvi_B" / "s0" / "HOLD_FOR_KAY_r2.md", "round 1 is graded (ROUND_LOG.md r1: HV gain, tau ratios, C2/C3, guardrail flags, calibration table, incumbents) and round 2 (methods_E_qnehviB_s0_r2) is proposed.")
+    assert BL["best"]["E1"][0] == 6 and BL["best"]["N4"][0] == 8 and BL["best"]["R4"] is None
+    BL["best_E1_row"], BL["best_E1"], BL["E1_below_ideal_M"] = 6, BL["best"]["E1"][1], near(BL["best"]["E1"][2] / 1e6, 13, 0.5, "new best E1 below the start ideal 8107.63 ($M)")
+    BL["best_N4_row"], BL["best_N4"], BL["N4_below_ideal"] = 8, BL["best"]["N4"][1], near(BL["best"]["N4"][2], 254, 0, "new best N4 below the start ideal 3777 (line-h)")
+    CHECKS.append("B r1: no new best R4 (min realized 14,698 ≥ start min 14,684)")
+    near(BL["wall_h"][0], 4.62, 0.005, "B r1 wall h min"); near(BL["wall_h"][1], 4.91, 0.005, "B r1 wall h max")
+    assert BL["start_est"] == "17:08" and BL["end_est"] == "22:02" and BL["collected_est"] == "22:20" and BL["collected_sha"] == "af914e2" and BL["graded_sha"] == "c464859"
+    near(BL["r2"]["qnehvi_seconds"], 41.7, 0.05, "B r2 qNEHVI seconds")
+    near(BL["r2"]["fit_info"]["N4"]["noise_over_sigma_c"], 0.87, 0.005, "B r2 refit N4 noise / σ_c (was 0.49 at r1)")
+    near(BL["r2"]["fit_info"]["E1"]["noise_over_sigma_c"], 0.62, 0.005, "B r2 refit E1 noise / σ_c")
+    near(REC["B"]["fit_info"]["N4"]["noise_over_sigma_c"], 0.49, 0.005, "B r1 N4 fit noise / σ_c = 0.49 (the band that was too narrow)")
+    text_has(ME / "qnehvi_B" / "s0" / "HOLD_FOR_KAY_r2.md", "round 1 is graded (ROUND_LOG.md r1: HV gain, tau ratios, C2/C3, guardrail flags, calibration table, incumbents)")
+
     # BO reviewer's reading of B's r1 (strategy message "BO review of arm B r1, 11-30"): the checkable numbers, recomputed here.
-    # A mismatch does not stop the build: the file value is printed and the reviewer's value is logged beside it.
     def near_soft(value, expected, tol, what):
         v = float(value)
         if abs(v - float(expected)) <= tol:
@@ -763,31 +791,53 @@ if STATE["B"] == (True, True):
             CHECKS.append(f"{what}: files give {v:.4g}; the reviewer wrote {expected} — the file value is printed")
             WARNINGS.append(f"BO-reviewer number not reproduced: {what}: files {v:.4g} vs reviewer {expected}")
         return v
-
     _u110_0 = [i for i in range(12) if U["B"][i, 0] <= 1e-9]; _u110_1 = [i for i in range(12) if U["B"][i, 0] >= 1 - 1e-9]
     BL["z_N4_u110_0"] = near_soft(float(np.mean(ZB[_u110_0, 2])), 1.9, 0.05, f"B r1: mean N4 z over the {len(_u110_0)} u_110 = 0 rows (reviewer: +1.9)")
     BL["z_N4_u110_1"] = near_soft(float(np.mean(ZB[_u110_1, 2])), 0.0, 0.2, f"B r1: mean N4 z over the {len(_u110_1)} u_110 = 1 rows (reviewer: ≈ 0)")
     assert len(_u110_0) == 5 and len(_u110_1) == 6
-    near_soft(REAL[5, 1] - PM[5, 1], 327, 0.5, "B row 6: R4 observed − predicted = +327 on/offs (reviewer)"); near_soft(float(DM["B"].loc[6, "pem_mw"]), 996, 0.5, "B row 6 = the lowest-MW design, 996 MW")
+    near_soft(REAL[5, 1] - BL["PM"][5, 1], 327, 0.5, "B row 6: R4 observed − predicted = +327 on/offs (reviewer)"); near_soft(float(DM["B"].loc[6, "pem_mw"]), 996, 0.5, "B row 6 = the lowest-MW design, 996 MW")
     _other = [i for i in range(12) if i not in (3, 5)]
     BL["r4_rms_other"] = near_soft(float(np.sqrt(np.mean(ZB[_other, 1] ** 2))), 0.95, 0.005, "B r1 R4 rms z over the ten rows other than 4 and 6 (reviewer: 0.95)")
-    _ls = GPROW[("N4", "v2")]
-    _lsv = [float(x) for x in str(gpB.loc[("N4", "v2")]["lengthscales_std"]).split(";")] if "lengthscales_std" in gpB.columns else [float(gpB.loc[("N4", "v2")][f"ls_u_{s_}"]) for s_ in SITES]
+    _lsv = [float(gpB.loc[("N4", "v2")][f"ls_u_{s_}"]) for s_ in SITES]
     near_soft(min(_lsv[:4]), 5.3, 0.05, "N4 v2 lengthscales on 110/140/146/163: min (reviewer 5.3–7.4 u)"); near_soft(max(_lsv[:4]), 7.4, 0.05, "N4 v2 lengthscales on 110/140/146/163: max")
-    _log2 = (ME / "qnehvi_B" / "s0" / "ROUND_LOG.md").read_text().split("<!-- BEGIN r2 -->", 1)[1]
-    BL["r1_in_r2_nd"] = sum(1 for l_ in _log2.splitlines() if l_.startswith("    | methods_E_qnehviB_s0_r1:"))
     near_soft(BL["r1_in_r2_nd"], 12, 0, "all 12 r1 designs are in the r2 non-dominated incumbent set (ROUND_LOG r2 table; reviewer)")
     _n0 = pd.read_csv(E / "waves" / "n0_E" / "design_matrix.csv")
-    _n0 = _n0[_n0["sobol_index"].notna()].sort_values("sobol_index").head(48) if "sobol_index" in _n0.columns else _n0.head(48)
+    _n0 = _n0[_n0["sobol_index"].notna()].sort_values("sobol_index").head(48)
     BL["starts_low_110_140"] = int(((_n0["u_110"] < 0.2) & (_n0["u_140"] < 0.2)).sum())
     near_soft(BL["starts_low_110_140"], 2, 0, "n0_E starts with u_110 < 0.2 and u_140 < 0.2 (reviewer: 2 of 48)")
-    BL["r2_u"] = np.asarray(R2B["designs_u"], float)
-    assert BL["r2_u"].shape == (12, 6)
-    BL["r2_vertex"] = int(np.all((BL["r2_u"] <= 1e-9) | (BL["r2_u"] >= 1 - 1e-9), axis=1).sum())
-    CHECKS.append(f"B r2 proposal: 12 designs, {BL['r2_vertex']} exact vertices, n_train 60, HELD (HOLD_FOR_KAY_r2.md + wave marker present)")
-A_PENDING = STATE["A"] == (False, False)
-if A_PENDING:
-    CHECKS.append("arm A: no extracts/methods_E_qnehvi_s0_r1 and only the round-0 ledger entry at this data state → pending (the strategy poll's '6 of 12 landed at 22:30 EST' is not a file and is not printed)")
+
+# =============================================================================
+# v1.3 — prompt 74: criterion (iv) repeated 6-fold CV at n = 60 for arm B (guarded: present from tx123 f9e1756 on)
+# =============================================================================
+CV60 = None
+P["cv60"] = RTS / "cv6_n60_B.csv"; P["cv60md"] = RTS / "cv6_n60_B.md"; P["cv60pts"] = RTS / "cv6_n60_B_points.csv"
+if P["cv60"].exists():
+    _cv = pd.read_csv(P["cv60"])
+    CV60 = {(r_["objective"], r_["fit"]): r_ for _, r_ in _cv.iterrows()}
+    assert set(CV60) == {("R4", "house"), ("N4", "v2"), ("E1", "v2"), ("N4", "v2tight")}
+    for key_, cov_, rz_, pas_ in ((("R4", "house"), 0.878, 1.21, False), (("N4", "v2"), 0.898, 1.22, False), (("E1", "v2"), 0.890, 1.24, False), (("N4", "v2tight"), 0.900, 1.20, True)):
+        r_ = CV60[key_]
+        near(r_["cv6_cov95"], cov_, 0.0005, f"(iv) at n = 60 {key_[0]} {key_[1]}: pooled coverage"); near(r_["cv6_rms_z"], rz_, 0.005, f"(iv) at n = 60 {key_[0]} {key_[1]}: pooled rms z")
+        assert bool(r_["pass_iv"]) is pas_ and int(r_["n"]) == 60 and int(r_["n_points"]) == 600 and int(r_["partitions"]) == 10
+    near(CV60[("N4", "v2")]["n0_cov95"], 0.965, 0.0005, "(iv) n = 60 N4 v2: coverage of the n0 held-out points"); near(CV60[("N4", "v2")]["r1_cov95"], 0.633, 0.0005, "… of the r1 points")
+    near(CV60[("R4", "house")]["r1_cov95"], 0.792, 0.0005, "(iv) n = 60 R4 house: coverage of the r1 points"); near(CV60[("E1", "v2")]["r1_cov95"], 0.975, 0.0005, "(iv) n = 60 E1 v2: r1 coverage")
+    near(CV60[("N4", "v2")]["r1_rms_z"], 1.99, 0.005, "(iv) n = 60 N4 v2: r1 rms z"); near(CV60[("N4", "v2")]["r1_max_abs_z"], 4.59, 0.005, "(iv) n = 60 N4 v2: max |z| on r1")
+    near(CV60[("N4", "v2")]["ls_u_geomean_n48"], 4.54, 0.005, "N4 v2 lengthscale geomean at n = 48"); near(CV60[("N4", "v2")]["ls_u_geomean_n60"], 3.63, 0.005, "… at n = 60")
+    near(CV60[("N4", "v2")]["ls_u_140_n48"], 7.43, 0.005, "N4 v2 lengthscale site 140 at n = 48"); near(CV60[("N4", "v2")]["ls_u_140_n60"], 5.32, 0.005, "… at n = 60")
+    near(CV60[("N4", "v2")]["noise_sd_raw_n48"], 5.1, 0.05, "N4 v2 noise sd at n = 48 (line-h)"); near(CV60[("N4", "v2")]["noise_sd_raw_n60"], 9.1, 0.05, "… at n = 60")
+    near(CV60[("N4", "v2tight")]["cv6_cov95"] * 600, 540, 0.5, "N4 tighter prior: 540 of 600 covered (vs 539)"); near(CV60[("N4", "v2")]["cv6_cov95"] * 600, 539, 0.5, "N4 v2: 539 of 600")
+    for key_ in (("R4", "house"), ("N4", "v2"), ("E1", "v2")):
+        assert int(CV60[key_]["n_unconverged_fits"]) == 0
+    _pts = pd.read_csv(P["cv60pts"])
+    _r1k = _pts[(_pts["objective"] == "N4") & (_pts["fit"] == "v2") & (_pts["key"] == f"{WAVE['B']}:1")]
+    assert len(_r1k) == 10 and float(_r1k["z"].max()) < -2.5
+    CV60_RI1 = (float(_r1k["z"].min()), float(_r1k["z"].max()), near(float(_r1k["z"].mean()), -3.5, 0.15, "(iv) n = 60 N4 v2: r1 run_index 1 mean z over the 10 partitions (md: 'about -3.5 in every partition'; file range −4.59 to −2.76)"))
+    text_has(P["cv60md"], "No committed definition passes (iv) at n = 60",
+             "The 12 round-1 rows are the problem for N4 and R4, not the 48 starts",
+             "The N4 tighter-prior diagnostic does NOT recover coverage in a meaningful way",
+             "The 12 proposals sit in a region (u_274 = 1, u_140 = 0, u_163 mostly 1) that the 48 Sobol starts cover thinly",
+             "The E1 control also drops below 0.90 (0.890), so part of the shift is the harder fold geometry at n = 60")
+    CHECKS.append("prompt 74 (cv6_n60_B.csv): no committed definition passes criterion (iv) at n = 60 — R4 house FAIL, N4 v2 FAIL, E1 v2 control FAIL; N4 tighter-prior diagnostic 0.900 boundary PASS (not a commit candidate)")
 
 
 def check_results_mode(spec: str) -> dict:

@@ -39,6 +39,8 @@ COPIES = {
     "eq_rule_1.png": OV / "eq_rule_1.png", "eq_rule_2.png": OV / "eq_rule_2.png",   # slide 3 (67's rule-v2 lines)
     "eq_rule_3.png": OV / "eq_rule_3.png", "eq_rule_4.png": OV / "eq_rule_4.png",
 }
+if (F.RTS / "figs" / "fig_cv6_n60_B.png").exists():          # prompt 74 (tx123 f9e1756 on): backup B9
+    COPIES["fig_cv6_n60_B.png"] = F.RTS / "figs" / "fig_cv6_n60_B.png"
 CROPS = {}   # derived PNG name -> (source PNG, description)
 
 
