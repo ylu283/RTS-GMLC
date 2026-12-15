@@ -242,13 +242,19 @@ def gp_cfg_and_floor(configs: dict, objectives: list[str]) -> tuple[list[tuple],
 
 def gp_fitters(configs: dict, objectives: list[str]) -> list[dict]:
     """Per objective, the fit definition from committed_configs (prompt 54 AMENDMENT 2026-11-24b): a value starting
-    with "v2" -> {"def": "v2", "sigma_c": <committed sigma_c>}; anything else or missing -> {"def": "house"}."""
+    with "v2" -> {"def": "v2", "sigma_c": <committed sigma_c>}; a value starting with "v3" (prompt 75 §5.1; dormant:
+    no committed json uses it) -> {"def": "v3", "sigma_c", "structure": c["structure"]}; anything else or missing ->
+    {"def": "house"}."""
     out = []
     for o in objectives:
         c = configs["objectives"][o]
         fd = str(c.get("fit_definition") or "house")
-        out.append({"def": "v2", "sigma_c": float(c.get("sigma_c", 0.0)), "source": fd} if fd.startswith("v2")
-                   else {"def": "house", "source": fd})
+        if fd.startswith("v3"):
+            out.append({"def": "v3", "sigma_c": float(c.get("sigma_c", 0.0)), "structure": str(c["structure"]), "source": fd})
+        elif fd.startswith("v2"):
+            out.append({"def": "v2", "sigma_c": float(c.get("sigma_c", 0.0)), "source": fd})
+        else:
+            out.append({"def": "house", "source": fd})
     return out
 
 

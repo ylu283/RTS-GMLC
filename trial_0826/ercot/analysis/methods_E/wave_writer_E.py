@@ -126,11 +126,14 @@ def fill_replicate_of(wave: str, rows: list[dict], u_columns: list[str], replica
 
 
 def build_round_wave(root: str, ds: DesignSpace, wave: str, U, manifest_extra: dict | None = None,
-                     pred_mean=None, pred_sd=None, objectives=None, transforms=None, replicate_of=None) -> str:
+                     pred_mean=None, pred_sd=None, objectives=None, transforms=None, replicate_of=None,
+                     waves_root: str | None = None) -> str:
     """Write waves/<wave>/ for q proposals U (q, d) in u units. Returns the dir. `replicate_of` (72 D4): per-row
-    key of the evaluated design this row replicates ("" = none); in-batch exact duplicates are filled automatically."""
+    key of the evaluated design this row replicates ("" = none); in-batch exact duplicates are filled automatically.
+    `waves_root` (prompt 75 §5.2; default = root, today's behaviour): the wave dir is <waves_root>/waves/<wave>, so a
+    scratch re-proposal never touches <root>/waves."""
     assert_gitignore(root)
-    wdir = os.path.join(root, "waves", wave)
+    wdir = os.path.join(waves_root or root, "waves", wave)
     if os.path.exists(wdir):
         raise RuntimeError(f"REFUSED: {wdir} already exists — a methods_E round is never regenerated")
     assert wave.startswith("methods_E_"), wave

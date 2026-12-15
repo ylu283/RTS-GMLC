@@ -128,6 +128,29 @@ class ObjGP:
                                   "noise_sd_raw": float(np.sqrt(float(fv.lik.noise.detach())) * fv.sy),
                                   "noise_over_sigma_c": (float(np.sqrt(float(fv.lik.noise.detach())) * fv.sy) / sig)
                                   if sig > 0 else None})
+        elif self.fit_def == "v3":
+            # prompt 75 §5.1: FitV3 (analysis/rts_rule_E/remodel_75/fit_v3.py) on the RAW u; the fitted modules are WRAPPED
+            # (not copied: S1-S3 carry a sum kernel / a heteroscedastic likelihood that four scalars cannot express). The
+            # SingleTaskGP sees tx = (u - mx) / sx and maps it back to u with an AffineInputTransform; the mean is negated.
+            assert u_raw is not None and sx is not None, "v3 hook: needs u_raw, sx"
+            from botorch.models.transforms.input import AffineInputTransform
+            fv = fit_v3(np.asarray(u_raw, float), y, cfg, float((fitter or {}).get("sigma_c", 0.0)), str(fitter["structure"]))
+            assert abs(fv.my - self.my) <= 1e-9 * max(1.0, abs(self.my)) and abs(fv.sy - self.sy) <= 1e-9 * self.sy
+            mx = np.asarray(u_raw, float).mean(0)
+            d = tx.shape[1]
+            itf = AffineInputTransform(d, coefficient=torch.tensor(1.0 / np.asarray(sx, float), dtype=DTYPE),
+                                       offset=torch.tensor(-mx / np.asarray(sx, float), dtype=DTYPE))      # tx -> u = tx sx + mx
+            model = SingleTaskGP(tx, ty_t.unsqueeze(-1), likelihood=fv.lik, covar_module=fv.model.covar_module,
+                                 mean_module=_NegMean(fv.model.mean_module) if negate else fv.model.mean_module,
+                                 outcome_transform=None, input_transform=itf).to(DTYPE)
+            self._fv = fv
+            h = fv.hyper()
+            sig = float((fitter or {}).get("sigma_c", 0.0))
+            self.fit_info.update({"structure": fv.structure, "converged": bool(fv.converged), "mode_gap_nats": float(fv.mode_gap_nats),
+                                  "gap_second_nats": float(fv.gap_second_nats), "n_within_tol": int(fv.n_within_tol),
+                                  "n_failed": int(fv.n_failed), "map_total": float(fv.map_total), "noise_sd_raw": float(h["noise_sd_raw"]),
+                                  "noise_over_sigma_c": (float(h["noise_sd_raw"]) / sig) if sig > 0 else None,
+                                  "free_hyperparameters": h.get("free_hyperparameters")})
         else:
             train_gp(model, model.likelihood, tx, model.train_targets)
         model.eval()
@@ -136,15 +159,24 @@ class ObjGP:
 
     def predict_raw(self, tx_q):
         """(mean, sd_total) in transformed-raw units t (= raw for std), noise included."""
-        with torch.no_grad(), gpytorch.settings.fast_pred_var():
-            post = self.model.likelihood(self.model(tx_q))
-            mu = post.mean.numpy()
-            sd = post.stddev.numpy()
+        if self.fit_def == "v3":
+            with torch.no_grad():
+                post = self.model.posterior(tx_q, observation_noise=True)
+                mu = post.mean.squeeze(-1).numpy()
+                sd = post.variance.squeeze(-1).sqrt().numpy()
+        else:
+            with torch.no_grad(), gpytorch.settings.fast_pred_var():
+                post = self.model.likelihood(self.model(tx_q))
+                mu = post.mean.numpy()
+                sd = post.stddev.numpy()
         if self.negate:
             mu = -mu
         return mu * self.sy + self.my, sd * self.sy
 
     def loo_rms_z(self) -> float:
+        if self.fit_def == "v3":
+            mu, sd, t_true = self._fv.loo_t()
+            return float(np.sqrt(np.mean(((t_true - mu) / sd) ** 2)))
         with torch.no_grad():
             K = self.model.covar_module(self._tx).to_dense().double()
             Kn = K + self.model.likelihood.noise.double() * torch.eye(len(self._tx), dtype=torch.float64)
@@ -154,7 +186,35 @@ class ObjGP:
         return float(np.sqrt((z ** 2).mean()))
 
     def noise_raw(self) -> float:
+        if self.fit_def == "v3":
+            return float(self._fv.hyper()["noise_sd_raw"])
         return float(np.sqrt(float(self.model.likelihood.noise.detach())) * self.sy)
+
+
+class _NegMean(gpytorch.means.Mean):
+    """-m(x): the fitted FitV3 mean module negated (BoTorch maximizes; the objective is negated)."""
+
+    def __init__(self, inner):
+        super().__init__()
+        self.inner = inner
+
+    def forward(self, x):
+        return -self.inner(x)
+
+
+def fit_v3(U, y, cfg, sigma_c, structure):
+    """prompt 75's FitV3 (analysis/rts_rule_E/remodel_75/fit_v3.py) on raw u; imported lazily (dormant in the live json).
+    pmax (S2) is read from the track-B design space json, the only place the per-site gen_pmax lives."""
+    root = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+    p = os.path.join(root, "analysis", "rts_rule_E", "remodel_75")
+    if p not in sys.path:
+        sys.path.insert(0, p)
+    from fit_v3 import FitV3
+    import json as _json
+    with open(os.path.join(root, "analysis", "rts_rule_E", "design_space_E_trackB.json")) as f:
+        pmax = [float(s["gen_pmax"]) for s in _json.load(f)["sites"]]
+    return FitV3(np.asarray(U, float), np.asarray(y, float), 1e-9, tuple(cfg), sigma_c=float(sigma_c), measured=False,
+                 structure=structure, pmax=pmax)
 
 
 BOUND_TOL = 1e-12

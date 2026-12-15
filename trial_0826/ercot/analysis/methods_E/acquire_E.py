@@ -1021,7 +1021,8 @@ def propose_round(lane: Lane, k: int) -> str:
              "cross_arm_duplicates": {a: v["count"] for a, v in dup.items()}}
     wdir = ww.build_round_wave(lane.root, lane.ds, lane.wave(k), ub, manifest_extra=extra,
                                pred_mean=res["pred_mean"], pred_sd=res["pred_sd"], objectives=lane.objectives,
-                               transforms=res["transforms"], replicate_of=replicate_of)
+                               transforms=res["transforms"], replicate_of=replicate_of,
+                               waves_root=getattr(lane, "waves_root", lane.root))     # 75 §5.2: scratch lanes redirect the wave dir
     dm_rep = pd.read_csv(os.path.join(wdir, "design_matrix.csv"), dtype={"replicate_of": str}).sort_values("index")
     rep_col = [("" if pd.isna(v) else str(v)) for v in dm_rep["replicate_of"]]
     hold = None
