@@ -18,3 +18,5 @@ extracts/methods_E_*/**/*.csv.gz
 extracts/location_contrast_E/**/*.csv.gz
 extracts/screening_v3/**/*.csv.gz
 extracts/noise_seed_E/**/*.csv.gz
+# Prompt 77: the 16 noise_seed_E compact hourly tables are a cache (rebuilt from the gz extracts).
+analysis/hourly_mech_77/hourly_77/cache/
