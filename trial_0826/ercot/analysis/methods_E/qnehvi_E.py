@@ -134,7 +134,7 @@ class ObjGP:
             # SingleTaskGP sees tx = (u - mx) / sx and maps it back to u with an AffineInputTransform; the mean is negated.
             assert u_raw is not None and sx is not None, "v3 hook: needs u_raw, sx"
             from botorch.models.transforms.input import AffineInputTransform
-            fv = fit_v3(np.asarray(u_raw, float), y, cfg, float((fitter or {}).get("sigma_c", 0.0)), str(fitter["structure"]))
+            fv = fit_v3(np.asarray(u_raw, float), y, cfg, float((fitter or {}).get("sigma_c", 0.0)), str(fitter["structure"]), p1=fitter.get("p1"))
             assert abs(fv.my - self.my) <= 1e-9 * max(1.0, abs(self.my)) and abs(fv.sy - self.sy) <= 1e-9 * self.sy
             mx = np.asarray(u_raw, float).mean(0)
             d = tx.shape[1]
@@ -202,7 +202,7 @@ class _NegMean(gpytorch.means.Mean):
         return -self.inner(x)
 
 
-def fit_v3(U, y, cfg, sigma_c, structure):
+def fit_v3(U, y, cfg, sigma_c, structure, p1=None):
     """prompt 75's FitV3 (analysis/rts_rule_E/remodel_75/fit_v3.py) on raw u; imported lazily (dormant in the live json).
     pmax (S2) is read from the track-B design space json, the only place the per-site gen_pmax lives."""
     root = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -214,7 +214,7 @@ def fit_v3(U, y, cfg, sigma_c, structure):
     with open(os.path.join(root, "analysis", "rts_rule_E", "design_space_E_trackB.json")) as f:
         pmax = [float(s["gen_pmax"]) for s in _json.load(f)["sites"]]
     return FitV3(np.asarray(U, float), np.asarray(y, float), 1e-9, tuple(cfg), sigma_c=float(sigma_c), measured=False,
-                 structure=structure, pmax=pmax)
+                 structure=structure, pmax=pmax, p1=p1)
 
 
 BOUND_TOL = 1e-12

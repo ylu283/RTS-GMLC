@@ -106,7 +106,9 @@ def assert_prior(gp, d):
         assert not isinstance(gp, PB.FitV2), "a v2-family fit without a lengthscale prior"
         return
     loc_w, scale_w = getattr(gp, "ls_prior", (math.sqrt(2.0) + 0.5 * math.log(d), math.sqrt(3.0)))
-    assert abs(float(pr.loc) - loc_w) < 1e-6 and abs(float(pr.scale) - scale_w) < 1e-6, (float(pr.loc), float(pr.scale), loc_w, scale_w)
+    loc_got = pr.loc.detach().double().numpy().reshape(-1)
+    scale_got = pr.scale.detach().double().numpy().reshape(-1)                 # broadcast to the loc shape for a per-site loc
+    assert np.allclose(loc_got, np.asarray(loc_w, float), rtol=0, atol=1e-6) and np.allclose(scale_got, scale_w, rtol=0, atol=1e-6), (loc_got, scale_got, loc_w, scale_w)
 
 
 # --------------------------------------------------------------------------- #

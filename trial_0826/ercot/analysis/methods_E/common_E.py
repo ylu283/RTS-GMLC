@@ -250,7 +250,10 @@ def gp_fitters(configs: dict, objectives: list[str]) -> list[dict]:
         c = configs["objectives"][o]
         fd = str(c.get("fit_definition") or "house")
         if fd.startswith("v3"):
-            out.append({"def": "v3", "sigma_c": float(c.get("sigma_c", 0.0)), "structure": str(c["structure"]), "source": fd})
+            f = {"def": "v3", "sigma_c": float(c.get("sigma_c", 0.0)), "structure": str(c["structure"]), "source": fd}
+            if c.get("p1") is not None:                      # P1: the profile-cell prior parameters travel with the json entry
+                f["p1"] = dict(c["p1"])
+            out.append(f)
         elif fd.startswith("v2"):
             out.append({"def": "v2", "sigma_c": float(c.get("sigma_c", 0.0)), "source": fd})
         else:

@@ -11,7 +11,7 @@ Stop NOW: `touch analysis/rts_rule_E/remodel_75/scratch/V0_r1/lane_s0/STOP` on t
 
 <!-- BEGIN r1 -->
 ## Round 1 (methods_E_qnehviB_s0_r1)
-- proposed_at: "2026-12-15T07:38:35+00:00"
+- proposed_at: "2026-12-15T08:29:49+00:00"
 - wave: "methods_E_qnehviB_s0_r1"
 - acq: "qnehvi"
 - acq_seed: 20261007
@@ -31,7 +31,7 @@ Stop NOW: `touch analysis/rts_rule_E/remodel_75/scratch/V0_r1/lane_s0/STOP` on t
 - n_train: 48
 - decision: "proposed"
 - fit_info: {"E1": {"fit_definition": "v2", "converged": true, "mode_gap_nats": 52.85438687552646, "gap_second_nats": 9.459363070618565e-09, "n_within_tol": 12, "n_failed": 0, "map_total": -20.024637084618575, "noise_sd_raw": 190819.6028288239, "noise_over_sigma_c": 0.6107737330161715}, "R4": {"fit_definition": "house"}, "N4": {"fit_definition": "v2", "converged": true, "mode_gap_nats": 97.68970493140566, "gap_second_nats": 3.9116418548701404e-08, "n_within_tol": 13, "n_failed": 0, "map_total": -4.395588564347431, "noise_sd_raw": 5.089122810755042, "noise_over_sigma_c": 0.4850634868379934}}
-- qnehvi_seconds: 42.0
+- qnehvi_seconds: 39.0
 - reproposal_radius_u: 0.05
 - r1_shared_designs_with_seed: {}
 - designs (MW per site ['110', '140', '146', '163', '270', '274']):

@@ -160,10 +160,14 @@ class FitV3(PB.FitV2):
         ls_loc, ls_scale = math.sqrt(2.0) + 0.5 * math.log(d), math.sqrt(3.0)
         n_loc, n_scale = self.noise_prior_loc, 1.0
         if structure == "P1":
-            assert p1 is not None and all(k in p1 for k in ("ls_loc", "ls_scale", "noise_loc", "noise_scale")), p1
-            ls_loc, ls_scale = float(p1["ls_loc"]), float(p1["ls_scale"])
-            n_loc, n_scale = float(p1["noise_loc"]), float(p1["noise_scale"])
-        self.ls_prior = (ls_loc, ls_scale)
+            # post-review fix (acceptance review item 1): per-site lengthscale loc = ln(a l_s); the noise prior is given as a
+            # RAW sd (the cell's sqrt(b delta s2_hat_cell) x s_y_anchor) and re-expressed on THIS fit's own standardized scale.
+            assert p1 is not None and all(k in p1 for k in ("ls_loc", "ls_scale", "noise_sd_raw", "noise_scale")), p1
+            ls_loc = torch.tensor(np.asarray(p1["ls_loc"], float).reshape(1, d), dtype=torch.float64)
+            ls_scale = float(p1["ls_scale"])
+            sd_t = float(p1["noise_sd_raw"]) / (1.0 + self.y_med) if transform == "log1p" else float(p1["noise_sd_raw"])
+            n_loc, n_scale = math.log((sd_t / self.sy) ** 2), float(p1["noise_scale"])
+        self.ls_prior = ((ls_loc.numpy().reshape(-1).tolist() if torch.is_tensor(ls_loc) else ls_loc), ls_scale)
         self.noise_prior = (n_loc, n_scale)
         self.p1 = dict(p1) if p1 else None
         if structure == "S2":
@@ -199,7 +203,8 @@ class FitV3(PB.FitV2):
             return model, lik
 
         rng = np.random.default_rng(seed)
-        draws = [(rng.lognormal(ls_loc, ls_scale, size=d),
+        ls_loc_np = (ls_loc.numpy().reshape(-1) if torch.is_tensor(ls_loc) else ls_loc)
+        draws = [(rng.lognormal(ls_loc_np, ls_scale, size=d),
                   float(np.exp(rng.normal(n_loc if n_loc is not None else math.log(0.1), n_scale))))
                  for _ in range(n_restarts - 1)]
         rng_x = np.random.default_rng(extra_seed)

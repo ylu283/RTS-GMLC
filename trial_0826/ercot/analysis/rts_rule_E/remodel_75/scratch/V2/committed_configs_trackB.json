@@ -300,7 +300,7 @@
     "noise_at_floor": false,
     "mean_const_std": 0.7191770076751709
    },
-   "fit_definition": "v3-S4 (prompt 75 \u00a75 scratch; never live)",
+   "fit_definition": "v3-P1 (prompt 75 \u00a75 scratch; never live)",
    "fit_spec": "house: FlexGP (D-1025 common.py), Adam 700 steps lr 0.01, float32, torch.manual_seed(0), inferred noise, floor per arm",
    "converged": null,
    "mode_gap_nats": null,
@@ -512,8 +512,31 @@
     }
    },
    "provenance": "prompt 71, PROVISIONAL, LOO only (plus repeated 6-fold CV; holdout retired)",
-   "structure": "S4",
-   "prompt75_scratch_candidate": "S4"
+   "structure": "P1",
+   "p1": {
+    "a": 2.0,
+    "b": 0.5,
+    "ls_loc": [
+     0.5923828748062929,
+     1.0889360229496612,
+     0.6951788409648819,
+     1.1489749685914654,
+     0.4227832105261226,
+     0.3218017340193612
+    ],
+    "ls_scale": 0.5,
+    "noise_sd_raw": 69.21000053932606,
+    "noise_var_std_cell": 0.34548846149950374,
+    "noise_loc_anchor_scale": -1.0627960328602981,
+    "noise_loc_anchor_scale_OLD_v1": -2.2475029601680685,
+    "s2_hat_cell": 4.347125692,
+    "noise_scale": 0.5,
+    "cell_cov95": 0.925,
+    "cell_rms_z": 1.053413007,
+    "cell_nlpd": 5.918236172,
+    "note": "fit v2 with per-site lengthscale prior LogNormal(ln(a l_s), 0.5) and noise prior LogNormal(ln((raw sd_cell / s_y_fold)^2), 0.5), raw sd_cell = sqrt(b delta s2_hat_cell) s_y_anchor; per-fold refit as every \u00a73 candidate. A weak prior (scale sqrt(3)) would reproduce S0 (prompt 74: halving the prior mean moved l by 7-8 %); hence scale 0.5."
+   },
+   "prompt75_scratch_candidate": "P1"
   },
   "N4": {
    "cfg": [

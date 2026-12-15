@@ -230,7 +230,7 @@
   "halt": null,
   "bo_gp_sha": "60e6328236e745b3d34dc8cd704bb72888ae5d15",
   "design_space_version": "2026-11-24",
-  "init_at": "2026-12-15T07:37:05+00:00",
+  "init_at": "2026-12-15T08:28:26+00:00",
   "entries": [
     {
       "round": 0,
@@ -240,7 +240,7 @@
       "gain": null,
       "n_outside_ref": 0,
       "decision": "start",
-      "at": "2026-12-15T07:37:05+00:00"
+      "at": "2026-12-15T08:28:26+00:00"
     }
   ]
 }

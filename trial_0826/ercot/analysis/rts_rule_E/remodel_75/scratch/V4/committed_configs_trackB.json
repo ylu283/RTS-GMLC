@@ -555,7 +555,7 @@
     "noise_at_floor": false,
     "mean_const_std": 7.271413057718975
    },
-   "fit_definition": "v3-S1 (prompt 75 \u00a75 scratch; never live)",
+   "fit_definition": "v3-P1 (prompt 75 \u00a75 scratch; never live)",
    "fit_spec": "float64; MAP; lengthscale prior LogNormal(sqrt(2) + 0.5 log d, sqrt(3)) on u in [0,1]^d (no input standardization); noise prior LogNormal(log(sigma_c^2 / s_y^2), 1) on the standardized noise variance; standardized noise lower bound 1e-6 (measured-floor arm: max(1e-6, (sigma_c / s_y)^2)); L-BFGS-B via botorch fit_gpytorch_mll_scipy (maxiter 1000, ftol = gtol = 1e-7); 16 restarts (gpytorch default init + 15 prior draws, numpy default_rng(5454)); best MAP kept; converged iff >= 2 restarts within 1e-3 n nats of the best",
    "converged": true,
    "n_within_tol": 13,
@@ -765,8 +765,31 @@
     }
    },
    "provenance": "prompt 71, PROVISIONAL, LOO only (plus repeated 6-fold CV; holdout retired)",
-   "structure": "S1",
-   "prompt75_scratch_candidate": "S1"
+   "structure": "P1",
+   "p1": {
+    "a": 2.0,
+    "b": 1.0,
+    "ls_loc": [
+     2.3889304452792057,
+     2.6982277554793273,
+     2.3597385680971525,
+     2.486695737793962,
+     1.610983646024269,
+     1.6868036575123169
+    ],
+    "ls_scale": 0.5,
+    "noise_sd_raw": 18.361720222811627,
+    "noise_var_std_cell": 0.005163515271708496,
+    "noise_loc_anchor_scale": -5.266137677229902,
+    "noise_loc_anchor_scale_OLD_v1": -7.832462867129606,
+    "s2_hat_cell": 284.2472011,
+    "noise_scale": 0.5,
+    "cell_cov95": 0.9416666667,
+    "cell_rms_z": 1.053465229,
+    "cell_nlpd": 4.979094894,
+    "note": "fit v2 with per-site lengthscale prior LogNormal(ln(a l_s), 0.5) and noise prior LogNormal(ln((raw sd_cell / s_y_fold)^2), 0.5), raw sd_cell = sqrt(b delta s2_hat_cell) s_y_anchor; per-fold refit as every \u00a73 candidate. A weak prior (scale sqrt(3)) would reproduce S0 (prompt 74: halving the prior mean moved l by 7-8 %); hence scale 0.5."
+   },
+   "prompt75_scratch_candidate": "P1"
   },
   "V1": {
    "cfg": [

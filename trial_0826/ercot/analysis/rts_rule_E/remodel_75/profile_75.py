@@ -164,6 +164,48 @@ def closed_form_check(U, y, anc):
             "s2_hat": s2, "s2_map": anc["s2_std"], "s2_rel_diff": abs(s2 / anc["s2_std"] - 1)}
 
 
+def p1_definition(o, best, A, ell0):
+    """P1 (post-review fix, item 1): per-site lengthscale prior loc = ln(a l_s) (scale 0.5); noise prior centred on the CELL's
+    noise variance b * delta * s2_hat_cell (s2_hat_cell = the per-fold refit s^2 of that cell, profile_75.csv s2_hat_mean),
+    carried as a raw sd = sqrt(b delta s2_hat_cell) * s_y_anchor and re-expressed on each fold's own standardized scale
+    inside FitV3 (loc = ln((raw sd / s_y_fold)^2), scale 0.5)."""
+    s2_cell = float(best.s2_hat_mean)
+    var_std = float(best.b) * A["delta"] * s2_cell
+    return {"a": float(best.a), "b": float(best.b), "ls_loc": [float(v) for v in np.log(best.a * ell0)], "ls_scale": P1_SCALE,
+            "noise_sd_raw": float(math.sqrt(var_std) * A["sy"]), "noise_var_std_cell": var_std, "noise_loc_anchor_scale": float(math.log(var_std)),
+            "noise_loc_anchor_scale_OLD_v1": float(math.log(best.b * A["delta"] * A["s2_std"])), "s2_hat_cell": s2_cell, "noise_scale": P1_SCALE,
+            "cell_cov95": float(best.cov95), "cell_rms_z": float(best.rms_z), "cell_nlpd": float(best.nlpd),
+            "note": "fit v2 with per-site lengthscale prior LogNormal(ln(a l_s), 0.5) and noise prior LogNormal(ln((raw sd_cell / s_y_fold)^2), 0.5), "
+                    "raw sd_cell = sqrt(b delta s2_hat_cell) s_y_anchor; per-fold refit as every §3 candidate. A weak prior (scale sqrt(3)) "
+                    "would reproduce S0 (prompt 74: halving the prior mean moved l by 7-8 %); hence scale 0.5."}
+
+
+def define_p1(log=print):
+    """Rewrite profile_75.json['P1'] from the frozen profile_75.csv (no cell recomputation)."""
+    J = json.load(open(OUT_JSON))
+    df = pd.read_csv(OUT_CSV)
+    sites = SITES_ORDER
+    for o in OBJS:
+        d = df[(df.objective == o) & (df.anchor == "n48") & df.pass_iv].copy()
+        if not len(d):
+            continue
+        d["dist11"] = np.abs(np.log2(d.a)) + np.abs(np.log2(d.b))
+        best = d.sort_values(["nlpd", "dist11"]).iloc[0]
+        A = J["anchors"][o]["n48"]
+        ell0 = np.asarray([A["ls_u"][s] for s in sites], float)
+        J["P1"][o] = p1_definition(o, best, A, ell0)
+        log(f"[P1 {o}] a {best.a:g} b {best.b:g}: s2_hat_cell {best.s2_hat_mean:.2f} (anchor s2 {A['s2_std']:.2f}); noise sd raw {J['P1'][o]['noise_sd_raw']:.2f}; "
+            f"loc on the anchor scale {J['P1'][o]['noise_loc_anchor_scale']:.2f} (v1 used {J['P1'][o]['noise_loc_anchor_scale_OLD_v1']:.2f})")
+    with open(H.out(OUT_JSON), "w") as f:
+        json.dump(J, f, indent=1, default=float)
+    H.progress("post-review fix 1: P1 redefined — " + "; ".join(f"{o}: noise sd raw {J['P1'][o]['noise_sd_raw']:.2f} (anchor-scale loc "
+               f"{J['P1'][o]['noise_loc_anchor_scale']:.2f}, was {J['P1'][o]['noise_loc_anchor_scale_OLD_v1']:.2f}), per-site ls loc" for o in OBJS if o in J["P1"]))
+    return J["P1"]
+
+
+SITES_ORDER = ["110", "140", "146", "163", "270", "274"]
+
+
 # --------------------------------------------------------------------------- #
 # the profile
 # --------------------------------------------------------------------------- #
@@ -210,12 +252,7 @@ def profile(log=print):
             best = cand.sort_values(["nlpd", "dist11"]).iloc[0]
             A = anc[o]["n48"]
             ell0 = np.asarray([A["ls_u"][s] for s in sites], float)
-            P1[o] = {"a": float(best.a), "b": float(best.b), "ls_loc": float(np.mean(np.log(best.a * ell0))), "ls_scale": P1_SCALE,
-                     "noise_loc": float(math.log(best.b * A["delta"] * A["s2_std"])), "noise_scale": P1_SCALE,
-                     "cell_cov95": float(best.cov95), "cell_rms_z": float(best.rms_z), "cell_nlpd": float(best.nlpd),
-                     "note": "fit v2 with the lengthscale prior LogNormal(mean_s ln(a l_s), 0.5) and the noise prior LogNormal(ln(b delta s^2), 0.5); "
-                             "per-fold refit as every §3 candidate. A weak prior (scale sqrt(3)) would reproduce S0 (prompt 74: halving the "
-                             "prior mean moved l by 7-8 %); hence scale 0.5."}
+            P1[o] = p1_definition(o, best, A, ell0)
         base = S74[(S74.objective == o) & (S74.fit == ("v2" if o == "N4" else "house"))].iloc[0]
         frozen11 = d[(d.anchor == "n60") & (d.a == 1) & (d.b == 1)].iloc[0]
         reading[o] = {"n48_passing_cells": int(len(p48)), "n60_passing_cells": int(len(p60)), "verdict": verdict,
@@ -244,7 +281,7 @@ def null_path(o):
     return os.path.join(HERE, f"null_{o}.csv")
 
 
-def null(o, log=print):
+def null(o, log=print, n_restarts=NULL_RESTARTS, reps=NULL_REPS, out_path=None):
     t0 = time.time()
     U, Y, keys, sites, lane = H.accumulated()
     arms, sig, ref = H.committed_arms()
@@ -257,22 +294,23 @@ def null(o, log=print):
     Kstd = h["outputscale_std"] * matern52_np(U, U, ell) + h["noise_var_std"] * np.eye(H.N)
     L = np.linalg.cholesky(Kstd)
     rows = []
-    for r in range(NULL_REPS):
+    out_path = out_path or null_path(o)
+    for r in range(reps):
         rng = np.random.default_rng(NULL_SEED0 + r)
         ystar = gp.my + gp.sy * (h["mean_const_std"] + np.dot(L, rng.standard_normal(H.N)))   # np.dot: Accelerate's matmul warns spuriously
         assert np.isfinite(ystar).all()
-        pdf = H.cv6_n(U, ystar, arms[o], sig[o], F.fit_v3("S0", n_restarts=NULL_RESTARTS), keys, log=lambda *_: None, label=f"null {o} {r}")
+        pdf = H.cv6_n(U, ystar, arms[o], sig[o], F.fit_v3("S0", n_restarts=n_restarts), keys, log=lambda *_: None, label=f"null {o} {r}")
         cov, rz = H.pooled(pdf["z"])
         fits = pdf.drop_duplicates(["partition", "fold"])
         rows.append({"objective": o, "rep": r, "seed": NULL_SEED0 + r, "cov95": cov, "cov95_count": int(round(cov * 600)), "rms_z": rz,
                      "mean_z": float(pdf["z"].mean()), "nlpd": float(pdf["nlpd"].mean()), "pass_iv": H.passes(cov, rz),
                      "pass_cov": bool(cov >= H.COV_MIN), "pass_rmsz": bool(H.RMSZ[0] <= rz <= H.RMSZ[1]),
                      "n_converged": int(fits["converged"].astype(bool).sum()), "n_fits": int(len(fits)),
-                     "r1_cov95": float(np.mean(np.abs(pdf[pdf.is_r1].z) <= H.Z95)), "n_restarts": NULL_RESTARTS, "wall_s": time.time() - t0})
+                     "r1_cov95": float(np.mean(np.abs(pdf[pdf.is_r1].z) <= H.Z95)), "n_restarts": n_restarts, "wall_s": time.time() - t0})
         log(f"[null {o}] rep {r}: cov95 {cov:.4f} rms z {rz:.3f} -> {'PASS' if rows[-1]['pass_iv'] else 'FAIL'} ({time.time() - t0:.0f} s)")
-        pd.DataFrame(rows).to_csv(H.out(null_path(o)), index=False, float_format="%.10g")
+        pd.DataFrame(rows).to_csv(H.out(out_path), index=False, float_format="%.10g")
     d = pd.DataFrame(rows)
-    H.progress(f"part 1 null {o}: {NULL_REPS} replicates at {NULL_RESTARTS} restarts; P(FAIL) {1 - d.pass_iv.mean():.2f}, P(cov<0.90) {1 - d.pass_cov.mean():.2f}, "
+    H.progress(f"part 1 null {o}: {reps} replicates at {n_restarts} restarts; P(FAIL) {1 - d.pass_iv.mean():.2f}, P(cov<0.90) {1 - d.pass_cov.mean():.2f}, "
                f"P(rms z outside) {1 - d.pass_rmsz.mean():.2f}; cov95 median {d.cov95.median():.3f} [{d.cov95.min():.3f}, {d.cov95.max():.3f}]; "
                f"rms z median {d.rms_z.median():.3f}; {time.time() - t0:.0f} s")
     return d
@@ -399,6 +437,10 @@ if __name__ == "__main__":
         profile()
     elif a[:1] == ["--null"]:
         null(a[1])
+    elif a[:1] == ["--null16"]:                     # post-review item 6: R4 null at 16 restarts, seeds 750..754
+        null(a[1], n_restarts=16, reps=5, out_path=os.path.join(HERE, f"null_{a[1]}_16.csv"))
+    elif a[:1] == ["--define-p1"]:
+        define_p1()
     elif a[:1] == ["--null-aggregate"]:
         null_aggregate()
     elif a[:1] == ["--figs-only"]:

@@ -1,4 +1,4 @@
-# HOLD FOR KAY — methods_E qnehvi_B s0: round 2 proposed, NOT to be submitted (2026-12-15T07:37:41+00:00)
+# HOLD FOR KAY — methods_E qnehvi_B s0: round 2 proposed, NOT to be submitted (2026-12-15T08:28:59+00:00)
 
 arms_E.json hold_after_round = 1: round 1 is graded (ROUND_LOG.md r1: HV gain, tau ratios, C2/C3, guardrail flags, calibration table, incumbents) and round 2 (methods_E_qnehviB_s0_r2) is proposed.
 The deck's model-review trigger (bundle item 5): Kay reviews the round-1 grading before round 2 runs.

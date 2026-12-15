@@ -152,8 +152,31 @@
       "fit": {
         "def": "v3",
         "sigma_c": 65.08686503435237,
-        "structure": "S4",
-        "source": "v3-S4 (prompt 75 \u00a75 scratch; never live)"
+        "structure": "P1",
+        "source": "v3-P1 (prompt 75 \u00a75 scratch; never live)",
+        "p1": {
+          "a": 2.0,
+          "b": 0.5,
+          "ls_loc": [
+            0.5923828748062929,
+            1.0889360229496612,
+            0.6951788409648819,
+            1.1489749685914654,
+            0.4227832105261226,
+            0.3218017340193612
+          ],
+          "ls_scale": 0.5,
+          "noise_sd_raw": 69.21000053932606,
+          "noise_var_std_cell": 0.34548846149950374,
+          "noise_loc_anchor_scale": -1.0627960328602981,
+          "noise_loc_anchor_scale_OLD_v1": -2.2475029601680685,
+          "s2_hat_cell": 4.347125692,
+          "noise_scale": 0.5,
+          "cell_cov95": 0.925,
+          "cell_rms_z": 1.053413007,
+          "cell_nlpd": 5.918236172,
+          "note": "fit v2 with per-site lengthscale prior LogNormal(ln(a l_s), 0.5) and noise prior LogNormal(ln((raw sd_cell / s_y_fold)^2), 0.5), raw sd_cell = sqrt(b delta s2_hat_cell) s_y_anchor; per-fold refit as every \u00a73 candidate. A weak prior (scale sqrt(3)) would reproduce S0 (prompt 74: halving the prior mean moved l by 7-8 %); hence scale 0.5."
+        }
       }
     },
     "N4": {
@@ -268,7 +291,7 @@
   "halt": null,
   "bo_gp_sha": "60e6328236e745b3d34dc8cd704bb72888ae5d15",
   "design_space_version": "2026-11-24",
-  "init_at": "2026-12-15T07:38:46+00:00",
+  "init_at": "2026-12-15T08:29:59+00:00",
   "entries": [
     {
       "round": 0,
@@ -278,7 +301,7 @@
       "gain": null,
       "n_outside_ref": 0,
       "decision": "start",
-      "at": "2026-12-15T07:38:46+00:00"
+      "at": "2026-12-15T08:29:59+00:00"
     }
   ]
 }

@@ -558,26 +558,48 @@
   "N4": {
    "a": 2.0,
    "b": 1.0,
-   "ls_loc": 2.2052299683643724,
+   "ls_loc": [
+    2.3889304452792057,
+    2.6982277554793273,
+    2.3597385680971525,
+    2.486695737793962,
+    1.610983646024269,
+    1.6868036575123169
+   ],
    "ls_scale": 0.5,
-   "noise_loc": -7.832462867129606,
+   "noise_sd_raw": 18.361720222811627,
+   "noise_var_std_cell": 0.005163515271708496,
+   "noise_loc_anchor_scale": -5.266137677229902,
+   "noise_loc_anchor_scale_OLD_v1": -7.832462867129606,
+   "s2_hat_cell": 284.2472011,
    "noise_scale": 0.5,
-   "cell_cov95": 0.9416666666666667,
-   "cell_rms_z": 1.0534652288877446,
-   "cell_nlpd": 4.979094893591757,
-   "note": "fit v2 with the lengthscale prior LogNormal(mean_s ln(a l_s), 0.5) and the noise prior LogNormal(ln(b delta s^2), 0.5); per-fold refit as every \u00a73 candidate. A weak prior (scale sqrt(3)) would reproduce S0 (prompt 74: halving the prior mean moved l by 7-8 %); hence scale 0.5."
+   "cell_cov95": 0.9416666667,
+   "cell_rms_z": 1.053465229,
+   "cell_nlpd": 4.979094894,
+   "note": "fit v2 with per-site lengthscale prior LogNormal(ln(a l_s), 0.5) and noise prior LogNormal(ln((raw sd_cell / s_y_fold)^2), 0.5), raw sd_cell = sqrt(b delta s2_hat_cell) s_y_anchor; per-fold refit as every \u00a73 candidate. A weak prior (scale sqrt(3)) would reproduce S0 (prompt 74: halving the prior mean moved l by 7-8 %); hence scale 0.5."
   },
   "R4": {
    "a": 2.0,
    "b": 0.5,
-   "ls_loc": 0.711676275309631,
+   "ls_loc": [
+    0.5923828748062929,
+    1.0889360229496612,
+    0.6951788409648819,
+    1.1489749685914654,
+    0.4227832105261226,
+    0.3218017340193612
+   ],
    "ls_scale": 0.5,
-   "noise_loc": -2.2475029601680685,
+   "noise_sd_raw": 69.21000053932606,
+   "noise_var_std_cell": 0.34548846149950374,
+   "noise_loc_anchor_scale": -1.0627960328602981,
+   "noise_loc_anchor_scale_OLD_v1": -2.2475029601680685,
+   "s2_hat_cell": 4.347125692,
    "noise_scale": 0.5,
    "cell_cov95": 0.925,
-   "cell_rms_z": 1.0534130066990384,
-   "cell_nlpd": 5.918236171702685,
-   "note": "fit v2 with the lengthscale prior LogNormal(mean_s ln(a l_s), 0.5) and the noise prior LogNormal(ln(b delta s^2), 0.5); per-fold refit as every \u00a73 candidate. A weak prior (scale sqrt(3)) would reproduce S0 (prompt 74: halving the prior mean moved l by 7-8 %); hence scale 0.5."
+   "cell_rms_z": 1.053413007,
+   "cell_nlpd": 5.918236172,
+   "note": "fit v2 with per-site lengthscale prior LogNormal(ln(a l_s), 0.5) and noise prior LogNormal(ln((raw sd_cell / s_y_fold)^2), 0.5), raw sd_cell = sqrt(b delta s2_hat_cell) s_y_anchor; per-fold refit as every \u00a73 candidate. A weak prior (scale sqrt(3)) would reproduce S0 (prompt 74: halving the prior mean moved l by 7-8 %); hence scale 0.5."
   }
  },
  "wall_s": 22.32064199447632,

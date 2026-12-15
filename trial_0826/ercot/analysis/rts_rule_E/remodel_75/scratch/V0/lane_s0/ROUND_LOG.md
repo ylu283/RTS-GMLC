@@ -110,7 +110,7 @@ Stop NOW: `touch analysis/methods_E/qnehvi_B/s0/STOP` on the CRC clone, then qde
 
 <!-- BEGIN r2 -->
 ## Round 2 (methods_E_qnehviB_s0_r2)
-- proposed_at: "2026-12-15T07:32:43+00:00"
+- proposed_at: "2026-12-15T08:07:19+00:00"
 - wave: "methods_E_qnehviB_s0_r2"
 - acq: "qnehvi"
 - acq_seed: 20261008
@@ -131,7 +131,7 @@ Stop NOW: `touch analysis/methods_E/qnehvi_B/s0/STOP` on the CRC clone, then qde
 - n_train: 60
 - decision: "proposed (HOLD_FOR_KAY)"
 - fit_info: {"E1": {"fit_definition": "v2", "converged": true, "mode_gap_nats": NaN, "gap_second_nats": 3.0260100203349793e-08, "n_within_tol": 16, "n_failed": 0, "map_total": -12.256821078177577, "noise_sd_raw": 194882.64926573448, "noise_over_sigma_c": 0.6237786968820489}, "R4": {"fit_definition": "house"}, "N4": {"fit_definition": "v2", "converged": true, "mode_gap_nats": 93.81969105563132, "gap_second_nats": 2.946097410472248e-08, "n_within_tol": 14, "n_failed": 0, "map_total": -0.6540684275426791, "noise_sd_raw": 9.11275063672218, "noise_over_sigma_c": 0.8685706285554933}}
-- qnehvi_seconds: 47.5
+- qnehvi_seconds: 45.7
 - reproposal_radius_u: 0.05
 - designs (MW per site ['110', '140', '146', '163', '270', '274']):
     - [338.600, 0.000, 0.000, 0.000, 42.741, 746.400]

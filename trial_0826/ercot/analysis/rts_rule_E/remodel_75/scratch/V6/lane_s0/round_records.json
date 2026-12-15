@@ -1,7 +1,7 @@
 {
   "2": {
     "round": 2,
-    "proposed_at": "2026-12-15T07:37:41+00:00",
+    "proposed_at": "2026-12-15T08:28:59+00:00",
     "wave": "methods_E_qnehviB_s0_r2",
     "acq": "qnehvi",
     "acq_seed": 20261008,
@@ -62,7 +62,7 @@
         "free_hyperparameters": 11
       }
     },
-    "qnehvi_seconds": 14.8,
+    "qnehvi_seconds": 15.9,
     "designs_u": [
       [
         0.0,

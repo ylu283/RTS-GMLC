@@ -94,6 +94,8 @@ def variant_json(overrides):
         else:
             e["fit_definition"] = f"v3-{cand} (prompt 75 §5 scratch; never live)"
             e["structure"] = cand
+            if cand == "P1":
+                e["p1"] = json.load(open(os.path.join(HERE, "profile_75.json")))["P1"][o]
         e["prompt75_scratch_candidate"] = cand
     J["label"] = "PROMPT 75 SCRATCH — never the live committed configs"
     return J
