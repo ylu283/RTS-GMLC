@@ -1,0 +1,51 @@
+{
+ "selection": {
+  "N4": {
+   "selected": "S1",
+   "reason": "selectable ['S2', 'S3', 'S1', 'S6', 'S4']; lowest NLPD S2; within 1 paired se of it ['S2', 'S3', 'S1', 'S6', 'S4']; fewest free hyperparameters -> S1",
+   "selectable": [
+    "S2",
+    "S3",
+    "S1",
+    "S6",
+    "S4"
+   ],
+   "best_by_paired_nlpd": "S2",
+   "best_paired_nlpd_vs_S0": -0.17084897937468335,
+   "passing": [
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6"
+   ],
+   "unconverged_over_20pct": [],
+   "n_pass_tests": 8,
+   "baseline": "S0",
+   "r4_q2_best": null,
+   "deploy_best": false,
+   "deploy_selected": false
+  },
+  "R4": {
+   "selected": null,
+   "reason": "no selectable fit at n = 60",
+   "selectable": [],
+   "best_by_paired_nlpd": "S4",
+   "best_paired_nlpd_vs_S0": -0.1530548149433,
+   "passing": [],
+   "unconverged_over_20pct": [],
+   "n_pass_tests": 8,
+   "baseline": "house",
+   "r4_q2_best": 0.5902489681383529,
+   "deploy_best": false,
+   "deploy_selected": null
+  }
+ },
+ "rule": "selectable iff PASS (iv) AND paired NLPD vs S0 < -1 se; lowest NLPD; ties within 1 paired se -> fewer free hyperparameters",
+ "multiplicity": {
+  "N4": 8,
+  "R4": 8
+ },
+ "generated_utc": "2026-12-15T07:38:55+00:00"
+}
