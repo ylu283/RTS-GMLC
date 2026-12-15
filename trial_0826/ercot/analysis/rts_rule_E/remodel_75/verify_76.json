@@ -1,0 +1,349 @@
+{
+ "base_json_sha256": "be64bd568d084783ebb358defad6a9029e959e0f97e484c75cfbb67a33c9cd09",
+ "protected_hashes_before": {
+  "analysis/methods_E/qnehvi_B/s0": "863f3beb1ddfe06dbfc924722862f60413f7a8e53e962c2b6dc48b798f3aa619",
+  "waves/methods_E_qnehviB_s0_r2": "8e0e7fd1234656289a2a38e1dca74b49617969410b665e2e7b65f10f5dd94aab",
+  "analysis/methods_E/arms_E.json": "8d1754bc08dea5a9c4d7ced3fcb89869c640b1a2569a3f7832548aced29128d3",
+  "analysis/rts_rule_E/committed_configs_trackB.json": "be64bd568d084783ebb358defad6a9029e959e0f97e484c75cfbb67a33c9cd09"
+ },
+ "item1": {
+  "fitters": [
+   {
+    "def": "v2",
+    "sigma_c": 312422.73941039236,
+    "source": "v2 (AMENDMENT 2026-11-24b)"
+   },
+   {
+    "def": "house",
+    "source": "house (prompt 71 \u00a79.3 fallback; D-1025 FlexGP, bogp.train_gp Adam 700 lr 0.01, float32, torch.manual_seed(0))"
+   },
+   {
+    "def": "v3",
+    "sigma_c": 10.491663357161247,
+    "structure": "S2",
+    "source": "v3-S2 (prompt 76, 2026-12-15; prompt 75 \u00a73.2 S2: CV cov95 554/600 PASS inside the null band 527\u2013575, paired NLPD vs S0 \u22120.171 \u00b1 0.134; n48 \u2192 r1 deployment check FAIL 8/12 mean z +1.49 \u00b1 0.60; first used for the r3 proposal)"
+   }
+  ],
+  "pre_edit_fitters": [
+   {
+    "def": "v2",
+    "sigma_c": 312422.73941039236,
+    "source": "v2 (AMENDMENT 2026-11-24b)"
+   },
+   {
+    "def": "house",
+    "source": "house (prompt 71 \u00a79.3 fallback; D-1025 FlexGP, bogp.train_gp Adam 700 lr 0.01, float32, torch.manual_seed(0))"
+   },
+   {
+    "def": "v2",
+    "sigma_c": 10.491663357161247,
+    "source": "v2 (AMENDMENT 2026-11-24b fit; prompt 71 \u00a79.3 commit rule, LOO + repeated 6-fold CV)"
+   }
+  ],
+  "ok": true
+ },
+ "item2": {
+  "part": "B",
+  "n0_tier": 48,
+  "objectives": [
+   "E1",
+   "R4",
+   "N4"
+  ],
+  "committed_configs": "analysis/rts_rule_E/committed_configs_trackB.json",
+  "preflight_objectives": {
+   "E1": {
+    "design_space_objectives": true,
+    "design_space_status": "PROVISIONAL (prompt 69, RTS criteria)",
+    "landing_R": true,
+    "exact_cov": true,
+    "pool_row_column": true
+   },
+   "R4": {
+    "design_space_objectives": true,
+    "design_space_status": "PROVISIONAL (prompt 69, RTS criteria)",
+    "landing_R": true,
+    "exact_cov": true,
+    "pool_row_column": true
+   },
+   "N4": {
+    "design_space_objectives": true,
+    "design_space_status": "PROVISIONAL (prompt 69, RTS criteria)",
+    "landing_R": true,
+    "exact_cov": true,
+    "pool_row_column": true
+   }
+  },
+  "gates": {
+   "q": 12,
+   "C2": 7,
+   "C3": 4,
+   "source": "arms_E.json calibration.*.threshold_by_q (== binomial rule)"
+  },
+  "ok": true
+ },
+ "item3": {
+  "n_train": 60,
+  "N4_wrapper": {
+   "fit_def": "v3",
+   "fit_info": {
+    "fit_definition": "v3",
+    "structure": "S2",
+    "converged": true,
+    "mode_gap_nats": 40.143821030297616,
+    "gap_second_nats": 1.6739997210635238e-07,
+    "n_within_tol": 14,
+    "n_failed": 0,
+    "map_total": 6.427531412367242,
+    "noise_sd_raw": 6.679324923872961,
+    "noise_over_sigma_c": 0.6366316470985398,
+    "free_hyperparameters": 11
+   }
+  },
+  "N4_predict_raw_vs_FitV3_predict_t": {
+   "max_abs_dmu": 7.185008144006133e-11,
+   "tol_mu": 0.0003159214195545045,
+   "max_rel_dsd": 8.522071937022702e-13,
+   "tol_sd": 1e-06
+  },
+  "E1_bit_identical": true,
+  "R4_bit_identical": true,
+  "json_hyperparameters_v3_S2_vs_live_fit_max_rel": {
+   "lengthscales_u": 0.0001287218104419896,
+   "ls_t_u": 0.0001259080519671052,
+   "noise_sd_raw": 2.5331157523345027e-05
+  },
+  "N4_v2_to_S2_shift_in_v2_sd_units_at_query": {
+   "mean_abs": 0.4884351669684098,
+   "max_abs": 1.9610833195484934
+  },
+  "N4_sd_ratio_S2_over_v2_at_query": {
+   "median": 0.9297411205309435
+  },
+  "ok": true
+ },
+ "item4": {
+  "scratch": "analysis/rts_rule_E/remodel_75/scratch/V76",
+  "wave_dir": "analysis/rts_rule_E/remodel_75/scratch/V76/waves/methods_E_qnehviB_s0_r2",
+  "acq_seed": 20261008,
+  "n_train": 60,
+  "fits": [
+   {
+    "def": "v2",
+    "sigma_c": 312422.73941039236,
+    "source": "v2 (AMENDMENT 2026-11-24b)"
+   },
+   {
+    "def": "house",
+    "source": "house (prompt 71 \u00a79.3 fallback; D-1025 FlexGP, bogp.train_gp Adam 700 lr 0.01, float32, torch.manual_seed(0))"
+   },
+   {
+    "def": "v3",
+    "sigma_c": 10.491663357161247,
+    "structure": "S2",
+    "source": "v3-S2 (prompt 76, 2026-12-15; prompt 75 \u00a73.2 S2: CV cov95 554/600 PASS inside the null band 527\u2013575, paired NLPD vs S0 \u22120.171 \u00b1 0.134; n48 \u2192 r1 deployment check FAIL 8/12 mean z +1.49 \u00b1 0.60; first used for the r3 proposal)"
+   }
+  ],
+  "fit_info": {
+   "E1": {
+    "fit_definition": "v2",
+    "converged": true,
+    "mode_gap_nats": NaN,
+    "gap_second_nats": 3.0260100203349793e-08,
+    "n_within_tol": 16,
+    "n_failed": 0,
+    "map_total": -12.256821078177577,
+    "noise_sd_raw": 194882.64926573448,
+    "noise_over_sigma_c": 0.6237786968820489
+   },
+   "R4": {
+    "fit_definition": "house"
+   },
+   "N4": {
+    "fit_definition": "v3",
+    "structure": "S2",
+    "converged": true,
+    "mode_gap_nats": 40.143821030297616,
+    "gap_second_nats": 1.6739997210635238e-07,
+    "n_within_tol": 14,
+    "n_failed": 0,
+    "map_total": 6.427531412367242,
+    "noise_sd_raw": 6.679324923872961,
+    "noise_over_sigma_c": 0.6366316470985398,
+    "free_hyperparameters": 11
+   }
+  },
+  "loo_rms_z": {
+   "E1": 1.0327,
+   "R4": 1.0063,
+   "N4": 0.9847
+  },
+  "noise_raw": {
+   "E1": 194882.64926573448,
+   "R4": 61.86730535397462,
+   "N4": 6.679324923872961
+  },
+  "qnehvi_seconds": 47.8,
+  "designs_u": [
+   [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.04958553307628433,
+    1.0
+   ],
+   [
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    0.08523560747475589,
+    0.6796197362201176,
+    0.5712653136348271,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.26449374227099887,
+    1.0
+   ],
+   [
+    0.691311908796209,
+    0.0,
+    0.5877642052060501,
+    0.40572173406352374,
+    1.0,
+    1.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.4925479057883879,
+    0.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    1.0
+   ],
+   [
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.6362494803014656,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    0.041015638191045034,
+    0.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0
+   ],
+   [
+    0.6762048351279258,
+    0.22076955242028906,
+    0.6207089108669509,
+    0.6312117118289203,
+    0.806648937974948,
+    1.0
+   ]
+  ],
+  "max_abs_du_vs_prompt75_V1": 9.71445146547012e-17,
+  "tol": 1e-10,
+  "max_abs_dband_vs_V1": {
+   "E1": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "R4": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "N4": {
+    "mean": 0.0,
+    "sd": 0.0
+   }
+  },
+  "face_count": 6,
+  "reopt_slots": [],
+  "replicate_slots": [],
+  "hold_written": true,
+  "manifest_committed_configs": "analysis/rts_rule_E/committed_configs_trackB.json",
+  "protected_unchanged": true,
+  "wall_s": 48.73049306869507,
+  "ok": true
+ },
+ "item5": {
+  "static": {
+   "def_line": 1122,
+   "wdir_line": 1125,
+   "read_predictions_line": 1126,
+   "body_lines": [
+    1122,
+    1150
+   ],
+   "fit_tokens_in_body": [],
+   "grade_round_def_line": 1153,
+   "grade_round_calls_calibration_line": 1172
+  },
+  "runtime": {
+   "fitter_calls": 0,
+   "C2": false,
+   "C3": false,
+   "cov95": {
+    "E1": 12,
+    "R4": 12,
+    "N4": 12
+   },
+   "C2_at": 7,
+   "C3_at": 4,
+   "q": 12
+  },
+  "ok": true
+ },
+ "protected_hashes_after": {
+  "analysis/methods_E/qnehvi_B/s0": "863f3beb1ddfe06dbfc924722862f60413f7a8e53e962c2b6dc48b798f3aa619",
+  "waves/methods_E_qnehviB_s0_r2": "8e0e7fd1234656289a2a38e1dca74b49617969410b665e2e7b65f10f5dd94aab",
+  "analysis/methods_E/arms_E.json": "8d1754bc08dea5a9c4d7ced3fcb89869c640b1a2569a3f7832548aced29128d3",
+  "analysis/rts_rule_E/committed_configs_trackB.json": "be64bd568d084783ebb358defad6a9029e959e0f97e484c75cfbb67a33c9cd09"
+ },
+ "protected_unchanged": true,
+ "generated_utc": "2026-12-15T15:45:19+00:00",
+ "wall_s": 61.602938175201416,
+ "python": "3.10.20",
+ "torch": "2.12.0"
+}

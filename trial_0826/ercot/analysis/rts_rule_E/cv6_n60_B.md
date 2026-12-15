@@ -2,6 +2,8 @@
 
 Generated 2026-12-01T03:44:46+00:00 by `analysis/rts_rule_E/cv6_n60_B.py`. Zero simulation.
 
+Note (prompt 76, 2026-12-15): the committed json moved on after this report. `committed_configs_trackB.json` now commits N4 to fit v3-S2 from the r3 proposal onward (prompt 75 §3.2 S2; see `remodel_75/PROMPT76.md`). The numbers below are the v2 state of 2026-12-01 and were not rerun.
+
 ## Data
 
 - n = 60: the 48 n0_E starts (sobol 0..47) + the 12 rows of `waves/methods_E_qnehviB_s0_r1` (Y from `extracts/methods_E_qnehviB_s0_r1`).

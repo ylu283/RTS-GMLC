@@ -595,8 +595,22 @@ def draw_uncertainty(path, log=print):
 # main
 # --------------------------------------------------------------------------- #
 
-def main(log=print):
+def refuse_if_amended_by_prompt_76(force=False):
+    """prompt 76 (2026-12-15): committed_configs_trackB.json carries the N4 v3-S2 commit (r3 onward). main() rebuilds the
+    json from the n = 48 study and would overwrite it with the v2 state. Refuse unless --force is passed."""
+    p = OUT_JSON["B"]
+    if force or not os.path.isfile(p):
+        return
+    with open(p) as f:
+        cur = json.load(f)
+    if "prompt 76" in str(cur.get("fit_definition_amendment", "")):
+        raise SystemExit(f"REFUSED: {os.path.relpath(p, ERCOT)} was amended by prompt 76 (N4 fit v3-S2 from the r3 proposal onward); "
+                         "gp_trackB.main() would overwrite it with the prompt-71 v2 state. Pass --force to rewrite it anyway.")
+
+
+def main(log=print, force=False):
     t0 = time.time()
+    refuse_if_amended_by_prompt_76(force)
     assert FIGS.startswith(HERE + os.sep)
     os.makedirs(FIGS, exist_ok=True)
     write_balt_design_space()
@@ -734,4 +748,4 @@ if __name__ == "__main__":
     if "--figs-only" in sys.argv:
         figs_only()
     else:
-        main()
+        main(force="--force" in sys.argv)

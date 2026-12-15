@@ -154,7 +154,9 @@ def committed_arms():
         assert abs(s - float(e["sigma_c"])) <= 1e-9 * max(1.0, s), o
         sig[o] = s
         ref[o] = e
-    fit_of = {"E1": "v2", "R4": "house", "N4": "v2"}
+    # prompt 76 (2026-12-15): the committed N4 fit moved from v2 to v3-S2 (r3 proposal onward); this module still CVs the
+    # v2 definition (its numbers are the 12-01 state), so the json may carry either string for N4.
+    fit_of = {"E1": ("v2",), "R4": ("house",), "N4": ("v2", "v3-S2")}
     for o in OBJS:
         assert ref[o]["fit_definition"].startswith(fit_of[o]), (o, ref[o]["fit_definition"])
     return arms, sig, ref
