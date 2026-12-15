@@ -1,0 +1,30 @@
+{
+ "N4_v2": {
+  "cov_count_new": 539,
+  "cov_count_74": 539,
+  "same_points_covered": true,
+  "max_abs_dz": 4.440892098500626e-16,
+  "max_rel_dz": 2.1845794387414657e-16,
+  "max_abs_dmu": 4.547473508864641e-13,
+  "max_rel_dsd": 1.9618790587249174e-16,
+  "tolerance": "abs 1e-6",
+  "ok": true,
+  "wall_s": 124.51833009719849
+ },
+ "R4_house": {
+  "cov_count_new": 527,
+  "cov_count_74": 527,
+  "same_points_covered": true,
+  "max_abs_dz": 2.5211605050756702e-05,
+  "max_rel_dz": 1.4588490340264326e-05,
+  "max_abs_dmu": 0.0009765625,
+  "max_rel_dsd": 3.1075956753063004e-06,
+  "tolerance": "rel 1e-3 (REPLAY_RTOL)",
+  "ok": true,
+  "wall_s": 41.26126790046692
+ },
+ "ok": true,
+ "wall_s": 167.36520719528198,
+ "generated_utc": "2026-12-15T07:11:17+00:00",
+ "p74_points": "analysis/rts_rule_E/cv6_n60_B_points.csv"
+}
