@@ -1,6 +1,6 @@
 # HOURLY_MECH_77 — the hourly operating mechanism behind V1 / E1 / R4 / N4 (prompt 77 v1.1)
 
-Zero PCM. Every number below is a cell of a csv / json in this directory, computed from the hourly tables the runs already wrote (`PART0_77.md`, `REPRO_77.md`, `NULL_77.md`, `PAIRS_77.md`, `FIGURES_77.md`). Rule of §8: a mechanism sentence carries a pointer to a figure (F<k>) or a table (table §x); nothing in §1 or §5 is read from annual values alone.
+Zero PCM. Every number below is a cell of a csv / json in this directory, computed from the hourly tables the runs already wrote (`PART0_77.md`, `REPRO_77.md`, `NULL_77.md`, `PAIRS_77.md`, `FIGURES_77.md`). Rule of §8: a mechanism sentence carries a pointer to a figure (F<k>) or a table (table §x); nothing in §1 or §5 is read from annual values alone. 'displaced > 0' means displaced > 1e-6 MWh on the stored 4-decimal tables.
 
 ## 0. Inputs and guards
 
@@ -14,34 +14,36 @@ Zero PCM. Every number below is a cell of a csv / json in this directory, comput
 
 ### Q1 — stream split: mostly absorbed; `outside` INSIDE SEED NOISE on every design (table §5.1, F2)
 
-- **P2_800_b120** (800 MW): D1 4.422 TWh; absorbed share 0.573, displaced share 0.427 → **MOSTLY ABSORBED**; Σ outside -3,157 MWh = 0.17 B_V1^seed → **INSIDE SEED NOISE**; hours with displaced > 0: 6,651 (table §5.1, F2).
-- **P2_800_b275** (800 MW): D1 3.940 TWh; absorbed share 0.550, displaced share 0.450 → **MOSTLY ABSORBED**; Σ outside +1,831 MWh = 0.10 B_V1^seed → **INSIDE SEED NOISE**; hours with displaced > 0: 6,724 (table §5.1, F2).
-- **P2_800_all** (800 MW): D1 5.146 TWh; absorbed share 0.491, displaced share 0.509 → **MOSTLY DISPLACED**; Σ outside +2,234 MWh = 0.12 B_V1^seed → **INSIDE SEED NOISE**; hours with displaced > 0: 6,984 (table §5.1, F2).
-- **P2_500_270** (500 MW): D1 2.188 TWh; absorbed share 0.686, displaced share 0.314 → **MOSTLY ABSORBED**; Σ outside +2,827 MWh = 0.15 B_V1^seed → **INSIDE SEED NOISE**; hours with displaced > 0: 5,992 (table §5.1, F2).
-- **P2_500_110_140** (500 MW): D1 2.531 TWh; absorbed share 0.573, displaced share 0.427 → **MOSTLY ABSORBED**; Σ outside -2,868 MWh = 0.15 B_V1^seed → **INSIDE SEED NOISE**; hours with displaced > 0: 6,264 (table §5.1, F2).
-- **qnehvi r1:3** (1,905 MW): D1 7.992 TWh; absorbed share 0.550, displaced share 0.450 → **MOSTLY ABSORBED**; Σ outside +3,843 MWh = 0.21 B_V1^seed → **INSIDE SEED NOISE**; hours with displaced > 0: 7,996 (table §5.1, F2).
-- **qnehviB r1:2** (1,932 MW): D1 8.125 TWh; absorbed share 0.544, displaced share 0.456 → **MOSTLY ABSORBED**; Σ outside +916 MWh = 0.05 B_V1^seed → **INSIDE SEED NOISE**; hours with displaced > 0: 8,042 (table §5.1, F2).
+- **P2_800_b120** (800 MW): D1 4.422 TWh; absorbed share 0.573, displaced share 0.427 → **MOSTLY ABSORBED**; Σ outside -3,157 MWh = 0.17 B_V1^seed → **INSIDE SEED NOISE**; hours with displaced > 1e-6: 6,651 (table §5.1, F2).
+- **P2_800_b275** (800 MW): D1 3.940 TWh; absorbed share 0.550, displaced share 0.450 → **MOSTLY ABSORBED**; Σ outside +1,831 MWh = 0.10 B_V1^seed → **INSIDE SEED NOISE**; hours with displaced > 1e-6: 6,724 (table §5.1, F2).
+- **P2_800_all** (800 MW): D1 5.146 TWh; absorbed share 0.491, displaced share 0.509 → **MOSTLY DISPLACED**; Σ outside +2,234 MWh = 0.12 B_V1^seed → **INSIDE SEED NOISE**; hours with displaced > 1e-6: 6,984 (table §5.1, F2).
+- **P2_500_270** (500 MW): D1 2.188 TWh; absorbed share 0.686, displaced share 0.314 → **MOSTLY ABSORBED**; Σ outside +2,827 MWh = 0.15 B_V1^seed → **INSIDE SEED NOISE**; hours with displaced > 1e-6: 5,992 (table §5.1, F2).
+- **P2_500_110_140** (500 MW): D1 2.531 TWh; absorbed share 0.573, displaced share 0.427 → **MOSTLY ABSORBED**; Σ outside -2,868 MWh = 0.15 B_V1^seed → **INSIDE SEED NOISE**; hours with displaced > 1e-6: 6,264 (table §5.1, F2).
+- **qnehvi r1:3** (1,905 MW): D1 7.992 TWh; absorbed share 0.550, displaced share 0.450 → **MOSTLY ABSORBED**; Σ outside +3,843 MWh = 0.21 B_V1^seed → **INSIDE SEED NOISE**; hours with displaced > 1e-6: 7,996 (table §5.1, F2).
+- **qnehviB r1:2** (1,932 MW): D1 8.125 TWh; absorbed share 0.544, displaced share 0.456 → **MOSTLY ABSORBED**; Σ outside +916 MWh = 0.05 B_V1^seed → **INSIDE SEED NOISE**; hours with displaced > 1e-6: 8,042 (table §5.1, F2).
 
-Six of seven designs are mostly absorbed (0.544–0.686); the six-pro-rata 800-MW row is the one case below one half (absorbed 0.491). The 500-MW single site 270 absorbs most (0.686). Every Σ outside is below 0.21 B_V1^seed: the PEM changes nothing readable outside the pool (F2, red bars).
+6 of 7 designs are mostly absorbed (absorbed share 0.544–0.686); P2_800_all is the one case below one half (absorbed 0.491). The design that absorbs most is P2_500_270 (0.686). Every |Σ outside| is at most 0.21 B_V1^seed: the PEM changes nothing readable outside the pool (F2, red bars).
 
 ### Q2 — location: the extra relief of the bus-120 placement sits in the base's deep-curtailment, at-limit hours; T1 SUPPORTED on P, U and B; T2 excluded by network data (F3, F4, F6, `t1_t2_77.csv`)
 
-- **P** (P2_800_b120 − P2_800_b275): ΔV1(a − b) = -372,107 MWh = -20.04 B_V1^seed. Which hours: the base `l252_bin ≥ 0.99` bin carries 100.0 % / 100.0 % of each design's ΔV1 and the base `curt_bin (500, 2000]` bin 79.7 % / 78.1 % (F4, table §5.2); the a − b difference in that bin is -332,177 MWh of the -372,107 total. Share of Σ relief_pool in base at-limit hours: 100.0 % (a) / 100.0 % (b). **T1 SUPPORTED**: ΔP = +381,871 MWh from inputs and the base alone vs ΔV1(a − b) = -372,107; residual ΔV1 + ΔP = +9,764 MWh = +0.53 B_V1^seed (|·| ≤ 1). Absorbed shares a / b: 0.573 / 0.550. **T2 NOT SUPPORTED — excluded by network data**: |PTDF_L252(bus 2) − PTDF(120)| = 0.0000, bus 75 0.0000 (PART0 §3); description: unpinned base at-limit hours 780 (a) vs 688 (b), null max 180 (F6).
-- **U** (P2_500_270 − P2_500_110_140): ΔV1(a − b) = -45,716 MWh = -2.46 B_V1^seed. Which hours: the base `l252_bin ≥ 0.99` bin carries 100.1 % / 100.2 % of each design's ΔV1 and the base `curt_bin (500, 2000]` bin 77.8 % / 76.2 % (F4, table §5.2); the a − b difference in that bin is -59,007 MWh of the -45,716 total. Share of Σ relief_pool in base at-limit hours: 100.0 % (a) / 100.0 % (b). **T1 SUPPORTED**: ΔP = +28,711 MWh from inputs and the base alone vs ΔV1(a − b) = -45,716; residual ΔV1 + ΔP = -17,005 MWh = -0.92 B_V1^seed (|·| ≤ 1). Absorbed shares a / b: 0.686 / 0.573. **T2 NOT SUPPORTED — excluded by network data**: |PTDF_L252(bus 2) − PTDF(120)| = 0.0000, bus 75 0.0000 (PART0 §3); description: unpinned base at-limit hours 392 (a) vs 501 (b), null max 180 (F6).
-- **B** (qnehvi r1:3 − qnehviB r1:2): ΔV1(a − b) = +26,826 MWh = +1.44 B_V1^seed. Which hours: the base `l252_bin ≥ 0.99` bin carries 100.0 % / 100.0 % of each design's ΔV1 and the base `curt_bin (500, 2000]` bin 78.8 % / 78.8 % (F4, table §5.2); the a − b difference in that bin is +20,459 MWh of the +26,826 total. Share of Σ relief_pool in base at-limit hours: 100.0 % (a) / 100.0 % (b). **T1 SUPPORTED**: ΔP = -31,657 MWh from inputs and the base alone vs ΔV1(a − b) = +26,826; residual ΔV1 + ΔP = -4,831 MWh = -0.26 B_V1^seed (|·| ≤ 1). Absorbed shares a / b: 0.550 / 0.544. **T2 NOT SUPPORTED — excluded by network data**: |PTDF_L252(bus 2) − PTDF(120)| = 0.0000, bus 75 0.0000 (PART0 §3); description: unpinned base at-limit hours 1,759 (a) vs 1,816 (b), null max 180 (F6).
+- **P** (P2_800_b120 − P2_800_b275): ΔV1(a − b) = -372,107 MWh = -20.04 B_V1^seed. Which hours: the base `l252_bin ≥ 0.99` bin carries 100.0 % / 100.0 % of each design's ΔV1 and the base `curt_bin (500, 2000]` bin 79.7 % / 78.1 % (F4, table §5.2); the a − b difference in that bin is -332,177 MWh of the -372,107 total. Share of Σ relief_pool in base at-limit hours: 100.0 % (a) / 100.0 % (b). **T1 SUPPORTED**: ΔP = +381,871 MWh from inputs and the base alone vs ΔV1(a − b) = -372,107; residual ΔV1 + ΔP = +9,764 MWh = +0.53 B_V1^seed (|·| ≤ 1); ΔP / |ΔV1| = 1.03. Absorbed shares a / b: 0.573 / 0.550. **T2 NOT SUPPORTED — excluded by network data**: |PTDF_L252(bus 2) − PTDF(120)| = 0.0000, bus 75 0.0000 (PART0 §3); description: unpinned base at-limit hours 780 (a) vs 688 (b), null max 180 (F6).
+- **U** (P2_500_270 − P2_500_110_140): ΔV1(a − b) = -45,716 MWh = -2.46 B_V1^seed. Which hours: the base `l252_bin ≥ 0.99` bin carries 100.1 % / 100.2 % of each design's ΔV1 and the base `curt_bin (500, 2000]` bin 77.8 % / 76.2 % (F4, table §5.2); the a − b difference in that bin is -59,007 MWh of the -45,716 total. Share of Σ relief_pool in base at-limit hours: 100.0 % (a) / 100.0 % (b). **T1 SUPPORTED**: ΔP = +28,711 MWh from inputs and the base alone vs ΔV1(a − b) = -45,716; residual ΔV1 + ΔP = -17,005 MWh = -0.92 B_V1^seed (|·| ≤ 1); ΔP / |ΔV1| = 0.63. Absorbed shares a / b: 0.686 / 0.573. **T2 NOT SUPPORTED — excluded by network data**: |PTDF_L252(bus 2) − PTDF(120)| = 0.0000, bus 75 0.0000 (PART0 §3); description: unpinned base at-limit hours 392 (a) vs 501 (b), null max 180 (F6).
+- **B** (qnehvi r1:3 − qnehviB r1:2): ΔV1(a − b) = +26,826 MWh = +1.44 B_V1^seed. Which hours: the base `l252_bin ≥ 0.99` bin carries 100.0 % / 100.0 % of each design's ΔV1 and the base `curt_bin (500, 2000]` bin 78.8 % / 78.8 % (F4, table §5.2); the a − b difference in that bin is +20,459 MWh of the +26,826 total. Share of Σ relief_pool in base at-limit hours: 100.0 % (a) / 100.0 % (b). **T1 SUPPORTED**: ΔP = -31,657 MWh from inputs and the base alone vs ΔV1(a − b) = +26,826; residual ΔV1 + ΔP = -4,831 MWh = -0.26 B_V1^seed (|·| ≤ 1); ΔP / |ΔV1| = -1.18. Absorbed shares a / b: 0.550 / 0.544. **T2 NOT SUPPORTED — excluded by network data**: |PTDF_L252(bus 2) − PTDF(120)| = 0.0000, bus 75 0.0000 (PART0 §3); description: unpinned base at-limit hours 1,759 (a) vs 1,816 (b), null max 180 (F6).
 
-Reading: the location effect of prompt 61 is a **wind-profile effect**. The statistic P_x = Σ_h min(S_x(h), curt_pool^base(h)) uses only the design, the wind file and the base's hourly pool curtailment; it predicts the observed a − b difference within one seed bar on all three contrasts (`t1_t2_77.csv`). The bus-120 slices coincide, hour by hour, with the base's curtailed energy more often than the bus-2/75 slices do (F5, rows 1–3: in week 1 the bus-120 stream is at 800 MW in the hours where the base pool curtails 2,000+ MW, while the bus-2/75 stream is low). No network term is needed, and none is possible: the three slate buses have one PTDF on L252 (PART0 §3).
+Reading: the location effect of prompt 61 is a **wind-profile + host-capacity (u) effect that P_x does not separate**. The statistic P_x = Σ_h min(S_x(h), curt_pool^base(h)) uses only the design, the wind file and the base's hourly pool curtailment; it predicts the observed a − b difference within one seed bar on all three contrasts (`t1_t2_77.csv`). The bus-120 slices coincide, hour by hour, with the base's curtailed energy more often than the bus-2/75 slices do (F5, rows 1–3; table §5.4 week statistics). No network term is needed, and none is possible: the three slate buses have one PTDF on L252 (PART0 §3).
+
+Qualification: P_x conflates wind *timing* with *host-capacity saturation*. At 800 MW the bus-2/75 design runs at u = 0.93 on a 857-MW fleet, so its slice S_x(h) = Σ_s min(mw_s, W_s,h) is capped by W in many windy hours, while the bus-120 design (1,511 MW, u = 0.53) fills its 800 MW whenever the bus-120 capacity factor is at least 0.53; D1 itself differs by 482 GWh (4.42 vs 3.94 TWh, table §5.1). The matched-u contrast U is the cleaner test of timing alone, and there ΔP explains 63 % of ΔV1(a − b) (28,711 of 45,716 MWh; residual -0.92 B, just inside the bar), against 103 % on P. U suggests the pure-timing part is ≈ 63 % at matched u; the rest of the P difference is host-capacity saturation, which P_x and H_C both carry (`t1_t2_77.csv`, table §5.1).
 
 ### Q3 — E1: SUPPORTED for the displacement mechanism on all seven designs, with one caveat on the first criterion (table §5.2 E1, F4)
 
-- **P2_800_b120**: ΔE1 vs base 43.88M; share in hours with displaced > 0: 1.017 (6,651 h); var share 0.802, fixed share 0.198; base `curt_bin = 0` carries 68.8 % (30.20M) against a null whisker [-0.97M, 1.19M] → whisker excludes 0 → **SUPPORTED** (F4, table §5.2).
-- **P2_800_b275**: ΔE1 vs base 43.16M; share in hours with displaced > 0: 1.002 (6,724 h); var share 0.817, fixed share 0.183; base `curt_bin = 0` carries 76.2 % (32.88M) against a null whisker [-0.97M, 1.19M] → whisker excludes 0 → **SUPPORTED** (F4, table §5.2).
-- **P2_500_270**: ΔE1 vs base 14.91M; share in hours with displaced > 0: 1.017 (5,992 h); var share 1.016, fixed share -0.016; base `curt_bin = 0` carries 77.1 % (11.49M) against a null whisker [-0.97M, 1.19M] → whisker excludes 0 → **SUPPORTED** (F4, table §5.2).
-- **P2_500_110_140**: ΔE1 vs base 24.93M; share in hours with displaced > 0: 1.017 (6,264 h); var share 0.892, fixed share 0.108; base `curt_bin = 0` carries 79.9 % (19.93M) against a null whisker [-0.97M, 1.19M] → whisker excludes 0 → **SUPPORTED** (F4, table §5.2).
-- **qnehvi r1:3**: ΔE1 vs base 84.58M; share in hours with displaced > 0: 1.009 (7,996 h); var share 0.756, fixed share 0.244; base `curt_bin = 0` carries 59.7 % (50.46M) against a null whisker [-0.97M, 1.19M] → whisker excludes 0 → **SUPPORTED** (F4, table §5.2).
-- **qnehviB r1:2**: ΔE1 vs base 87.14M; share in hours with displaced > 0: 1.004 (8,042 h); var share 0.783, fixed share 0.217; base `curt_bin = 0` carries 60.3 % (52.53M) against a null whisker [-0.97M, 1.19M] → whisker excludes 0 → **SUPPORTED** (F4, table §5.2).
+- **P2_800_b120**: ΔE1 vs base 43.88M; share in hours with displaced > 1e-6: 1.017 (6,651 h); var share 0.802, fixed share 0.198; base `curt_bin = 0` bin sum 30.20M (68.8 % of ΔE1) lies outside the null whisker [-0.97M, 1.19M] → **SUPPORTED** (F4, table §5.2).
+- **P2_800_b275**: ΔE1 vs base 43.16M; share in hours with displaced > 1e-6: 1.002 (6,724 h); var share 0.817, fixed share 0.183; base `curt_bin = 0` bin sum 32.88M (76.2 % of ΔE1) lies outside the null whisker [-0.97M, 1.19M] → **SUPPORTED** (F4, table §5.2).
+- **P2_500_270**: ΔE1 vs base 14.91M; share in hours with displaced > 1e-6: 1.017 (5,992 h); var share 1.016, fixed share -0.016; base `curt_bin = 0` bin sum 11.49M (77.1 % of ΔE1) lies outside the null whisker [-0.97M, 1.19M] → **SUPPORTED** (F4, table §5.2).
+- **P2_500_110_140**: ΔE1 vs base 24.93M; share in hours with displaced > 1e-6: 1.017 (6,264 h); var share 0.892, fixed share 0.108; base `curt_bin = 0` bin sum 19.93M (79.9 % of ΔE1) lies outside the null whisker [-0.97M, 1.19M] → **SUPPORTED** (F4, table §5.2).
+- **qnehvi r1:3**: ΔE1 vs base 84.58M; share in hours with displaced > 1e-6: 1.009 (7,996 h); var share 0.756, fixed share 0.244; base `curt_bin = 0` bin sum 50.46M (59.7 % of ΔE1) lies outside the null whisker [-0.97M, 1.19M] → **SUPPORTED** (F4, table §5.2).
+- **qnehviB r1:2**: ΔE1 vs base 87.14M; share in hours with displaced > 1e-6: 1.004 (8,042 h); var share 0.783, fixed share 0.217; base `curt_bin = 0` bin sum 52.53M (60.3 % of ΔE1) lies outside the null whisker [-0.97M, 1.19M] → **SUPPORTED** (F4, table §5.2).
 
-Caveat on the first criterion: displaced > 0 in 68–92 % of all hours (the twin takes its slice in every windy hour), so the '≥ 0.5 of ΔE1 in displaced > 0 hours' test is nearly always met. The informative read is the bin split: 60–80 % of ΔE1 sits in hours where the base pool curtails nothing (`curt_bin = 0`), i.e. in hours where the stream is pure displacement and thermal units replace the withdrawn wind (F4 lower-left, table §5.2). Variable cost is 76–102 % of ΔE1; fixed cost (no-load + start-up) 11–24 % on the other designs and ≈ 0 (−1.6 %) on P2_500_270. The E1 contrast a − b: P +722,499 $ (+0.55 B_E1^seed, inside noise); U -10,018,179 $ (-7.56 B); B -2,563,495 $ (-1.93 B) (F3 upper-right).
+Criterion 3 is read as 'the bin sum lies outside the seed-null whisker' (the whisker is sign-symmetric around 0 and always contains 0; `PROGRESS.md` deviation 11). Caveat on criterion 1: displaced > 0 in 68–92 % of all hours (the twin takes its slice in every windy hour), so the '≥ 0.5 of ΔE1 in displaced > 0 hours' test is nearly always met. The informative read is the bin split: 60–80 % of ΔE1 sits in hours where the base pool curtails nothing (`curt_bin = 0`), i.e. in hours where the stream is pure displacement and thermal units replace the withdrawn wind (F4 lower-left, table §5.2). Variable cost is 76–102 % of ΔE1; fixed cost (no-load + start-up) 11–24 % on the other designs and -1.6 % on P2_500_270. The E1 contrast a − b: P +722,499 $ (+0.55 B_E1^seed, inside noise); U -10,018,179 $ (-7.56 B); B -2,563,495 $ (-1.93 B) (F3 upper-right).
 
 ### Q4 — N4: yes, the same hours (share of Σ relief_pool in base at-limit hours ≥ 0.5 on every design) (§5.4 ii, F3, F6)
 
@@ -49,7 +51,7 @@ Caveat on the first criterion: displaced > 0 in 68–92 % of all hours (the twin
 - **U**: relief share in base at-limit hours 100.0 % (a) / 100.0 % (b) → **SAME HOURS**. Of the base's 5,426 at-limit hours, a unpins 392 and b 501 (null max hours differ 180); newly pinned 189 / 200; ΔN4 vs base -203 / -301 = -4.6 / -6.8 B_N4^seed; ΔN4(a − b) +98 = +2.20 B (F3 lower-right, F6 left). Mean Δ l252_export over base at-limit hours -3.7 / -6.1 MW; 90 % / 88 % of those hours stay within 1 MW of the limit.
 - **B**: relief share in base at-limit hours 100.0 % (a) / 100.0 % (b) → **SAME HOURS**. Of the base's 5,426 at-limit hours, a unpins 1,759 and b 1,816 (null max hours differ 180); newly pinned 157 / 144; ΔN4 vs base -1602 / -1672 = -36.0 / -37.6 B_N4^seed; ΔN4(a − b) +70 = +1.57 B (F3 lower-right, F6 left). Mean Δ l252_export over base at-limit hours -36.5 / -37.1 MW; 64 % / 63 % of those hours stay within 1 MW of the limit.
 
-The pool's V1-counted curtailment exists only when L252 is at its limit (F4 upper-right: the ≥ 0.99 bin carries 100 % of ΔV1), so relief and unpinning are the same hours by construction of the pocket. Unpinned hours are the hours where the stream is large enough to take the export below 693 MW (F6 left; mean stream in unpinned hours table §5.4).
+The pool's V1-counted curtailment exists only when L252 is at its limit (F4 upper-right: the ≥ 0.99 bin carries the whole ΔV1), so relief and unpinning are the same hours by construction of the pocket. Unpinned hours are the hours where the stream is large enough to take the export below 693 MW (F6 left; mean stream in unpinned hours table §5.3).
 
 ### Q5 — R4 (F3 lower-left)
 
@@ -57,17 +59,17 @@ The pool's V1-counted curtailment exists only when L252 is at its limit (F4 uppe
 - **U**: transitions Δ(a − b) duration curve outside the min–max envelope at 411 of 8,760 ranks (≤ 438); |ΔR4(a − b)| = 22 = 0.08 B_R4^seed (≤ 1) → **INSIDE SEED NOISE**.
 - **B**: transitions Δ(a − b) duration curve outside the min–max envelope at 15 of 8,760 ranks (≤ 438); |ΔR4(a − b)| = 77 = 0.28 B_R4^seed (≤ 1) → **INSIDE SEED NOISE**.
 
-Thermal unit-state transitions differ between two designs by at most a few per hour (F3 lower-left); the annual R4 difference is inside the seed bar on all three contrasts. On P the integer-valued curve sits one transition outside the envelope at 504 ranks, so the pre-registered curve criterion is not met there; the finding is that the two 800-MW placements differ in R4 by about as much as two seeds do, slightly more often than any seed pair.
+Thermal unit-state transitions differ between two designs by at most 10 per hour (F3 lower-left); the annual R4 difference is inside the seed bar on all three contrasts (max 0.28 B). On P the integer-valued curve sits one transition outside the envelope at 504 ranks, so the pre-registered curve criterion is not met there; the finding is that the two placements differ in R4 by about as much as two seeds do, slightly more often than any seed pair.
 
 ## 2. Part 0 — inventory, stream semantics, pool
 
-Inventory: `PART0_77.md` §1 (24 runs, all tables present, 96 / 96 gz md5 PASS, thermal unit types CT 113 / COAL 13 / NUC 2 on every run; build 8.8–9.7 s per run).
+Inventory: `PART0_77.md` §1 (24 runs, all tables present, 96 / 96 gz md5 PASS, thermal unit types CT 113 / COAL 13 / NUC 2 on every run; build 8.8–9.4 s per run).
 
 Stream semantics (`PART0_77.md` §2, `stream_semantics_77.csv`):
 
 On the five PEM sites of P2_800_b120 and P2_800_b275 the twin takes the full slice: `pem_stream` equals min(mw, W) (tested at the 1e-3 MW storage precision of the table) in 89.1–93.3 % of hours (table above). In the other hours the twin delivers to the grid: `pem_grid > 0` in 6.7–10.9 % of hours, and in 81–96 % of those hours W < mw, i.e. they are low-wind hours in which the slice is the whole site output. In 99–100 % of the grid-delivery hours the Knox City LMP is at or above the 40 $/MWh twin bid, so grid delivery is the price response of a 40 $/MWh bidder, not a fixed load. Partial streams (0 < stream < min) occur in 1.5–4.5 % of hours. The RUC sees the twin: `pem_grid_da > 0` in 7.6–11.9 % of hours. The original unit keeps curtailing inside V1 (orig Curt column). In §5–§6 'absorbed' means the part of the stream that lowered the pool's V1-counted curtailment, and 'displaced' means the part that took wind the base delivered to the grid; both follow from the exact hourly identity of §5.1.
 
-Pool (`PART0_77.md` §3, `ptdf_77.csv`): DC PTDF of L252, slack bus 1; PTDF(120) = -0.3503; buses 2 and 75 differ from bus 120 by exactly 0.0; bus 35 (PV 276, 10.7 MW) by 0.039. Pool = 10 units (110, 116, 140, 146, 163, 270, 273, 274, 275, 276; Σ pmax 3,665 MW); pool non-slate = 116, 273, 275, 276 (the prompt expected 275, 116, 273; the 0.05 rule also admits 276 — a finding of the rule, kept). T2 gate: closed.
+Pool (`PART0_77.md` §3, `ptdf_77.csv`): DC PTDF of L252, slack bus 1; PTDF(120) = -0.3503; buses 2 and 75 differ from bus 120 by 0.0000 / 0.0000; bus 35 (Rule 2 345, units 276, 10.7 MW) by 0.039; the nearest bus outside the pool by 0.175. Pool = 10 units (110, 116, 140, 146, 163, 270, 273, 274, 275, 276; Σ pmax 3,665 MW); pool non-slate = 116, 273, 275, 276 (the prompt expected 275, 116, 273; the 0.05 rule also admits 276 — a finding of the rule, kept). T2 gate: closed.
 
 ## 3. Reproduction
 
@@ -89,7 +91,7 @@ Pool (`PART0_77.md` §3, `ptdf_77.csv`): DC PTDF of L252, slack bus 1; PTDF(120)
 
 ### 5.1 Stream split (pool level; every design vs base_v3:1) — `split_77.csv`, F2
 
-| design | T (MW) | ΔV1 (MWh) | −Σ relief_pool | Σ outside | D1 | absorbed share | displaced share | hours displaced > 0 | hours relief < 0 | max identity resid | max conservation resid |
+| design | T (MW) | ΔV1 (MWh) | −Σ relief_pool | Σ outside | D1 | absorbed share | displaced share | hours displaced > 1e-6 | hours relief < −1e-6 | max identity resid | max conservation resid |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | P2_800_b120 | 800 | -2,537,357 | -2,534,200 | -3,157 | 4,421,790 | 0.573 | 0.427 | 6,651 | 27 | 2.0e-04 | 2.0e-04 |
 | P2_800_b275 | 800 | -2,165,250 | -2,167,081 | +1,831 | 3,939,544 | 0.550 | 0.450 | 6,724 | 104 | 2.0e-04 | 2.0e-04 |
@@ -137,7 +139,7 @@ Appendix (not read): within-pool split of Σ relief_pool into hosts' original un
 | l252_bin | [0.8, 0.99) | 1,164 | 9,782,069 | 0.223 | 10,446,035 | 0.242 | -663,967 | -1,229,940 | -698,876 | 678,145 | 1,054,746 |
 | l252_bin | >= 0.99 | 5,427 | 24,076,047 | 0.549 | 21,304,239 | 0.494 | +2,771,808 | -842,043 | -510,022 | 1,143,357 | 1,456,095 |
 
-ΔE1 split by displaced hours and by cost type (P): a: displaced > 0 hours 44.63M of 43.88M (var 35.17M, fixed 8.71M); b: 43.26M of 43.16M (var 35.25M, fixed 7.91M). For the a − b pair no regression-to-the-mean correction is needed (neither member is the base); the mirrored null is attached for reference only.
+ΔE1 split by displaced hours (> 1e-6) and by cost type (P): a: displaced > 0 hours 44.63M of 43.88M (var 35.17M, fixed 8.71M); b: 43.26M of 43.16M (var 35.25M, fixed 7.91M). For the a − b pair no regression-to-the-mean correction is needed (neither member is the base); the mirrored null is attached for reference only.
 
 **U — ΔV1 (design − base) by `curt_bin` and `l252_bin`** (MWh; null min / p05 / p95 / max of the mirrored seed bins):
 
@@ -163,7 +165,7 @@ Appendix (not read): within-pool split of Σ relief_pool into hosts' original un
 | l252_bin | [0.8, 0.99) | 1,164 | 4,402,762 | 0.295 | 6,301,136 | 0.253 | -1,898,375 | -1,229,940 | -698,876 | 678,145 | 1,054,746 |
 | l252_bin | >= 0.99 | 5,427 | 7,879,846 | 0.528 | 12,421,541 | 0.498 | -4,541,695 | -842,043 | -510,022 | 1,143,357 | 1,456,095 |
 
-ΔE1 split by displaced hours and by cost type (U): a: displaced > 0 hours 15.17M of 14.91M (var 15.15M, fixed -0.24M); b: 25.36M of 24.93M (var 22.23M, fixed 2.70M). For the a − b pair no regression-to-the-mean correction is needed (neither member is the base); the mirrored null is attached for reference only.
+ΔE1 split by displaced hours (> 1e-6) and by cost type (U): a: displaced > 0 hours 15.17M of 14.91M (var 15.15M, fixed -0.24M); b: 25.36M of 24.93M (var 22.23M, fixed 2.70M). For the a − b pair no regression-to-the-mean correction is needed (neither member is the base); the mirrored null is attached for reference only.
 
 **B — ΔV1 (design − base) by `curt_bin` and `l252_bin`** (MWh; null min / p05 / p95 / max of the mirrored seed bins):
 
@@ -189,7 +191,7 @@ Appendix (not read): within-pool split of Σ relief_pool into hosts' original un
 | l252_bin | [0.8, 0.99) | 1,164 | 15,515,526 | 0.183 | 16,645,935 | 0.191 | -1,130,409 | -1,229,940 | -698,876 | 678,145 | 1,054,746 |
 | l252_bin | >= 0.99 | 5,427 | 52,337,501 | 0.619 | 53,489,398 | 0.614 | -1,151,897 | -842,043 | -510,022 | 1,143,357 | 1,456,095 |
 
-ΔE1 split by displaced hours and by cost type (B): a: displaced > 0 hours 85.31M of 84.58M (var 63.96M, fixed 20.62M); b: 87.47M of 87.14M (var 68.23M, fixed 18.91M). For the a − b pair no regression-to-the-mean correction is needed (neither member is the base); the mirrored null is attached for reference only.
+ΔE1 split by displaced hours (> 1e-6) and by cost type (B): a: displaced > 0 hours 85.31M of 84.58M (var 63.96M, fixed 20.62M); b: 87.47M of 87.14M (var 68.23M, fixed 18.91M). For the a − b pair no regression-to-the-mean correction is needed (neither member is the base); the mirrored null is attached for reference only.
 
 **B, H_C-scaled read.** The ≤ 5 % total-MW difference alone is worth ≈ 0.2 B_V1 per MW (prompt 61 P rows), so only the H_C-scaled residual is read for B. R_a = 4,388,519, R_b = 4,415,345 MWh; H_C a / b = 6,005,986 / 6,079,701; e = 0.7307 / 0.7262; residual R_a − R_b · H_C,a / H_C,b = +26,709 MWh = +1.44 B_V1^seed (raw ΔV1(a − b) +26,826). E1: raw ΔE1(a − b) -2,563,495 $; ΔE1 per MWh of H_C 14.083 / 14.334 $/MWh; H_C-scaled residual -1,506,898 $ = -1.14 B_E1^seed. T1 on B: residual -0.26 B → the 1.4-bar raw V1 difference is what the wind profile of the two allocations predicts (`t1_t2_77.csv`).
 
@@ -201,9 +203,9 @@ Appendix (not read): within-pool split of Σ relief_pool into hosts' original un
 | U | 1,564,876 | 1,536,166 | +28,711 | -45,716 | -0.92 | **SUPPORTED** | closed | 5,034 / 392 / 189 | 4,925 / 501 / 200 | 246 / 351 | -51 / -66 | +0.0071 / -0.0016 | [-0.0009, +0.0006] | **NOT SUPPORTED** |
 | B | 4,519,453 | 4,551,110 | -31,657 | +26,826 | -0.26 | **SUPPORTED** | closed | 3,667 / 1,759 / 157 | 3,610 / 1,816 / 144 | 1,218 / 1,226 | -112 / -111 | -0.0023 / -0.0015 | [-0.0009, +0.0006] | **NOT SUPPORTED** |
 
-Violation hours: the base has 89 hours with |flow| > 700 MW (Jul–Aug, Violation > 0); reserve shortfall in them (`reserves.csv` → `reserve_short`): base 15.0 MWh, P a / b 5.9 / 18.0, U a / b 5.0 / 15.0, B a / b 15.0 / 24.6 MWh. The LMP-spread slopes are small (|slope| ≤ 0.0071 $/MWh per MW, r ≤ 0.11): the P and B slopes are within 2.5× the null range, the U bus-120 slope is 12× the null max but explains 1 % of the variance. The stream does not move the Knox City price spread in at-limit hours (F6 right).
+Violation hours: the base has 89 hours with |flow| > 700 MW (Jul–Aug, Violation > 0); reserve shortfall in them (`reserves.csv` → `reserve_short`): base 15.0 MWh, P a / b 5.9 / 18.0, U a / b 5.0 / 15.0, B a / b 15.0 / 24.6 MWh. The LMP-spread slopes are small (|slope| ≤ 0.0071 $/MWh per MW, |r| ≤ 0.11): the largest slope of each contrast is P 2.4×, U 8.1×, B 2.6× the null half-range, and the largest r² is 0.012. The stream does not move the Knox City price spread in at-limit hours (F6 right).
 
-### 5.4 Concentration and weeks — `conc_77.csv`, `weeks_77.csv`, F5, F7
+### 5.4 Concentration and weeks — `conc_77.csv`, `weeks_77.csv`, `weeks_stats_77.csv`, F5, F7
 
 | contrast | obj | top-438-hour share of Σ|Δ(a − b)| | null min / p50 / max | above null max |
 |---|---|---|---|---|
@@ -222,24 +224,34 @@ The design differences are **less** concentrated than seed chatter: the contrast
 | U | Mon 2019-03-25 | 17,964 | Mon 2019-02-11 | 8,554 |
 | B | Mon 2019-07-15 | 8,960 | Mon 2019-10-14 | 2,110 |
 
-F5 (P, week of 2019-03-25): the base pool curtails 1,500–2,700 MW through most of the week with L252 at 0.99–1.0; the bus-120 stream sits at 800 MW through those hours and the pool curtailment falls by up to ≈ 800 MW, while the bus-2/75 stream falls to 100–300 MW whenever bus-2/75 wind is low (F5 rows 1–3). L252 export stays at the limit in both designs (F5 row 4); thermal dispatch is unchanged to the eye (F5 row 5), consistent with ΔE1(a − b) inside the seed bar (F3).
+Week-1 statistics (`weeks_stats_77.csv`; 168 h from Mon 00:00):
+
+| contrast | week 1 | base curt > 0 hours | base curt p50 when > 0 (MW) | base curt max (MW) | base at-limit hours | a stream p10 / p50 in base-curt hours (MW) | b stream p10 / p50 (MW) | max relief a / b (MW) | median |Δ thermal| a / b (MW) |
+|---|---|---|---|---|---|---|---|---|---|
+| P | Mon 2019-03-25 | 104 | 1,298 | 2,776 | 115 | 701 / 800 | 90 / 800 | 818 / 824 | 32 / 64 |
+| U | Mon 2019-03-25 | 104 | 1,298 | 2,776 | 115 | 269 / 466 | 59 / 500 | 563 / 541 | 22 / 31 |
+| B | Mon 2019-07-15 | 122 | 1,559 | 2,645 | 137 | 964 / 1,528 | 1,030 / 1,566 | 1,911 / 1,834 | 243 / 291 |
+
+F5 (P, week of Mon 2019-03-25): the base pool curtails in 104 of 168 hours (median 1,298 MW when it curtails, max 2,776 MW) with L252 at its limit in 115 hours; in the base-curtailment hours the bus-120 stream has p10 / p50 of 701 / 800 MW and the pool curtailment falls by up to 818 MW, while the bus-2/75 stream has p10 / p50 of 90 / 800 MW (it falls whenever bus-2/75 wind is low; F5 rows 1–3). L252 export stays at the limit in both designs (F5 row 4); the median |Δ thermal dispatch| vs base is 32 / 64 MW (F5 row 5), consistent with ΔE1(a − b) inside the seed bar (F3).
 
 ## 6. Alternative explanations the data allow, and what would exclude them
 
-- **A second congested path.** The pocket's other lines (L4 / L5 to bus 2, L100, L113, L197 / L198 parallel to L252, L240 to bus 121) never reach 99 % in any landed run (prompt 61; `line_summary.csv`), and the base `l252_bin ≥ 0.99` bin carries 100 % of ΔV1 on every design (F4, table §5.2). A second path would show ΔV1 in the < 0.99 bins; it does not. Excluded by these outputs.
-- **DA–RT commitment differences.** The RUC sees the twin (`pem_grid_da > 0` in 7.6–11.9 % of hours, PART0 §2) and fixed cost is 18–24 % of ΔE1 (table §5.2), so part of ΔE1 is commitment, not dispatch. The a − b E1 differences are inside one seed bar on P and 1.9 bars on B, and the transitions curves are within one transition of the envelope (F3). To exclude a DA mechanism for the location effect one would compare `Output DA` of the twins between a and b (available in the gz; not a pre-registered read here).
-- **Reserve procurement in the violation hours.** 89 base hours with |flow| > 700 MW carry 15 MWh of reserve shortfall in the base and 5–25 MWh in the designs (table §5.3); the hours are Jul–Aug while the V1 differences are spring (F5). Not a driver of ΔV1; a driver of at most 0.03 % of ΔE1.
+- **A second congested path.** The pocket's other lines (L4 / L5 to bus 2, L100, L113, L197 / L198 parallel to L252, L240 to bus 121) never reach 99 % in any landed run (prompt 61; `line_summary.csv`), and the base `l252_bin ≥ 0.99` bin carries the whole ΔV1 on every design (shares 1.000–1.002; F4, table §5.2). A second path would show ΔV1 in the < 0.99 bins; it does not. Excluded by these outputs.
+- **DA–RT commitment differences.** The RUC sees the twin (`pem_grid_da > 0` in 7.6–11.9 % of hours, PART0 §2) and fixed cost is -1.6 % to 24.4 % of ΔE1 across the six contrast designs (table §5.2), so part of ΔE1 is commitment, not dispatch. The a − b E1 differences are 0.55 / 7.56 / 1.93 seed bars on P / U / B, and the transitions curves are within one transition of the envelope (F3). To exclude a DA mechanism for the location effect one would compare `Output DA` of the twins between a and b (available in the gz; not a pre-registered read here).
+- **Host-capacity saturation vs timing (Q2 qualification).** P_x carries both; the matched-u contrast U isolates timing and gives ΔP / |ΔV1| = 0.63 against 1.03 on P (`t1_t2_77.csv`). A matched-u pair at 800 MW on both bus groups (infeasible for bus 2/75 above 857 MW) or a P_x variant that normalises by host availability would separate the two.
+- **Reserve procurement in the violation hours.** 89 base hours with |flow| > 700 MW carry 15.0 MWh of reserve shortfall in the base and 5.0–24.6 MWh in the designs (table §5.3); the hours are Jul–Aug while the V1 differences are spring (F5). Not a driver of ΔV1.
 
 ## 7. What these outputs cannot identify
 
-- A flexible-load PEM: the twin is a fixed 40 $/MWh bidder (PART0 §2: 99–100 % of grid-delivery hours have LMP ≥ 40), so no other bid or load-following rule is observed; the absorbed / displaced split is a property of this bid.
+- A flexible-load PEM: the twin is a fixed 40 $/MWh bidder (PART0 §2: 99.5–100.0 % of grid-delivery hours have LMP ≥ 40), so no other bid or load-following rule is observed; the absorbed / displaced split is a property of this bid.
 - Which pool unit relieves: per-unit curtailment inside the pool is an LP tie (appendix §5.1 is not read).
 - A network (T2) mechanism between the slate buses: the three buses have one PTDF on L252, so no run in this design space can separate network from profile; a slate site at a bus with a different PTDF would be needed.
+- Timing vs host-capacity saturation inside P_x (Q2 qualification): only matched-u pairs read timing alone.
 - A no-PEM-vs-PEM seed null: the base has no seed replicate (NULL_77 §6).
 - Thermal unit identity behind ΔE1 (which CT / COAL units start): `thermal.csv.gz` has it; not a pre-registered read.
 
 ## 8. Left for later
 
-- Write the T1 statistic P_x as an acquisition-side covariate (replacing H_C) and test it on the 36 BO rows and the location wave.
+- Write the T1 statistic P_x as an acquisition-side covariate (replacing H_C), with a host-availability normalisation, and test it on the 36 BO rows and the location wave.
 - The `Output DA` comparison of §6 and a per-unit thermal read of ΔE1.
 - A seed replicate of the base (one run) to close the NULL_77 §6 caveat.

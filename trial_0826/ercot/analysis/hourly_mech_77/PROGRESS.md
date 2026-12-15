@@ -55,7 +55,21 @@ matplotlib 3.10.9, pytest 9.0.3). Zero PCM, no push, no qsub, no ssh.
 8. The final-report writer lives in `final_77.py` (called by `report_77.py final`) to keep `report_77.py` readable; one extra module.
 9. N4 at-limit threshold uses `0.99 * 700.0` exactly as `extract_ercot.py` does (floating 692.99…), not the literal 693.
 10. ΔR4(a − b) in the null's annual check and in the contrasts includes the hour-0 OFF term (R4 = transitions + units OFF at h = 0).
+11. **Q3 criterion 3 ("the `curt_bin = 0` whisker excludes 0")** is read as "the design's bin sum lies outside the seed-null whisker
+    [min, max]": the whisker is built from both orientations of each seed pair, so it is sign-symmetric around 0 and always contains 0;
+    the literal reading can never be met. `hours with displaced > 0` means displaced > 1e-6 MWh on the stored 4-decimal tables (strict > 0
+    gives 6,749 vs 6,651 on run 4); the threshold is now named in the report and tables.
+
+## Review fixes (12-15, after the acceptance review; one commit)
+
+- Every prose range in `HOURLY_MECH_77.md` is formatted at write time from the csv / json (`split_77.csv`, `bins_77.csv`,
+  `contrasts_77.json`, `t1_t2_77.csv`, `stream_semantics_77.csv`, `ptdf_77.csv`, `inventory_77.csv`); the F5 week narrative reads
+  `weeks_stats_77.csv` (written by `final_77.week_stats` from the committed compact tables); the "0.03 % of ΔE1" clause had no table and was deleted.
+- Q2 reading replaced by "a wind-profile + host-capacity (u) effect that P_x does not separate"; the matched-u share ΔP / |ΔV1| is computed
+  from `t1_t2_77.csv`; u and fleet sizes from `design_space_E.json`; the D1 difference from `split_77.csv`.
+- Q3 wording: "bin sum X lies outside the null whisker [min, max]"; displaced > 1e-6 label (deviation 11).
+- Figures: F4 suptitle shortened; F3 legends moved to the free lower-left corners; F5 legends moved below the panels.
 
 ## Commits (branch `ercot/77-hourly-mechanism`, no push)
 
-See `git log` — seven commits, messages starting `77:`, in the §11 order.
+See `git log` — seven commits, messages starting `77:`, in the §11 order, plus one review-fix commit.

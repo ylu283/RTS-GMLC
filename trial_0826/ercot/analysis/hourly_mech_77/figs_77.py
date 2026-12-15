@@ -49,7 +49,7 @@ def finish(ax):
 
 
 def save(fig, name, caption):
-    if name != "F2":
+    if name != "F2" and not name.startswith("F5"):
         fig.tight_layout()
     fig.savefig(FIGS / f"{name}.pdf")
     fig.savefig(FIGS / f"{name}.png", dpi=200)
@@ -146,7 +146,7 @@ def f3(cname, c, nj):
         nd = pd.read_csv(HERE / f"null_duration_{sig}.csv")
         ax.fill_between(ranks, A(nd["min"], n), A(nd["max"], n), color=COL["env"], label="seed null min–max (48 series)")
         ax.fill_between(ranks, A(nd["p05"], n), A(nd["p95"], n), color=COL["band"], label="seed null p05–p95")
-        ax.plot(ranks, A(dur_t[f"{cname}__{sig}"], n), color=COL["a"], lw=1.2, label=f"Δ(a − b): {c['a_label'].split(' (')[0]} − {c['b_label'].split(' (')[0]}")
+        ax.plot(ranks, A(dur_t[f"{cname}__{sig}"], n), color=COL["a"], lw=1.2, label=f"Δ(a − b): {short(c['a_label'])} − {short(c['b_label'])}")
         ax.axhline(0, color="black", lw=0.6)
         ax.set_xlabel("Hour rank (Δ sorted descending)")
         ax.set_ylabel(lab)
@@ -163,7 +163,7 @@ def f3(cname, c, nj):
     ax.set_ylabel("Cumulative Δ at-limit hours (count)")
     ax.grid(alpha=0.3)
     finish(ax)
-    axs[0, 0].legend(loc="upper right", fontsize=7)
+    axs[0, 0].legend(loc="lower left", fontsize=7)
     ax.legend(loc="best", fontsize=7)
     fig.suptitle(f"F3 — contrast {c['title']}: Δ(a − b) duration curves against the seed-noise null", fontweight="bold")
     save(fig, f"F3_{cname}",
@@ -201,8 +201,7 @@ def f4(cname, c, bins):
             ax.grid(alpha=0.3, axis="y")
             finish(ax)
     axs[0, 0].legend(fontsize=7)
-    fig.suptitle(f"F4 — contrast {c['title']}: binned contributions to ΔV1 and ΔE1 (whiskers: seed null min–max thin, p05–p95 thick)",
-                 fontweight="bold")
+    fig.suptitle(f"F4 — contrast {c['title']}: binned ΔV1 and ΔE1 (whiskers = seed null)", fontweight="bold")
     save(fig, f"F4_{cname}",
          f"F4 ({cname}). Σ of the hourly Δ (design − base_v3:1) of V1 (`curt_nonpem_total`, GWh) and E1 (`total_cost`, M$) "
          f"by bins defined on the base: `curt_bin` (base pool curtailment 0 / (0, 500] / (500, 2000] / > 2000 MW) and `l252_bin` "
@@ -253,9 +252,11 @@ def f5(cname, c, tabs, base, weeks):
         hi = max(axs[r, 0].get_ylim()[1], axs[r, 1].get_ylim()[1])
         axs[r, 0].set_ylim(lo, hi)
         axs[r, 1].set_ylim(lo, hi)
-    axs[0, 0].legend(fontsize=7, loc="upper right")
-    axs[1, 0].legend(fontsize=7, loc="upper right")
+    h1, l1 = axs[0, 0].get_legend_handles_labels()
+    h2, l2 = axs[1, 0].get_legend_handles_labels()
     fig.suptitle(f"F5 — contrast {c['title']}: representative weeks", fontweight="bold")
+    fig.tight_layout(rect=[0, 0.035, 1, 0.98])
+    fig.legend(h1 + h2, l1 + l2, loc="lower center", ncol=5, fontsize=7.5, frameon=False, bbox_to_anchor=(0.5, 0.0))
     save(fig, f"F5_{cname}",
          f"F5 ({cname}). Two full Mon 00:00 – Sun 23:00 weeks of 2019 (51 candidates from 2019-01-07 to 2019-12-29): week 1 "
          f"(left, Mon {w1[0]}) has the largest Σ|Δ{c['headline']}(a − b)| of the 51, week 2 (right, Mon {w2[0]}) is the 26th. "
