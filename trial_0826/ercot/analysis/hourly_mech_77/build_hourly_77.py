@@ -419,6 +419,13 @@ def build_table(full, wind, mw, pool_nonslate, data_dir=DATA, check_wind=True):
     assert len(out) == n
     g3["off_at_h0"] = off_at_h0
     g3["n_thermal_units"] = int(S.shape[1])
+    # full-precision annual sums (the written table is rounded to 4 decimals)
+    g3["annual_full"] = {"V1": float(out["curt_nonpem_total"].sum()), "E1": float(out["total_cost"].sum()),
+                         "thermal_cost": float(out["thermal_cost"].sum()), "D1": float(out["pem_stream_total"].sum()),
+                         "N4": float(out["l252_at_limit"].sum()), "transitions": float(out["transitions"].sum()),
+                         "R4": float(out["transitions"].sum() + off_at_h0),
+                         "max_abs_fixed_plus_var_minus_total": float(
+                             (out["fixed_cost"] + out["var_cost"] - out["total_cost"]).abs().max())}
     return out, g3
 
 
