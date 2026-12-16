@@ -308,6 +308,40 @@
       "replicate_c2": false,
       "decision": "graded (record_only)",
       "at": "2026-12-15T14:41:08+00:00"
+    },
+    {
+      "round": 3,
+      "n": 84,
+      "n_hv": 84,
+      "hv": 152914890348932.06,
+      "gain": 2850997692377.6875,
+      "gain_tau_joint": null,
+      "would_stop_joint": false,
+      "gain_tau_marginal": null,
+      "would_stop_marginal": false,
+      "gain_tau_res": 6.372171253772098,
+      "joint_vs_marginal": {
+        "ratio_joint_over_marginal": null,
+        "agree": true,
+        "fires": {
+          "joint": false,
+          "marginal": false
+        }
+      },
+      "n_outside_ref": 2,
+      "violations": [],
+      "suspects": [],
+      "r2_flag": false,
+      "flags": {
+        "R3": false,
+        "N3": false,
+        "N1_off": false
+      },
+      "C2_review": false,
+      "C3_review": false,
+      "replicate_c2": false,
+      "decision": "graded (record_only)",
+      "at": "2026-12-16T07:06:47+00:00"
     }
   ]
 }
